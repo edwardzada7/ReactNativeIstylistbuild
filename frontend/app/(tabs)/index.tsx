@@ -123,7 +123,10 @@ export default function Home() {
     return (isVerifiedProfile(p) ? 3 : 0) + (hasPhoto ? 2 : 0) + (hasLocation ? 1 : 0) + (p.services?.length ? 1 : 0) + rating * Math.min(count, 10) / 5;
   };
   const rankedProviders = useMemo(() => [...providers].sort((a, b) => providerScore(b) - providerScore(a)), [providers]);
-  const featuredProviders = rankedProviders.slice(0, 5);
+  const [providerTab, setProviderTab] = useState<'all' | 'individual' | 'business'>('all');
+  const isBiz = (p: any) => p?.provider_type === 'business' || p?.account_type === 'business';
+  const tabProviders = providerTab === 'all' ? rankedProviders : rankedProviders.filter((p) => (providerTab === 'business' ? isBiz(p) : !isBiz(p)));
+  const featuredProviders = tabProviders.slice(0, providerTab === 'all' ? 5 : 8);
   const featuredIds = new Set(featuredProviders.map((p) => p.id));
   const topRatedProviders = [...providers]
     .filter((p) => Number(p.ratingCount ?? p.reviewsCount ?? p.review_count ?? 0) > 0 && !featuredIds.has(p.id))
@@ -221,10 +224,11 @@ export default function Home() {
           })()}
         </View>
         {item.workspace_photos && item.workspace_photos.length > 0 ? (
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-            {item.workspace_photos.slice(0, 3).map((u: string, i: number) => (
-              <RNImage key={i} source={{ uri: u }} style={{ width: 48, height: 48, borderRadius: 8 }} />
-            ))}
+          <View style={{ marginTop: 8 }}>
+            <RNImage source={{ uri: item.workspace_photos[0] }} style={{ width: '100%', height: 110, borderRadius: 10 }} />
+            {item.workspace_photos.length > 1 ? (
+              <Text style={{ position: 'absolute', right: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: 11, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, overflow: 'hidden' }}>+{item.workspace_photos.length - 1} photos</Text>
+            ) : null}
           </View>
         ) : null}
       </View>
@@ -473,6 +477,13 @@ export default function Home() {
             >
               <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
             </TouchableOpacity>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
+            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business']] as const).map(([k, label]) => (
+              <TouchableOpacity key={k} onPress={() => setProviderTab(k)} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: providerTab === k ? colors.primary : colors.surface }}>
+                <Text style={{ color: providerTab === k ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
           {featuredProviders.length > 0 ? (
             featuredProviders.map(renderProviderCard)

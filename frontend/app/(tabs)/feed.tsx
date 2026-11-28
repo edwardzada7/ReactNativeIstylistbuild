@@ -323,9 +323,24 @@ export default function Feed() {
       ) : (item as any).image_urls?.length > 1 ? (
         <PhotoCarousel urls={(item as any).image_urls as string[]} style={[styles.postImage, { height: imgH }]} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
       ) : item.image_url && (
-        <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
-          <RNImage source={{ uri: item.image_url }} style={[styles.postImage, { height: imgH }]} />
-        </TouchableOpacity>
+        <View>
+          <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
+            <RNImage source={{ uri: item.image_url }} style={[styles.postImage, { height: imgH }]} />
+          </TouchableOpacity>
+          {/* Left third = previous post, right third = next post; middle opens the photo */}
+          {pageIdx > 0 && (
+            <TouchableOpacity onPress={() => goPage(-1)} accessibilityLabel="Previous post" testID="feed-tap-prev"
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '30%', justifyContent: 'center', alignItems: 'flex-start', paddingLeft: 6 }}>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-back" size={20} color="#fff" /></View>
+            </TouchableOpacity>
+          )}
+          {pageIdx < listData.length - 1 && (
+            <TouchableOpacity onPress={() => goPage(1)} accessibilityLabel="Next post" testID="feed-tap-next"
+              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '30%', justifyContent: 'center', alignItems: 'flex-end', paddingRight: 6 }}>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-forward" size={20} color="#fff" /></View>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
 
       {item.caption && (
@@ -418,6 +433,7 @@ export default function Feed() {
         <View style={{ flex: 1 }}>
         <FlatList
           ref={listRef}
+          extraData={pageIdx}
           onMomentumScrollEnd={(e) => { if (pageH > 0) setPageIdx(Math.round(e.nativeEvent.contentOffset.y / pageH)); }}
           data={listData}
           renderItem={(info) => (pageH ? <View style={{ height: pageH, justifyContent: 'center' }}>{renderPost(info)}</View> : renderPost(info))}
@@ -442,19 +458,6 @@ export default function Feed() {
             />
           }
         />
-        {/* Side taps: left = previous post, right = next post */}
-        {pageIdx > 0 && (
-          <TouchableOpacity onPress={() => goPage(-1)} accessibilityLabel="Previous post" testID="feed-prev"
-            style={{ position: 'absolute', left: 0, top: 0, height: '55%', width: 44, justifyContent: 'center', alignItems: 'flex-start', paddingLeft: 4 }}>
-            <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-back" size={20} color="#fff" /></View>
-          </TouchableOpacity>
-        )}
-        {pageIdx < listData.length - 1 && (
-          <TouchableOpacity onPress={() => goPage(1)} accessibilityLabel="Next post" testID="feed-next"
-            style={{ position: 'absolute', right: 0, top: 0, height: '55%', width: 44, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 4 }}>
-            <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-forward" size={20} color="#fff" /></View>
-          </TouchableOpacity>
-        )}
         </View>
       )}
       <PhotoViewer urls={viewer?.urls || []} startIndex={viewer?.index || 0} visible={!!viewer} onClose={() => setViewer(null)} />
