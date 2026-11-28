@@ -1,3 +1,4 @@
+import { EventCountdown } from '../../src/components/events/EventExtras';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -151,6 +152,7 @@ export default function EventsList() {
                 </View>
                 <Text style={[styles.eventTitle, { color: colors.text }]}>{e.title}</Text>
                 <Text style={[styles.date, { color: Colors.primary }]}>{formatEventDate(e.starts_at)}</Text>
+                {(e.is_promoted || e.is_featured) ? <EventCountdown startsAt={e.starts_at} endsAt={e.ends_at} compact /> : null}
                 {e.venue ? <Text style={[styles.venue, { color: colors.textSecondary }]}>{e.venue}</Text> : null}
                 <Text style={[styles.price, { color: colors.text }]}>
                   {e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`}
