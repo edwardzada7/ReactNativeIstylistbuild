@@ -99,9 +99,13 @@ export default function Search() {
     return map;
   }, [categories]);
 
+  const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business'>('all');
   const filteredProviders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return allProviders.filter((p: any) => {
+      const biz = p.provider_type === 'business' || p.account_type === 'business';
+      if (typeFilter === 'business' && !biz) return false;
+      if (typeFilter === 'individual' && biz) return false;
       const categoryValues = [
         typeof p.category === 'string' ? p.category : p.category?.name || '',
         p.primary_category,
@@ -128,7 +132,7 @@ export default function Search() {
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [allProviders, selectedFilter, searchQuery, categoryTerms]);
+  }, [allProviders, selectedFilter, searchQuery, categoryTerms, typeFilter]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -259,6 +263,17 @@ export default function Search() {
             <Text style={[styles.filterText, { color: colors.text }]}>Nearest</Text>
           </TouchableOpacity>
         )}
+        {(['individual', 'business'] as const).map((k) => (
+          <TouchableOpacity
+            key={k}
+            style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, typeFilter === k && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+            onPress={() => setTypeFilter(typeFilter === k ? 'all' : k)}
+            accessibilityRole="button"
+            accessibilityLabel={k === 'business' ? 'Business providers' : 'Individual providers'}
+          >
+            <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : 'Individual'}</Text>
+          </TouchableOpacity>
+        ))}
         {filters.map(renderFilterChip)}
       </ScrollView>
 
