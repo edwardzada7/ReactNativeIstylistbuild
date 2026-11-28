@@ -46,6 +46,7 @@ export default function ProviderProfile() {
   const [slots, setSlots] = useState<string[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [workspace, setWorkspace] = useState<{ url: string; caption?: string }[]>([]);
   const [loading, setLoading] = useState(() => !screenCache.get(`provider-${id}`));
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +86,7 @@ export default function ProviderProfile() {
       setSlots(slotList);
       setPortfolio(portfolioList);
       setStaff(staffList);
+      providerService.getWorkspaceImages(String(id)).then(setWorkspace).catch(() => undefined);
       const providerPosts = feedResponse as Post[];
       setPosts(providerPosts);
       if (profile.services.length > 0) {
@@ -334,6 +336,21 @@ export default function ProviderProfile() {
             </View>
           )}
 
+          {workspace.length > 0 && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Our space</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                {workspace.map((im, i) => (
+                  <View key={i} style={{ width: 240 }}>
+                    <RNImage source={{ uri: im.url }} style={{ width: 240, height: 170, borderRadius: 12 }} />
+                    {im.caption ? <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>{im.caption}</Text> : null}
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+
+          {(((provider as any).provider_type === 'business') || (provider as any).account_type === 'business' || staff.length > 0) && (
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Staff</Text>
             {staff.length === 0 ? (
@@ -353,6 +370,7 @@ export default function ProviderProfile() {
               </View>
             ))}
           </View>
+          )}
 
           {/* Services */}
           <View style={styles.section}>

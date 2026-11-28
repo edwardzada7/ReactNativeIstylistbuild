@@ -181,9 +181,14 @@ export default function ProviderDashboard() {
   ];
   const checklistOpen = checklist.filter((item) => !item.done);
 
+  const isBusiness = (user as any)?.account_type === 'business' || (profile as any)?.provider_type === 'business';
+
   const quickActions = [
     { icon: 'time-outline', label: 'Availability', onPress: () => router.push('/(provider)/availability') },
-    { icon: 'people-outline', label: 'Manage Staff', onPress: () => router.push('/(provider)/staff') },
+    ...(isBusiness ? [
+      { icon: 'people-outline', label: 'Manage Staff', onPress: () => router.push('/(provider)/staff') },
+      { icon: 'storefront-outline', label: 'Shop Photos', onPress: () => router.push('/(provider)/workspace' as any) },
+    ] : []),
     { icon: 'calendar-outline', label: 'My Events', onPress: () => router.push('/events/manage' as any) },
     { icon: 'cut-outline', label: 'Services', onPress: () => router.push('/(provider)/services') },
     { icon: 'star-outline', label: 'Reviews', onPress: () => router.push('/(provider)/reviews') },
