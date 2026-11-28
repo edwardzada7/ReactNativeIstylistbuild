@@ -151,6 +151,20 @@ export const providerService = {
 
   // Real Manage Staff contract: public provider staff list is served at
   // `/providers/{provider_id}/staff` and includes active/inactive rows.
+  async getWorkspaceImages(providerId: string): Promise<{ url: string; caption?: string }[]> {
+    try {
+      const numericId = await toNumericProviderId(providerId);
+      const raw = await apiService.get<any>(`/providers/${numericId}/workspace-images`);
+      return Array.isArray(raw?.images) ? raw.images : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async saveWorkspaceImages(images: { url: string; caption?: string }[]) {
+    return apiService.put<any>('/workspace-images', { images });
+  },
+
   async getProviderStaff(providerId: string, activeOnly = true): Promise<StaffMember[]> {
     const numericId = await toNumericProviderId(providerId);
     const raw = await apiService.get<any>(`/providers/${numericId}/staff`, {

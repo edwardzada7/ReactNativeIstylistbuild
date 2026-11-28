@@ -265,6 +265,9 @@ export default function Feed() {
     );
   };
 
+  const [pageH, setPageH] = useState(0);
+  const imgH = pageH ? Math.max(240, Math.min(420, pageH - 250)) : 420;
+
   const renderPost = ({ item }: { item: Post }) => (
     <View style={[styles.postCard, { backgroundColor: colors.surface }]}>
       {(item as any).sponsored && (
@@ -311,15 +314,15 @@ export default function Feed() {
           mediaPlaybackRequiresUserAction
         />
       ) : (item as any).image_urls?.length > 1 ? (
-        <PhotoCarousel urls={(item as any).image_urls as string[]} style={styles.postImage} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
+        <PhotoCarousel urls={(item as any).image_urls as string[]} style={[styles.postImage, { height: imgH }]} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
       ) : item.image_url && (
         <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
-          <RNImage source={{ uri: item.image_url }} style={styles.postImage} />
+          <RNImage source={{ uri: item.image_url }} style={[styles.postImage, { height: imgH }]} />
         </TouchableOpacity>
       )}
 
       {item.caption && (
-        <Text style={[styles.postContent, { color: colors.text }]}>{item.caption}</Text>
+        <Text numberOfLines={4} style={[styles.postContent, { color: colors.text }]}>{item.caption}</Text>
       )}
 
       {item.event_id ? (
@@ -407,7 +410,14 @@ export default function Feed() {
       ) : (
         <FlatList
           data={listData}
-          renderItem={renderPost}
+          renderItem={(info) => (pageH ? <View style={{ height: pageH, justifyContent: 'center' }}>{renderPost(info)}</View> : renderPost(info))}
+          onLayout={(e) => setPageH(Math.round(e.nativeEvent.layout.height))}
+          pagingEnabled={pageH > 0}
+          snapToInterval={pageH > 0 ? pageH : undefined}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          disableIntervalMomentum
+          getItemLayout={pageH > 0 ? (_: any, index: number) => ({ length: pageH, offset: pageH * index, index }) : undefined}
           keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
           contentContainerStyle={styles.feedList}
           showsVerticalScrollIndicator={false}
