@@ -79,6 +79,7 @@ export function normalizeProvider(raw: any): Provider {
     id: String(pick(raw, ['id', 'provider_id'], '')),
     user_id: String(pick(raw, ['auth_id', 'user_id'], '')),
     business_name: businessName,
+    workspace_photos: Array.isArray(raw?.workspace_photos) ? raw.workspace_photos.filter((u: any) => typeof u === 'string') : [],
     bio: pick(raw, ['bio', 'about', 'description'], ''),
     category_id: String(pick(raw, ['category_id', 'category'], '')),
     category: pick(raw, ['category', 'category_name', 'specialty']),

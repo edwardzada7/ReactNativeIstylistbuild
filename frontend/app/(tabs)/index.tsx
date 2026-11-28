@@ -8,6 +8,7 @@ import {
   FlatList,
   RefreshControl,
   ActivityIndicator,
+  Image as RNImage,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -219,6 +220,13 @@ export default function Home() {
             return prices.length ? <Text style={[styles.price, { color: colors.textSecondary }]}>From {formatCurrency(Math.min(...prices))}</Text> : null;
           })()}
         </View>
+        {item.workspace_photos && item.workspace_photos.length > 0 ? (
+          <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+            {item.workspace_photos.slice(0, 3).map((u: string, i: number) => (
+              <RNImage key={i} source={{ uri: u }} style={{ width: 48, height: 48, borderRadius: 8 }} />
+            ))}
+          </View>
+        ) : null}
       </View>
     </TouchableOpacity>
   );
