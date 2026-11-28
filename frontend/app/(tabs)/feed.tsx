@@ -266,6 +266,13 @@ export default function Feed() {
   };
 
   const [pageH, setPageH] = useState(0);
+  const listRef = React.useRef<FlatList<any>>(null);
+  const [pageIdx, setPageIdx] = useState(0);
+  const goPage = (delta: number) => {
+    const next = Math.max(0, Math.min(listData.length - 1, pageIdx + delta));
+    setPageIdx(next);
+    listRef.current?.scrollToOffset({ offset: next * pageH, animated: true });
+  };
   const imgH = pageH ? Math.max(240, Math.min(420, pageH - 250)) : 420;
 
   const renderPost = ({ item }: { item: Post }) => (
@@ -408,7 +415,10 @@ export default function Feed() {
           </Text>
         </View>
       ) : (
+        <View style={{ flex: 1 }}>
         <FlatList
+          ref={listRef}
+          onMomentumScrollEnd={(e) => { if (pageH > 0) setPageIdx(Math.round(e.nativeEvent.contentOffset.y / pageH)); }}
           data={listData}
           renderItem={(info) => (pageH ? <View style={{ height: pageH, justifyContent: 'center' }}>{renderPost(info)}</View> : renderPost(info))}
           onLayout={(e) => setPageH(Math.round(e.nativeEvent.layout.height))}
@@ -432,6 +442,20 @@ export default function Feed() {
             />
           }
         />
+        {/* Side taps: left = previous post, right = next post */}
+        {pageIdx > 0 && (
+          <TouchableOpacity onPress={() => goPage(-1)} accessibilityLabel="Previous post" testID="feed-prev"
+            style={{ position: 'absolute', left: 0, top: 0, height: '55%', width: 44, justifyContent: 'center', alignItems: 'flex-start', paddingLeft: 4 }}>
+            <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-back" size={20} color="#fff" /></View>
+          </TouchableOpacity>
+        )}
+        {pageIdx < listData.length - 1 && (
+          <TouchableOpacity onPress={() => goPage(1)} accessibilityLabel="Next post" testID="feed-next"
+            style={{ position: 'absolute', right: 0, top: 0, height: '55%', width: 44, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 4 }}>
+            <View style={{ backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-forward" size={20} color="#fff" /></View>
+          </TouchableOpacity>
+        )}
+        </View>
       )}
       <PhotoViewer urls={viewer?.urls || []} startIndex={viewer?.index || 0} visible={!!viewer} onClose={() => setViewer(null)} />
       <ReportModal
