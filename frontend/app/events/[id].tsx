@@ -8,6 +8,7 @@ import { BorderRadius, Colors, FontSizes, Spacing } from '../../src/constants/th
 import { ReportModal, VerifiedBadge } from '../../src/components/common';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { EventActions, EventCountdown } from '../../src/components/events/EventExtras';
 import { EventItem, EventQuote, eventsService, formatEventDate, guestOrders } from '../../src/services/events.service';
 import { formatCurrency } from '../../src/utils/currency';
 
@@ -213,6 +214,8 @@ export default function EventDetail() {
           {(event.venue || event.address) ? (
             <View style={styles.line}><Ionicons name="location-outline" size={18} color={Colors.primary} /><Text style={[styles.lineText, { color: colors.text }]}>{[event.venue, event.address].filter(Boolean).join(', ')}</Text></View>
           ) : null}
+          <EventCountdown startsAt={event.starts_at} endsAt={event.ends_at} />
+          <EventActions event={event as any} />
           {event.description ? <Text style={[styles.desc, { color: colors.textSecondary }]}>{event.description}</Text> : null}
 
           {!canceled && (

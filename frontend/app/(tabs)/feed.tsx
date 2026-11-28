@@ -265,16 +265,6 @@ export default function Feed() {
     );
   };
 
-  const [pageH, setPageH] = useState(0);
-  const listRef = React.useRef<FlatList<any>>(null);
-  const [pageIdx, setPageIdx] = useState(0);
-  const goPage = (delta: number) => {
-    const next = Math.max(0, Math.min(listData.length - 1, pageIdx + delta));
-    setPageIdx(next);
-    listRef.current?.scrollToOffset({ offset: next * pageH, animated: true });
-  };
-  const imgH = pageH ? Math.max(240, Math.min(420, pageH - 250)) : 420;
-
   const renderPost = ({ item }: { item: Post }) => (
     <View style={[styles.postCard, { backgroundColor: colors.surface }]}>
       {(item as any).sponsored && (
@@ -321,30 +311,15 @@ export default function Feed() {
           mediaPlaybackRequiresUserAction
         />
       ) : (item as any).image_urls?.length > 1 ? (
-        <PhotoCarousel urls={(item as any).image_urls as string[]} style={[styles.postImage, { height: imgH }]} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
+        <PhotoCarousel urls={(item as any).image_urls as string[]} style={styles.postImage} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
       ) : item.image_url && (
-        <View>
-          <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
-            <RNImage source={{ uri: item.image_url }} style={[styles.postImage, { height: imgH }]} />
-          </TouchableOpacity>
-          {/* Left third = previous post, right third = next post; middle opens the photo */}
-          {pageIdx > 0 && (
-            <TouchableOpacity onPress={() => goPage(-1)} accessibilityLabel="Previous post" testID="feed-tap-prev"
-              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '30%', justifyContent: 'center', alignItems: 'flex-start', paddingLeft: 6 }}>
-              <View style={{ backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-back" size={20} color="#fff" /></View>
-            </TouchableOpacity>
-          )}
-          {pageIdx < listData.length - 1 && (
-            <TouchableOpacity onPress={() => goPage(1)} accessibilityLabel="Next post" testID="feed-tap-next"
-              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '30%', justifyContent: 'center', alignItems: 'flex-end', paddingRight: 6 }}>
-              <View style={{ backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 16, padding: 4 }}><Ionicons name="chevron-forward" size={20} color="#fff" /></View>
-            </TouchableOpacity>
-          )}
-        </View>
+        <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
+          <RNImage source={{ uri: item.image_url }} style={styles.postImage} />
+        </TouchableOpacity>
       )}
 
       {item.caption && (
-        <Text numberOfLines={4} style={[styles.postContent, { color: colors.text }]}>{item.caption}</Text>
+        <Text style={[styles.postContent, { color: colors.text }]}>{item.caption}</Text>
       )}
 
       {item.event_id ? (
@@ -430,20 +405,9 @@ export default function Feed() {
           </Text>
         </View>
       ) : (
-        <View style={{ flex: 1 }}>
         <FlatList
-          ref={listRef}
-          extraData={pageIdx}
-          onMomentumScrollEnd={(e) => { if (pageH > 0) setPageIdx(Math.round(e.nativeEvent.contentOffset.y / pageH)); }}
           data={listData}
-          renderItem={(info) => (pageH ? <View style={{ height: pageH, justifyContent: 'center' }}>{renderPost(info)}</View> : renderPost(info))}
-          onLayout={(e) => setPageH(Math.round(e.nativeEvent.layout.height))}
-          pagingEnabled={pageH > 0}
-          snapToInterval={pageH > 0 ? pageH : undefined}
-          snapToAlignment="start"
-          decelerationRate="fast"
-          disableIntervalMomentum
-          getItemLayout={pageH > 0 ? (_: any, index: number) => ({ length: pageH, offset: pageH * index, index }) : undefined}
+          renderItem={renderPost}
           keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
           contentContainerStyle={styles.feedList}
           showsVerticalScrollIndicator={false}
@@ -458,7 +422,6 @@ export default function Feed() {
             />
           }
         />
-        </View>
       )}
       <PhotoViewer urls={viewer?.urls || []} startIndex={viewer?.index || 0} visible={!!viewer} onClose={() => setViewer(null)} />
       <ReportModal
