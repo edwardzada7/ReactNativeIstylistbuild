@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  TextInput,
   TouchableOpacity,
   FlatList,
   RefreshControl,
@@ -18,6 +19,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/th
 import { BrandColors } from '../../src/constants/brand';
 import { BrandLogo } from '../../src/components/branding';
 import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
+import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -37,6 +39,7 @@ import { SeasonBanner } from '../../src/components/season/SeasonBanner';
 import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
 
 export default function Home() {
+  const [aiQuery, setAiQuery] = useState('');
   const proIds = useProIds();
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
@@ -209,6 +212,7 @@ export default function Home() {
         <View style={styles.providerNameRow}>
           <Text style={[styles.providerName, { color: colors.text, flexShrink: 1, marginBottom: 0 }]} numberOfLines={1}>{item.business_name}</Text>
           <VerifiedBadge verified={isVerifiedProfile(item)} />
+          <LevelBadge level={(item as any).growth_level} />
           <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
         </View>
         <Text style={[styles.providerCategory, { color: colors.textSecondary }]} numberOfLines={1}>
@@ -312,6 +316,21 @@ export default function Home() {
           <Ionicons name="search" size={20} color={colors.textMuted} />
           <Text style={[styles.searchPlaceholder, { color: colors.textMuted }]}>Search services or providers...</Text>
         </TouchableOpacity>
+
+        {/* Ask AI */}
+        <View style={[styles.searchBar, { backgroundColor: colors.surface, marginTop: 8 }]}>
+          <Ionicons name="sparkles" size={20} color={colors.primary} />
+          <TextInput
+            style={{ flex: 1, color: colors.text, paddingVertical: 0 }}
+            placeholder='Ask AI: "barber in Lekki under 5000"'
+            placeholderTextColor={colors.textMuted}
+            value={aiQuery}
+            onChangeText={setAiQuery}
+            maxLength={200}
+            returnKeyType="search"
+            onSubmitEditing={() => { const q = aiQuery.trim(); if (q.length >= 2) router.push({ pathname: '/(tabs)/search', params: { ai: q } } as any); }}
+          />
+        </View>
 
         {/* Banner */}
         <LinearGradient

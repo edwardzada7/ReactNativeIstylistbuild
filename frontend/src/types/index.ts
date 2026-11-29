@@ -85,6 +85,7 @@ export interface Product {
 export interface Provider {
   workspace_photos?: string[];
   provider_type?: string;
+  growth_level?: string;
   id: string;
   user_id: string;
   business_name: string;

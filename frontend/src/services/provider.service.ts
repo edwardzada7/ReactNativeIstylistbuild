@@ -1,3 +1,4 @@
+import { countriesService } from './countries.service';
 import apiService from './api';
 import { supabase } from '../lib/supabase';
 import { peopleService } from './people.service';
@@ -73,7 +74,11 @@ async function toNumericProviderId(providerId: string): Promise<string> {
 export const providerService = {
   // Browse providers with their services embedded (Home + Search use this).
   async getProvidersWithServices(coords?: { lat: number; lng: number } | null): Promise<Provider[]> {
-    const query = coords ? `?lat=${coords.lat}&lng=${coords.lng}` : '';
+    const country = await countriesService.viewerFilter().catch(() => undefined);
+    const qs: string[] = [];
+    if (coords) qs.push(`lat=${coords.lat}`, `lng=${coords.lng}`);
+    if (country) qs.push(`country=${encodeURIComponent(country)}`);
+    const query = qs.length ? `?${qs.join('&')}` : '';
     const [raw] = await Promise.all([
       apiService.get<any>(`/providers/with-services${query}`),
       peopleService.warmDirectory(), // fetch the photo directory in parallel, not after

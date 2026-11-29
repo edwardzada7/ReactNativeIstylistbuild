@@ -6,21 +6,20 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Modal,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { walletService } from '../../src/services/wallet.service';
 import { formatCurrency, CURRENCY } from '../../src/utils/currency';
-import { NIGERIAN_BANKS } from '../../src/utils/walletHelpers';
+import { payoutService, PayoutAccount } from '../../src/services/payout.service';
 import { Wallet } from '../../src/types';
 
 export default function ProviderWithdraw() {
@@ -31,10 +30,10 @@ export default function ProviderWithdraw() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loadingWallet, setLoadingWallet] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [bankPickerVisible, setBankPickerVisible] = useState(false);
-  const [bankSearch, setBankSearch] = useState('');
+  const [payout, setPayout] = useState<PayoutAccount | null>(null);
+  const [payoutLoaded, setPayoutLoaded] = useState(false);
 
-  const [form, setForm] = useState({ amount: '', bank_name: '', account_number: '', account_name: '' });
+  const [form, setForm] = useState({ amount: '' });
 
   const loadWallet = useCallback(async () => {
     if (!user?.auth_id) return;
@@ -52,15 +51,17 @@ export default function ProviderWithdraw() {
     loadWallet();
   }, [loadWallet]);
 
-  const filteredBanks = NIGERIAN_BANKS.filter((b) =>
-    b.toLowerCase().includes(bankSearch.trim().toLowerCase())
+  useFocusEffect(
+    useCallback(() => {
+      payoutService.getAccount().then(setPayout).catch(() => setPayout(null)).finally(() => setPayoutLoaded(true));
+    }, [])
   );
 
   const handleSubmit = async () => {
     const amount = Number(form.amount);
-    const bankName = String(form.bank_name ?? '').trim();
-    const accountNumber = String(form.account_number ?? '').replace(/\D/g, '').slice(0, 10);
-    const accountName = String(form.account_name ?? '').trim();
+    const bankName = payout?.bank_name ?? '';
+    const accountNumber = payout?.account_number ?? '';
+    const accountName = payout?.account_name ?? '';
     const userId = String(user?.auth_id ?? user?.id ?? '').trim();
 
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -72,7 +73,7 @@ export default function ProviderWithdraw() {
       return;
     }
     if (!bankName || !accountNumber || !accountName) {
-      Alert.alert('Missing info', 'Please fill in bank, account number and account name.');
+      Alert.alert('Payout account needed', 'Please add your payout account first.');
       return;
     }
     if (!userId) {
@@ -92,7 +93,7 @@ export default function ProviderWithdraw() {
       });
       if (response.ok) {
         Alert.alert('Success', 'Your withdrawal request has been submitted successfully.');
-        setForm({ amount: '', bank_name: '', account_number: '', account_name: '' });
+        setForm({ amount: '' });
         loadWallet();
       } else {
         Alert.alert('Request Failed', response.message || 'Failed to submit withdrawal request.');
@@ -141,89 +142,32 @@ export default function ProviderWithdraw() {
             onChangeText={(v) => setForm((f) => ({ ...f, amount: v.replace(/[^0-9]/g, '') }))}
           />
 
-          <Text style={[styles.label, { color: colors.text }]}>Bank</Text>
-          <TouchableOpacity
-            style={[styles.selectInput, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            onPress={() => setBankPickerVisible(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Select bank"
-          >
-            <Text style={form.bank_name ? [styles.selectValue, { color: colors.text }] : [styles.selectPlaceholder, { color: colors.textMuted }]}>
-              {form.bank_name || 'Select your bank'}
-            </Text>
-            <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          <Text style={[styles.label, { color: colors.text }]}>Account Number</Text>
-          <TextInput
-            style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
-            placeholder="10-digit account number"
-            placeholderTextColor={colors.textMuted}
-            keyboardType="numeric"
-            maxLength={10}
-            value={form.account_number}
-            onChangeText={(v) => setForm((f) => ({ ...f, account_number: v.replace(/[^0-9]/g, '') }))}
-          />
-
-          <Text style={[styles.label, { color: colors.text }]}>Account Name</Text>
-          <TextInput
-            style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
-            placeholder="As it appears on your bank account"
-            placeholderTextColor={colors.textMuted}
-            value={form.account_name}
-            onChangeText={(v) => setForm((f) => ({ ...f, account_name: v }))}
-          />
+          <Text style={[styles.label, { color: colors.text }]}>Paying to</Text>
+          {payoutLoaded && payout ? (
+            <View style={[styles.selectInput, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.text, fontWeight: '700' }}>{payout.account_name}</Text>
+                <Text style={{ color: colors.textSecondary }}>{payout.bank_name} · ****{payout.account_number.slice(-4)}</Text>
+              </View>
+              <TouchableOpacity onPress={() => router.push('/settings/payout' as any)}>
+                <Text style={{ color: colors.primary, fontWeight: '600' }}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Button title="Add payout account" variant="outline" onPress={() => router.push('/settings/payout' as any)} fullWidth />
+          )}
 
           <Button
             title="Submit Withdrawal"
             onPress={handleSubmit}
             loading={submitting}
+            disabled={!payout}
             fullWidth
             size="large"
           />
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal visible={bankPickerVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>Select Bank</Text>
-              <TouchableOpacity
-                onPress={() => setBankPickerVisible(false)}
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-              >
-                <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={[styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
-              placeholder="Search banks..."
-              placeholderTextColor={colors.textMuted}
-              value={bankSearch}
-              onChangeText={setBankSearch}
-            />
-            <ScrollView style={{ maxHeight: 360 }}>
-              {filteredBanks.map((bank) => (
-                <TouchableOpacity
-                  key={bank}
-                  style={[styles.bankRow, { borderBottomColor: colors.border }]}
-                  onPress={() => {
-                    setForm((f) => ({ ...f, bank_name: bank }));
-                    setBankPickerVisible(false);
-                    setBankSearch('');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={bank}
-                >
-                  <Text style={[styles.bankRowText, { color: colors.text }]}>{bank}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
