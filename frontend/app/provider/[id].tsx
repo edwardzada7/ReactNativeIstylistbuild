@@ -31,6 +31,8 @@ import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { BlockedNotice } from '../../src/components/common/BlockedNotice';
 import { chatService } from '../../src/services/chat.service';
 import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
+import { growthService } from '../../src/services/growth.service';
+import { LevelBadge } from '../../src/components/growth/LevelBadge';
 
 export default function ProviderProfile() {
   const proIds = useProIds();
@@ -47,6 +49,7 @@ export default function ProviderProfile() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [workspace, setWorkspace] = useState<{ url: string; caption?: string }[]>([]);
+  const [growthPub, setGrowthPub] = useState<{ level: string; achievements: { key: string; emoji: string; title: string }[] } | null>(null);
   const [loading, setLoading] = useState(() => !screenCache.get(`provider-${id}`));
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +90,7 @@ export default function ProviderProfile() {
       setPortfolio(portfolioList);
       setStaff(staffList);
       providerService.getWorkspaceImages(String(id)).then(setWorkspace).catch(() => undefined);
+      growthService.getPublic(String(id)).then(setGrowthPub).catch(() => undefined);
       const providerPosts = feedResponse as Post[];
       setPosts(providerPosts);
       if (profile.services.length > 0) {
@@ -260,6 +264,7 @@ export default function ProviderProfile() {
                 <Text style={[styles.name, { color: colors.text }]}>{provider.business_name}</Text>
                 <VerifiedBadge verified={isVerifiedProfile(provider)} size={18} />
                 <ProBadge pro={proIds.has(String(providerAuthIdOf(provider)))} size="md" />
+                <LevelBadge level={growthPub?.level} size="md" />
                 <FavoriteButton providerAuthId={provider.user_id} size={24} style={{ marginLeft: 10 }} />
               </View>
               {!!categoryLabel && <Text style={[styles.category, { color: colors.textSecondary }]}>{categoryLabel}</Text>}
@@ -333,6 +338,19 @@ export default function ProviderProfile() {
             <View style={styles.contactActions}>
               <Button title={contacting ? 'Opening...' : 'Ask a Question'} onPress={handleAskQuestion} variant="outline" disabled={contacting} loading={contacting} fullWidth />
               {consultation && <Button title={`Consult a Professional — ${formatCurrency(Number(consultation.consultation_fee))}`} onPress={handleConsult} disabled={contacting} fullWidth />}
+            </View>
+          )}
+
+          {!!growthPub?.achievements?.length && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Achievements</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {growthPub.achievements.map((a) => (
+                  <View key={a.key} style={{ backgroundColor: `${Colors.primary}15`, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 }}>
+                    <Text style={{ color: colors.text, fontSize: 12 }}>{a.emoji} {a.title}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
 

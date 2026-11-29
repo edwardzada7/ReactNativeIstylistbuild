@@ -8,18 +8,22 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { countriesService, Country } from '../../src/services/countries.service';
+import { aiService } from '../../src/services/ai.service';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { providerService } from '../../src/services/provider.service';
 import { SERVICE_CATALOG } from '../../src/constants/serviceCatalog';
-import { formatPriceRange } from '../../src/utils/currency';
+import { formatPriceRange, CURRENCY } from '../../src/utils/currency';
 import { Provider, Category } from '../../src/types';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
+import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { peopleService } from '../../src/services/people.service';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { ProBadge, SponsoredStrip } from '../../src/components/common';
@@ -30,7 +34,7 @@ const PAGE_SIZE = 10;
 export default function Search() {
   const proIds = useProIds();
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string }>();
+  const params = useLocalSearchParams<{ category?: string; ai?: string }>();
   const { colors } = useTheme();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,12 +104,66 @@ export default function Search() {
   }, [categories]);
 
   const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business'>('all');
+  const [countryList, setCountryList] = useState<Country[]>([]);
+  const [country, setCountry] = useState<string | undefined>();
+  useEffect(() => {
+    (async () => {
+      const [{ countries }, mine] = await Promise.all([countriesService.load(), countriesService.viewerFilter()]);
+      setCountryList(countries || []);
+      setCountry(mine);
+    })().catch(() => {});
+  }, []);
+  const pickCountry = async (code: string) => {
+    await countriesService.setChoice(code);
+    setCountry(code);
+    try { setAllProviders(await providerService.getProvidersWithServices()); } catch { /* keep list */ }
+  };
+  const [aiText, setAiText] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiSummary, setAiSummary] = useState('');
+  const [aiMaxPrice, setAiMaxPrice] = useState<number | null>(null);
+
+  const runAiSearch = async (q: string) => {
+    const query = q.trim();
+    if (query.length < 2 || aiBusy) return;
+    setAiBusy(true);
+    try {
+      const r = await aiService.search(query);
+      const cat = r.category_id ? categories.find((c) => String(c.id) === String(r.category_id)) : undefined;
+      setSelectedFilter(cat ? cat.name : 'All');
+      setSearchQuery(r.location || '');
+      setTypeFilter(r.provider_type || 'all');
+      setAiMaxPrice(r.max_price || null);
+      setAiSummary(r.summary || 'Showing matching providers');
+    } catch (e: any) {
+      setAiSummary('');
+      Alert.alert('AI search', e?.friendlyMessage || e?.message || 'AI search is unavailable right now. Use the normal search.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+  const clearAi = () => { setSelectedFilter('All'); setSearchQuery(''); setTypeFilter('all'); setAiMaxPrice(null); setAiSummary(''); setAiText(''); };
+
+  const aiParamDone = React.useRef(false);
+  useEffect(() => {
+    if (params.ai && categories.length > 0 && !aiParamDone.current) {
+      aiParamDone.current = true;
+      setAiText(String(params.ai));
+      runAiSearch(String(params.ai));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.ai, categories]);
+
   const filteredProviders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return allProviders.filter((p: any) => {
       const biz = p.provider_type === 'business' || p.account_type === 'business';
       if (typeFilter === 'business' && !biz) return false;
       if (typeFilter === 'individual' && biz) return false;
+      if (aiMaxPrice) {
+        const nums = String(p.price_range ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/g);
+        if (nums && nums.length && Math.min(...nums.map(Number)) > aiMaxPrice) return false;
+      }
       const categoryValues = [
         typeof p.category === 'string' ? p.category : p.category?.name || '',
         p.primary_category,
@@ -132,7 +190,7 @@ export default function Search() {
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [allProviders, selectedFilter, searchQuery, categoryTerms, typeFilter]);
+  }, [allProviders, selectedFilter, searchQuery, categoryTerms, typeFilter, aiMaxPrice]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -189,6 +247,7 @@ export default function Search() {
         <View style={styles.resultNameRow}>
           <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{item.business_name}</Text>
           <VerifiedBadge verified={isVerifiedProfile(item)} />
+          <LevelBadge level={(item as any).growth_level} />
           <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
         </View>
         <Text style={[styles.resultCategory, { color: colors.textSecondary }]} numberOfLines={1}>
@@ -243,6 +302,45 @@ export default function Search() {
             </TouchableOpacity>
           )}
         </View>
+      </View>
+
+      {countryList.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 8 }}>
+          {countryList.map((c) => (
+            <TouchableOpacity key={c.code} onPress={() => pickCountry(c.code)} accessibilityRole="button" accessibilityLabel={`Show providers in ${c.name}`}
+              style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: country === c.code ? colors.primary : colors.surface }}>
+              <Text style={{ color: country === c.code ? '#fff' : colors.text, fontSize: 13 }}>{c.flag} {c.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
+      {/* AI search */}
+      <View style={[styles.searchContainer, { paddingTop: 0 }]}>
+        <View style={[styles.searchBar, { backgroundColor: colors.surface }]}>
+          <Ionicons name="sparkles" size={20} color={colors.primary} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.text }]}
+            placeholder='Ask AI: "barber in Lekki under 5000"'
+            placeholderTextColor={colors.textMuted}
+            value={aiText}
+            onChangeText={setAiText}
+            maxLength={200}
+            returnKeyType="search"
+            onSubmitEditing={() => runAiSearch(aiText)}
+          />
+          {aiBusy ? <ActivityIndicator size="small" /> : (
+            <TouchableOpacity onPress={() => runAiSearch(aiText)} accessibilityRole="button" accessibilityLabel="Ask AI">
+              <Text style={{ color: colors.primary, fontWeight: '700' }}>Ask AI</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        {!!aiSummary && (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, paddingHorizontal: 4 }}>
+            <Text style={{ color: colors.primary, fontSize: 12, flex: 1 }}>{aiSummary}{aiMaxPrice ? ` · up to ${CURRENCY.symbol}${aiMaxPrice.toLocaleString()}` : ''}</Text>
+            <TouchableOpacity onPress={clearAi}><Ionicons name="close" size={18} color={colors.textMuted} /></TouchableOpacity>
+          </View>
+        )}
       </View>
 
       {/* Filters */}

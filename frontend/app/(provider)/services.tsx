@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { aiService } from '../../src/services/ai.service';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button, Input } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -50,6 +51,22 @@ export default function ProviderServices() {
   const [modalStep, setModalStep] = useState<ModalStep>('pick');
   const [selectedCatalogItem, setSelectedCatalogItem] = useState<CatalogSubService | null>(null);
   const [editingService, setEditingService] = useState<Service | null>(null);
+  const [writing, setWriting] = useState(false);
+  const writeWithAI = async () => {
+    setWriting(true);
+    try {
+      const r = await aiService.describeService({
+        service_name: selectedCatalogItem?.name || editingService?.name || 'Service',
+        duration_minutes: Number(form.duration) || undefined,
+        existing: form.description.trim() || undefined,
+      });
+      setForm((f) => ({ ...f, description: r.description }));
+    } catch (e: any) {
+      Alert.alert('AI helper', e?.friendlyMessage || e?.message || 'Could not write a description right now.');
+    } finally {
+      setWriting(false);
+    }
+  };
   const [form, setForm] = useState({ description: '', price: '', duration: '' });
 
   const loadServices = useCallback(async () => {
@@ -338,6 +355,9 @@ export default function ProviderServices() {
                   <Ionicons name="checkmark-circle" size={18} color={Colors.primary} />
                   <Text style={[styles.selectedServiceName, { color: colors.text }]}>{selectedCatalogItem?.name}</Text>
                 </View>
+                <TouchableOpacity onPress={writeWithAI} disabled={writing} accessibilityRole="button" accessibilityLabel="Write description with AI" style={{ alignSelf: 'flex-end', marginBottom: 4 }}>
+                  <Text style={{ color: Colors.primary, fontSize: FontSizes.sm, fontWeight: '600' }}>{writing ? 'Writing...' : form.description.trim() ? '✨ Improve with AI' : '✨ Write with AI'}</Text>
+                </TouchableOpacity>
                 <Input
                   label="Description (optional)"
                   placeholder="Brief description"

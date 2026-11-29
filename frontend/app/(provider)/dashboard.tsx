@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -33,6 +33,7 @@ import { formatRating } from '../../src/utils/display';
 import { screenCache } from '../../src/utils/screenCache';
 import { EventsStrip, ProBadge } from '../../src/components/common';
 import { SeasonBanner } from '../../src/components/season/SeasonBanner';
+import { growthService, GrowthMe } from '../../src/services/growth.service';
 
 const isSameDay = (isoDate: string) => {
   if (!isoDate) return false;
@@ -63,6 +64,8 @@ export default function ProviderDashboard() {
   const providerId = user?.id;
 
   const cachedDash = screenCache.get<{ bookingList: Booking[]; providerProfile: Provider | null; providerOrders: Order[] }>('provider-dashboard');
+  const [growth, setGrowth] = useState<GrowthMe | null>(null);
+  useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
   const [bookings, setBookings] = useState<Booking[]>(cachedDash?.bookingList || []);
   const [shopOrders, setShopOrders] = useState<Order[]>(cachedDash?.providerOrders || []);
   const [profile, setProfile] = useState<Provider | null>(cachedDash?.providerProfile || null);
@@ -372,6 +375,30 @@ export default function ProviderDashboard() {
             ))}
           </View>
         )}
+
+        {/* Growth / level */}
+        <TouchableOpacity
+          style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${Colors.primary}40` }}
+          onPress={() => router.push('/(provider)/growth' as any)}
+          accessibilityRole="button"
+          accessibilityLabel="Open My Growth"
+        >
+          <Text style={{ color: colors.text, fontWeight: '700' }}>
+            {growth?.level_info ? `${growth.level_info.emoji} ${growth.level_info.name} provider` : 'Your growth'}
+          </Text>
+          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs, marginTop: 2 }}>
+            {growth
+              ? growth.next_info
+                ? `${growth.growth.progress_pct}% of the way to ${growth.next_info.name} · profile ${growth.profile.percent}% complete`
+                : "You're at the top level"
+              : 'See your level, badges and profile progress'}
+          </Text>
+          {growth?.next_info && (
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', marginTop: 8, overflow: 'hidden' }}>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.primary, width: `${Math.max(3, growth.growth.progress_pct)}%` }} />
+            </View>
+          )}
+        </TouchableOpacity>
 
         {/* Quick Actions */}
         <View style={styles.section}>

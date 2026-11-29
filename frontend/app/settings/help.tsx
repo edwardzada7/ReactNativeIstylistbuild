@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { Button, Input } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { supportService } from '../../src/services/support.service';
+import { SupportAssistant } from '../../src/components/common/SupportAssistant';
 
 // Real production category enum (verified via direct API probe against
 // POST /support/tickets - previously used ['general','payment','booking',
@@ -40,6 +41,7 @@ export default function Help() {
   const [subject, setSubject] = useState(typeof params.subject === 'string' ? params.subject : '');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
 
   const handleSubmit = async () => {
     if (!subject.trim() || !message.trim()) {
@@ -75,7 +77,8 @@ export default function Help() {
         <View style={{ width: 24 }} />
       </View>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <SupportAssistant onTicket={() => scrollRef.current?.scrollToEnd({ animated: true })} />
           <Text style={[styles.hint, { color: colors.textSecondary }]}>Tell us what&apos;s going on and our team will follow up by email.</Text>
 
           <Text style={[styles.label, { color: colors.text }]}>Category</Text>
