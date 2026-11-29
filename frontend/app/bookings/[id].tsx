@@ -23,6 +23,7 @@ import { formatCurrency } from '../../src/utils/currency';
 import { formatStatusLabel } from '../../src/utils/walletHelpers';
 import { parseServerDate } from '../../src/utils/date';
 import { Booking } from '../../src/types';
+import { SafetyPanel, inSafetyWindow } from '../../src/components/safety/SafetyPanel';
 
 // Matches web's formatDate exactly (booking_date is "YYYY-MM-DD").
 function formatDate(dateStr?: string) {
@@ -332,6 +333,7 @@ export default function BookingDetails() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
+        {inSafetyWindow(booking) && <SafetyPanel booking={booking} isProvider={isProvider} />}
         {/* Status Card */}
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={styles.statusRow}>
