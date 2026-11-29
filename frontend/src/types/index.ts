@@ -274,8 +274,8 @@ export interface CreateBookingRequest {
 
 // Wallet Types
 // Production shape confirmed via direct API probe:
-//   GET /api/wallets -> [{ id, user_auth_id, balance }, ...] (no per-user filter
-//   param exists server-side, so the app fetches all and matches by auth_id).
+//   GET /api/wallets/by-auth/{auth_id} -> { id, user_auth_id, balance } (own wallet only;
+//   the all-wallets list is admin-only).
 export interface Wallet {
   id: string;
   user_auth_id: string;

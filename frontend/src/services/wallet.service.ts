@@ -60,9 +60,14 @@ export const walletService = {
   // auth id client-side.
   async getWallet(authId: string): Promise<Wallet | null> {
     if (!authId) return null;
-    const raw = await apiService.get<any>('/wallets');
-    const match = asList(raw).find((w: any) => w.user_auth_id === authId);
-    return match ? normalizeWallet(match) : null;
+    // Own wallet only. (The all-wallets list is admin-only for privacy.)
+    try {
+      const raw = await apiService.get<any>(`/wallets/by-auth/${authId}`);
+      return raw ? normalizeWallet(raw) : null;
+    } catch (e: any) {
+      if (e?.response?.status === 404) return null;
+      throw e;
+    }
   },
 
   // Real contract (verified via direct API probe): GET /api/wallet/transactions
