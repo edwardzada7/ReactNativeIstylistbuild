@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { PresenceDot } from '../../src/components/common/PresenceDot';
 import {
   View,
   Text,
@@ -334,6 +335,7 @@ export default function ChatThread() {
         </TouchableOpacity>
         <View style={styles.headerTitle}>
           <Text style={[styles.title, { color: colors.text }]}>{resolvedCounterpartName || 'Stylist'}</Text>
+          <PresenceDot withLabel authId={counterpartAuthId as string} />
           {conversationType && conversationType !== 'booking' && <Text style={[styles.context, { color: colors.textSecondary }]}>{conversationType === 'consultation' ? 'Consultation' : 'Inquiry'}</Text>}
         </View>
         <TouchableOpacity onPress={openUserMenu} accessibilityRole="button" accessibilityLabel="Chat options: report or block user">

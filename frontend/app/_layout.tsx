@@ -12,6 +12,7 @@ import { SeasonEffects } from '@/src/components/season/SeasonEffects';
 import { useIconFonts } from '@/src/hooks/use-icon-fonts';
 import { screenCache } from '@/src/utils/screenCache';
 import { usePushNotifications } from '@/src/hooks/usePushNotifications';
+import { usePresenceHeartbeat } from '@/src/hooks/usePresenceHeartbeat';
 import { UnreadMessagesProvider } from '@/src/contexts/UnreadMessagesContext';
 import { BookingPrompts } from '@/src/components/booking/BookingPrompts';
 import '@/src/utils/androidTextFix';
@@ -61,6 +62,7 @@ function AppShell() {
   const segments = useSegments();
   const { isAuthenticated, isLoading, user } = useAuth();
   usePushNotifications(user?.auth_id);
+  usePresenceHeartbeat(user?.auth_id);
 
   useEffect(() => {
     if (loaded || error) {

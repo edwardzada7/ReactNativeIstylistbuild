@@ -15,3 +15,4 @@ export { SponsoredStrip } from './SponsoredStrip';
 export { LocationChip } from './LocationChip';
 export { EventsStrip } from './EventsStrip';
 export { GuestPromptBar } from './GuestPromptBar';
+export { PresenceDot, usePresence } from './PresenceDot';

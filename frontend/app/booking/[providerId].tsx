@@ -82,6 +82,20 @@ export default function CreateBooking() {
   const awaitingTopUpRef = useRef(false);
 
   const days = useMemo(() => buildNextDays(NEXT_DAYS), []);
+  // Staff who can't take this booking are shown greyed out and can't be picked
+  const staffUnavailableReason = (member: StaffMember): string | null => {
+    if (member.is_active === false) return 'Not available right now';
+    if ((member as any).has_schedule === false) return 'No working hours set';
+    const ids = (member.service_ids || []).map(Number);
+    if (selectedService && ids.length > 0 && !ids.includes(Number(selectedService.id))) return "Doesn't offer this service";
+    return null;
+  };
+  useEffect(() => {
+    const m = staffOptions.find((s) => String(s.id) === String(selectedStaffId));
+    if (m && staffUnavailableReason(m)) setSelectedStaffId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedService, staffOptions]);
+
   const homeOffered = Boolean(selectedService?.home_service) && Number((provider as any)?.travel_radius_km) > 0;
   const travelFee = atHome && quote?.available ? Number(quote.travel_fee || 0) : 0;
   const payableTotal = (selectedService?.price || 0) + travelFee;
@@ -109,7 +123,7 @@ export default function CreateBooking() {
     (async () => {
       if (!providerId) return;
       try {
-        const activeStaff = await providerService.getProviderStaff(providerId, true);
+        const activeStaff = await providerService.getProviderStaff(providerId, false);
         setStaffOptions(activeStaff);
       } catch {
         setStaffOptions([]);
@@ -635,17 +649,22 @@ export default function CreateBooking() {
                 </Text>
               </TouchableOpacity>
 
-              {staffOptions.map((member) => (
+              {staffOptions.map((member) => {
+                const why = staffUnavailableReason(member);
+                return (
                 <TouchableOpacity
                   key={member.id}
+                  disabled={!!why}
                   style={[
                     styles.staffOption,
                     { borderColor: colors.border },
                     selectedStaffId === member.id && styles.staffOptionSelected,
+                    !!why && { opacity: 0.45, backgroundColor: colors.border },
                   ]}
                   onPress={() => setSelectedStaffId(member.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={member.name}
+                  accessibilityState={{ disabled: !!why }}
+                  accessibilityLabel={why ? `${member.name}, ${why}` : member.name}
                 >
                   <View style={styles.staffOptionRow}>
                     <ProfileAvatar 
@@ -657,10 +676,12 @@ export default function CreateBooking() {
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.staffOptionText, { color: colors.text }, selectedStaffId === member.id && styles.staffOptionTextSelected]}>{member.name}</Text>
                       {member.role ? <Text style={[styles.staffOptionMeta, { color: colors.textSecondary }]}>{member.role}</Text> : null}
+                      {why ? <Text style={[styles.staffOptionMeta, { color: Colors.error }]}>{why}</Text> : null}
                     </View>
                   </View>
                 </TouchableOpacity>
-              ))}
+                );
+              })}
             </View>
           </>
         )}

@@ -18,7 +18,7 @@ import { Share } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
-import { Button, FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, ProBadge, isVerifiedProfile } from '../../src/components/common';
+import { Button, FavoriteButton, PresenceDot, ProfileAvatar, RatingStars, VerifiedBadge, ProBadge, isVerifiedProfile } from '../../src/components/common';
 import { providerService } from '../../src/services/provider.service';
 import { peopleService } from '../../src/services/people.service';
 import { screenCache } from '../../src/utils/screenCache';
@@ -268,6 +268,7 @@ export default function ProviderProfile() {
                 <FavoriteButton providerAuthId={provider.user_id} size={24} style={{ marginLeft: 10 }} />
               </View>
               {!!categoryLabel && <Text style={[styles.category, { color: colors.textSecondary }]}>{categoryLabel}</Text>}
+              <View style={{ marginTop: 4 }}><PresenceDot withLabel authId={providerAuthIdOf(provider)} /></View>
               <View style={{ marginTop: 6 }}>
                 <RatingStars rating={provider.rating || provider.avgRating} count={provider.ratingCount ?? provider.reviewsCount ?? provider.review_count ?? reviews.length} testID="provider-profile-rating" />
               </View>

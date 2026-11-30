@@ -12,6 +12,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { supabase } from '../../src/lib/supabase';
 import { apiService } from '../../src/services/api';
 import { providerService } from '../../src/services/provider.service';
+import { presenceService } from '../../src/services/presence.service';
 import { Input } from '../../src/components/common';
 import { formatCurrency } from '../../src/utils/currency';
 
@@ -30,6 +31,15 @@ export default function Settings() {
   const [consultationLoading, setConsultationLoading] = useState(false);
   const [consultationSaving, setConsultationSaving] = useState(false);
   const [consultationEligible, setConsultationEligible] = useState(false);
+  const [showStatus, setShowStatus] = useState(true);
+  const [showStatusBusy, setShowStatusBusy] = useState(false);
+  useEffect(() => { presenceService.getSettings().then(setShowStatus).catch(() => {}); }, []);
+  const changeShowStatus = async (next: boolean) => {
+    setShowStatusBusy(true);
+    const prev = showStatus;
+    setShowStatus(next);
+    try { await presenceService.setSettings(next); } catch { setShowStatus(prev); Alert.alert('Online status', 'Could not save this setting. Please try again.'); } finally { setShowStatusBusy(false); }
+  };
   const [consultationEnabled, setConsultationEnabled] = useState(false);
   const [consultationSpecialty, setConsultationSpecialty] = useState<string | null>(null);
   const [consultationFee, setConsultationFee] = useState('');
@@ -186,6 +196,19 @@ export default function Settings() {
             </View>
           </View>
         ))}
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Online status</Text>
+          <View style={[styles.consultationCard, { backgroundColor: colors.surface }]}>
+            <View style={styles.consultationRow}>
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text style={[styles.menuItemLabel, { color: colors.text }]}>Show my online status</Text>
+                <Text style={[styles.consultationDescription, { color: colors.textSecondary }]}>Let others see when you are online or away. If you turn this off, nobody sees your status.</Text>
+              </View>
+              <Switch value={showStatus} onValueChange={changeShowStatus} disabled={showStatusBusy} accessibilityLabel="Show my online status" trackColor={{ false: colors.border, true: colors.primary }} thumbColor={showStatus ? colors.primary : colors.textMuted} />
+            </View>
+          </View>
+        </View>
 
         {isProvider && (
           <View style={styles.section}>
