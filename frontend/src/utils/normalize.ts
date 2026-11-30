@@ -222,6 +222,8 @@ export function normalizeBooking(raw: any): Booking {
     no_show_reporter_role: pick(raw, ['no_show_reporter_role']),
     no_show_reason: pick(raw, ['no_show_reason']),
     no_show_deadline: pick(raw, ['no_show_deadline']),
+    checked_in_at: pick(raw, ['checked_in_at']),
+    session_started_at: pick(raw, ['session_started_at']),
     dispute_reason: pick(raw, ['dispute_reason']),
     provider_id: String(pick(raw, ['provider_id', 'stylist_id'], '')),
     provider_auth_id: pick(raw, ['provider_auth_id', 'stylist_auth_id'], /^\d+$/.test(String(raw?.provider_id ?? '')) ? undefined : raw?.provider_id || undefined),

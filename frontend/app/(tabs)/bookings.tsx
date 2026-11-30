@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { sessionLabel } from '../../src/utils/sessionStatus';
 import {
   View,
   Text,
@@ -293,7 +294,7 @@ function Bookings() {
                     <Text
                       style={[styles.statusText, { color: statusColors[item.status] || colors.textMuted }]}
                     >
-                      {formatStatusLabel(item.status)}
+                      {sessionLabel(item)}
                     </Text>
                   </View>
                 </View>

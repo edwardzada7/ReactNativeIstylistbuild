@@ -5,6 +5,8 @@
 // screen has NO "escrow" or "wallet transaction reference" section/field
 // anywhere - it was verified absent in the source, so none is invented
 // here either.
+import { SessionProgress } from '../../src/components/booking/SessionProgress';
+import { sessionLabel } from '../../src/utils/sessionStatus';
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Linking, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -341,7 +343,7 @@ export default function BookingDetails() {
               <Ionicons name={STATUS_ICON[booking.status] || 'help-circle-outline'} size={32} color={Colors.primary} />
               <View>
                 <Text style={[styles.cardLabel, { color: colors.textSecondary }]}>Status</Text>
-                <Text style={[styles.statusBadgeText, { color: colors.text }]}>{formatStatusLabel(booking.status)}</Text>
+                <Text style={[styles.statusBadgeText, { color: colors.text }]}>{sessionLabel(booking)}</Text>
               </View>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
@@ -350,6 +352,10 @@ export default function BookingDetails() {
             </View>
           </View>
         </View>
+
+        {['confirmed', 'completed'].includes(booking.status) && (
+          <SessionProgress booking={booking} isProvider={isProvider} onChanged={fetchBooking} />
+        )}
 
         {['pending', 'confirmed'].includes(booking.status) && (
           <RescheduleCard bookingId={booking.id} autoOpen={reschedule === '1'} onChanged={fetchBooking} />

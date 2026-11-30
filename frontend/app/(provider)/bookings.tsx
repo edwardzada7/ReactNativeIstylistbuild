@@ -1,4 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
+import { sessionLabel } from '../../src/utils/sessionStatus';
 import {
   View,
   Text,
@@ -217,6 +219,7 @@ export default function ProviderBookings() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={Colors.primary} />
           }
         >
+          {filter === 'Upcoming' && <ProviderQueue />}
           {filtered.length === 0 ? (
             <View style={styles.centerState}>
               <Ionicons name="calendar-outline" size={32} color={colors.textSecondary} />
@@ -248,7 +251,7 @@ export default function ProviderBookings() {
                           { color: STATUS_COLOR[booking.status] || colors.textSecondary },
                         ]}
                       >
-                        {formatStatusLabel(booking.status)}
+                        {sessionLabel(booking)}
                       </Text>
                     </View>
                   </View>
