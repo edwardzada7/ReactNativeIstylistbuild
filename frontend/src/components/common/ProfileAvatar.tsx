@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { withCacheBuster } from '../../utils/display';
-import { PresenceDot } from './PresenceDot';
+import { PresenceDot, SelfPresenceDot } from './PresenceDot';
 
 interface ProfileAvatarProps {
   uri?: string | null;
@@ -13,6 +13,8 @@ interface ProfileAvatarProps {
   type?: 'customer' | 'provider';
   /** When given, shows this person's online / away / offline dot on the corner of the photo. */
   authId?: string | null;
+  /** Your own photo: shows what others see (Online / Status hidden). */
+  self?: boolean;
 }
 
 const AVATAR_COLORS = ['#7c5cfc', '#f43fa5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
@@ -37,6 +39,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   size = 48,
   style,
   authId,
+  self,
 }) => {
   const [imageUri, setImageUri] = useState<string | null>(() => withCacheBuster(uri));
   const [imageError, setImageError] = useState(!uri);
@@ -69,12 +72,16 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
       )}
     </View>
   );
-  if (!authId) return photo;
+  if (!authId && !self) return photo;
   // The photo clips to a circle, so the dot lives on an outer wrapper
   return (
     <View style={{ width: size, height: size }}>
       {photo}
-      <PresenceDot authId={authId} size={Math.max(12, Math.round(size / 4))} style={{ right: -2, bottom: -2 }} />
+      {self ? (
+        <SelfPresenceDot size={Math.max(10, Math.round(size / 4))} style={{ right: -2, bottom: -2 }} />
+      ) : (
+        <PresenceDot authId={authId} size={Math.max(12, Math.round(size / 4))} style={{ right: -2, bottom: -2 }} />
+      )}
     </View>
   );
 };

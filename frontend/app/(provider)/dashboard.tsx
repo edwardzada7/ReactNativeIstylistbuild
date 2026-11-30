@@ -260,7 +260,7 @@ export default function ProviderDashboard() {
               accessibilityRole="button"
               accessibilityLabel="Profile"
             >
-              <ProfileAvatar uri={user?.profile_image_url || user?.avatar} size={26} type="provider" />
+              <ProfileAvatar uri={user?.profile_image_url || user?.avatar} size={26} type="provider" self />
             </TouchableOpacity>
           </View>
         </View>

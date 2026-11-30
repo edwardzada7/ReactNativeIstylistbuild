@@ -47,3 +47,38 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   label: { fontSize: 12, color: '#6b7280' },
 });
+
+// ---- Your own dot: shows what other people see ("Online" when your status is on, "Status hidden" when it is off) ----
+let selfShow: boolean | null = null;
+const selfListeners = new Set<() => void>();
+export const setSelfShowStatus = (v: boolean) => {
+  selfShow = v;
+  selfListeners.forEach((fn) => fn());
+};
+
+export const SelfPresenceDot: React.FC<{ size?: number; withLabel?: boolean; style?: ViewStyle }> = ({ size = 12, withLabel = false, style }) => {
+  const { user } = useAuth();
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (!user?.auth_id) return undefined;
+    const fn = () => force((n) => n + 1);
+    selfListeners.add(fn);
+    if (selfShow === null) presenceService.getSettings().then(setSelfShowStatus).catch(() => {});
+    return () => { selfListeners.delete(fn); };
+  }, [user?.auth_id]);
+  if (!user?.auth_id || selfShow === null) return null;
+  const label = selfShow ? 'Online' : 'Status hidden';
+  const dot = (
+    <View
+      accessibilityLabel={label}
+      style={[styles.dot, { width: size, height: size, borderRadius: size / 2, backgroundColor: selfShow ? COLORS.online : COLORS.offline }, !withLabel && styles.overlay, !withLabel && style]}
+    />
+  );
+  if (!withLabel) return dot;
+  return (
+    <View style={styles.row}>
+      {dot}
+      <Text style={styles.label}>{label}</Text>
+    </View>
+  );
+};

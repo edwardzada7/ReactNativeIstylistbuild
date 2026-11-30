@@ -420,8 +420,8 @@ export default function ProviderProfile() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.profileHeader}>
           <TouchableOpacity onPress={handleAvatarPress} accessibilityRole="button" accessibilityLabel="Update profile image">
-            <View style={[styles.avatarContainer, { backgroundColor: colors.surface }]}>
-              <ProfileAvatar uri={avatarUrl} size={88} type="provider" />
+            <View style={[styles.avatarContainer, { backgroundColor: colors.surface, overflow: 'visible' }]}>
+              <ProfileAvatar uri={avatarUrl} size={88} type="provider" self />
             </View>
           </TouchableOpacity>
           <View style={styles.profileNameRow}>

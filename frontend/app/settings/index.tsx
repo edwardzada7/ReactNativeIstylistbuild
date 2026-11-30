@@ -13,6 +13,7 @@ import { supabase } from '../../src/lib/supabase';
 import { apiService } from '../../src/services/api';
 import { providerService } from '../../src/services/provider.service';
 import { presenceService } from '../../src/services/presence.service';
+import { setSelfShowStatus } from '../../src/components/common/PresenceDot';
 import { Input } from '../../src/components/common';
 import { formatCurrency } from '../../src/utils/currency';
 
@@ -33,12 +34,12 @@ export default function Settings() {
   const [consultationEligible, setConsultationEligible] = useState(false);
   const [showStatus, setShowStatus] = useState(true);
   const [showStatusBusy, setShowStatusBusy] = useState(false);
-  useEffect(() => { presenceService.getSettings().then(setShowStatus).catch(() => {}); }, []);
+  useEffect(() => { presenceService.getSettings().then((v) => { setShowStatus(v); setSelfShowStatus(v); }).catch(() => {}); }, []);
   const changeShowStatus = async (next: boolean) => {
     setShowStatusBusy(true);
     const prev = showStatus;
     setShowStatus(next);
-    try { await presenceService.setSettings(next); } catch { setShowStatus(prev); Alert.alert('Online status', 'Could not save this setting. Please try again.'); } finally { setShowStatusBusy(false); }
+    try { await presenceService.setSettings(next); setSelfShowStatus(next); } catch { setShowStatus(prev); Alert.alert('Online status', 'Could not save this setting. Please try again.'); } finally { setShowStatusBusy(false); }
   };
   const [consultationEnabled, setConsultationEnabled] = useState(false);
   const [consultationSpecialty, setConsultationSpecialty] = useState<string | null>(null);
