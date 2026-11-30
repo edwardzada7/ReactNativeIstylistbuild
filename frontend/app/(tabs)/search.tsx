@@ -22,7 +22,7 @@ import { SERVICE_CATALOG } from '../../src/constants/serviceCatalog';
 import { formatPriceRange, CURRENCY } from '../../src/utils/currency';
 import { Provider, Category } from '../../src/types';
 import { useTheme } from '../../src/contexts/ThemeContext';
-import { FavoriteButton, PresenceDot, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
+import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { peopleService } from '../../src/services/people.service';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
@@ -241,8 +241,8 @@ export default function Search() {
           name={item.business_name} 
           size={48}
           type="provider"
+          authId={(item as any).auth_id || item.user_id}
         />
-        <PresenceDot authId={(item as any).auth_id || item.user_id} size={12} />
       </View>
       <View style={styles.resultInfo}>
         <View style={styles.resultNameRow}>

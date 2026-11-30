@@ -86,7 +86,7 @@ export function RebookReminder({ bookings }: { bookings: Booking[] }) {
 
   return (
     <View testID="rebook-reminder" style={[styles.card, { backgroundColor: colors.surface, borderColor: `${Colors.primary}40` }]}>
-      <ProfileAvatar uri={candidate.provider_avatar} name={candidate.provider_name} size={48} type="provider" />
+      <ProfileAvatar uri={candidate.provider_avatar} name={candidate.provider_name} size={48} type="provider" authId={candidate.provider_auth_id} />
       <View style={styles.body}>
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>Time for a refresh?</Text>
         <Text style={[styles.text, { color: colors.textSecondary }]} numberOfLines={2}>

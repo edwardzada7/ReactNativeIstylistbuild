@@ -96,6 +96,39 @@ export default function CreateBooking() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedService, staffOptions]);
 
+  // Open times of each staff member on the chosen date, so staff who are booked at the chosen time are greyed out
+  const [staffDaySlots, setStaffDaySlots] = useState<Record<string, string[] | null>>({});
+  useEffect(() => {
+    if (!selectedService || staffOptions.length === 0) return undefined;
+    let cancelled = false;
+    const dateStr = toLocalDateString(selectedDate);
+    const duration = selectedService.duration || 30;
+    (async () => {
+      const entries = await Promise.all(
+        staffOptions.filter((m) => !staffUnavailableReason(m)).map(async (m): Promise<[string, string[] | null]> => {
+          try {
+            return [String(m.id), dropPastSlots(await staffService.getAvailableSlots(String(m.id), dateStr, duration), selectedDate)];
+          } catch {
+            return [String(m.id), null]; // unknown: don't grey out
+          }
+        })
+      );
+      if (!cancelled) setStaffDaySlots(Object.fromEntries(entries));
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate, selectedService, staffOptions, slotsReloadKey]);
+
+  const staffTimeReason = (member: StaffMember): string | null => {
+    const base = staffUnavailableReason(member);
+    if (base) return base;
+    const list = staffDaySlots[String(member.id)];
+    if (!Array.isArray(list)) return null;
+    if (selectedSlot && !list.includes(selectedSlot)) return `Booked at ${selectedSlot}`;
+    if (!selectedSlot && list.length === 0) return 'Fully booked on this date';
+    return null;
+  };
+
   const homeOffered = Boolean(selectedService?.home_service) && Number((provider as any)?.travel_radius_km) > 0;
   const travelFee = atHome && quote?.available ? Number(quote.travel_fee || 0) : 0;
   const payableTotal = (selectedService?.price || 0) + travelFee;
@@ -650,7 +683,7 @@ export default function CreateBooking() {
               </TouchableOpacity>
 
               {staffOptions.map((member) => {
-                const why = staffUnavailableReason(member);
+                const why = staffTimeReason(member);
                 return (
                 <TouchableOpacity
                   key={member.id}

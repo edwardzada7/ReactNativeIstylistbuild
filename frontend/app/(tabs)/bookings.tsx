@@ -275,7 +275,7 @@ function Bookings() {
                     accessibilityRole="button"
                     accessibilityLabel={item.provider_name}
                   >
-                    <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={48} type="provider" />
+                    <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={48} type="provider" authId={item.provider_auth_id} />
                   </TouchableOpacity>
                   <View style={styles.bookingInfo}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

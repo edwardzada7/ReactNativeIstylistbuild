@@ -281,6 +281,7 @@ export default function Feed() {
             name={item.provider?.display_name || item.provider?.business_name || item.provider?.name || item.provider?.full_name || item.user?.full_name || item.user?.name || 'Provider'} 
             size={44}
             type="provider"
+            authId={item.provider?.auth_id || item.provider_auth_id}
           />
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

@@ -71,7 +71,7 @@ export default function Favorites() {
               accessibilityRole="button"
               accessibilityLabel={item.business_name}
             >
-              <ProfileAvatar uri={item.avatarUrl || item.profile_image_url || (item as any).avatar} name={item.business_name} size={56} type="provider" />
+              <ProfileAvatar uri={item.avatarUrl || item.profile_image_url || (item as any).avatar} name={item.business_name} size={56} type="provider" authId={(item as any).user_id} />
               <View style={{ flex: 1, marginLeft: Spacing.md }}>
                 <View style={styles.nameRow}>
                   <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{item.business_name}</Text>
