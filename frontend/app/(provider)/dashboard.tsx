@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
 import {
   View,
   Text,
@@ -264,6 +265,8 @@ export default function ProviderDashboard() {
             </TouchableOpacity>
           </View>
         </View>
+
+        <ProviderQueue />
 
         <SeasonBanner />
         <EventsStrip />

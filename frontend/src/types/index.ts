@@ -231,6 +231,8 @@ export interface Booking {
   no_show_reporter_role?: string;
   no_show_reason?: string;
   no_show_deadline?: string;
+  checked_in_at?: string | null;
+  session_started_at?: string | null;
   dispute_reason?: string;
   status: string; // GROUND TRUTH (web STATUS_CONFIG): pending_payment | pending | confirmed | completed | canceled | declined | no_show_pending | user_no_show | provider_no_show | disputed
   total_amount: number;
