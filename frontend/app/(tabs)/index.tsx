@@ -207,6 +207,7 @@ export default function Home() {
         name={item.business_name} 
         size={80}
         type="provider"
+        authId={item.user_id}
       />
       <View style={styles.providerInfo}>
         <View style={styles.providerNameRow}>
@@ -418,7 +419,7 @@ export default function Home() {
                   accessibilityRole="button"
                   accessibilityLabel={`Book ${item.provider_name} again`}
                 >
-                  <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={52} type="provider" />
+                  <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={52} type="provider" authId={item.provider_auth_id} />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
                     <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.provider_name}</Text>
                     <VerifiedBadge verified={item.provider_verified} size={14} />
@@ -472,7 +473,7 @@ export default function Home() {
                   accessibilityRole="button"
                   accessibilityLabel={item.business_name}
                 >
-                  <ProfileAvatar uri={item.avatarUrl || item.user?.avatarUrl || item.profileImage || item.user?.profileImage || item.profile_image_url || item.avatar} name={item.business_name} size={52} type="provider" />
+                  <ProfileAvatar uri={item.avatarUrl || item.user?.avatarUrl || item.profileImage || item.user?.profileImage || item.profile_image_url || item.avatar} name={item.business_name} size={52} type="provider" authId={item.user_id} />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
                     <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.business_name}</Text>
                     <VerifiedBadge verified={isVerifiedProfile(item)} size={14} />

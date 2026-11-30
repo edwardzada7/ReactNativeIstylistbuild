@@ -266,7 +266,7 @@ export default function ProviderBookings() {
                     );
                   })()}
                   <View style={styles.customerRow}>
-                    <ProfileAvatar uri={booking.customer_profile_image_url} name={booking.customer_name || 'Customer'} size={34} type="customer" />
+                    <ProfileAvatar uri={booking.customer_profile_image_url} name={booking.customer_name || 'Customer'} size={34} type="customer" authId={booking.customer_auth_id} />
                     <View style={styles.customerInfo}>
                       <Text style={[styles.customerName, { color: colors.text }]} numberOfLines={1}>{booking.customer_name || 'Customer'}</Text>
                       <Text style={[styles.customerAddress, { color: colors.textSecondary }]} numberOfLines={1}>{booking.customer_address || booking.location || 'Location not provided'}</Text>

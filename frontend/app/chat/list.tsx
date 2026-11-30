@@ -107,11 +107,12 @@ function ChatList() {
               }}
               accessibilityRole="button"
             >
-              <View style={[styles.avatar, { backgroundColor: colors.surfaceLight }]}>
+              <View style={[styles.avatar, { backgroundColor: 'transparent', overflow: 'visible' }]}>
                 <ProfileAvatar
                   uri={item.provider?.avatarUrl || item.provider?.profileImage || item.user?.avatarUrl || item.counterpart_profile_image_url || null}
                   name={item.provider?.businessName || item.counterpart_name || 'S'}
-                  size={56}
+                  size={48}
+                  authId={item.counterpart_auth_id}
                 />
               </View>
               <View style={styles.conversationContent}>
