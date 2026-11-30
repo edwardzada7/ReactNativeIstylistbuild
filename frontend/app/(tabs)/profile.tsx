@@ -336,8 +336,8 @@ function Profile() {
         {/* Profile Header */}
         <View style={styles.profileHeader}>
           <TouchableOpacity onPress={handleAvatarPress} accessibilityRole="button" accessibilityLabel="Update profile image">
-            <View style={[styles.avatarContainer, { backgroundColor: colors.surface }]}>
-              <ProfileAvatar uri={avatarUrl} size={96} type="customer" />
+            <View style={[styles.avatarContainer, { backgroundColor: colors.surface, overflow: 'visible' }]}>
+              <ProfileAvatar uri={avatarUrl} size={96} type="customer" self />
             </View>
           </TouchableOpacity>
           <Text style={[styles.userName, { color: colors.text }]}>{user?.full_name || 'Guest User'}</Text>
