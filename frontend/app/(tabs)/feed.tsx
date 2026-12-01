@@ -283,9 +283,9 @@ export default function Feed() {
             type="provider"
             authId={item.provider?.auth_id || item.provider_auth_id}
           />
-          <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={[styles.userName, { color: colors.text }]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+              <Text style={[styles.userName, { color: colors.text, flexShrink: 1 }]} numberOfLines={1}>
                 {item.provider?.display_name || item.provider?.business_name || item.provider?.name || item.provider?.full_name || item.user?.full_name || item.user?.name || 'Stylist'}
               </Text>
               <VerifiedBadge verified={isVerifiedProfile(item.provider)} size={14} />
@@ -505,9 +505,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     flex: 1,
+    minWidth: 0,
   },
   menuButton: {
     padding: Spacing.sm,
+    marginLeft: Spacing.sm,
+    flexShrink: 0,
   },
   avatar: {
     width: 44,

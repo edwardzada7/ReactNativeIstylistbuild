@@ -153,6 +153,10 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
         </View>
       </View>
 
+      <FlatList
+            data={loading ? [] : filtered}
+            ListHeaderComponent={
+              <View>
       <View style={[styles.searchWrap, { backgroundColor: colors.surface }]}>
         <Ionicons name="search-outline" size={18} color={colors.textMuted} />
         <TextInput
@@ -226,12 +230,21 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
         ) : null}
       </View>
 
-      {loading ? (
-        <View style={styles.centerState}>
+                {!loading && filtered.length > 0 ? (
+          <View style={styles.resultsBar}>
+            <Text style={[styles.resultsText, { color: colors.text }]}>{resultsLabel}</Text>
+            <Text style={[styles.resultsHint, { color: colors.textSecondary }]}>Updated as you browse</Text>
+          </View>
+                ) : null}
+              </View>
+            }
+            ListEmptyComponent={
+              loading ? (
+                <View style={[styles.centerState, { flex: 0, paddingVertical: 48 }]}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
-      ) : filtered.length === 0 ? (
-        <View style={styles.centerState}>
+              ) : (
+                <View style={[styles.centerState, { flex: 0, paddingVertical: 32 }]}>
           <View style={[styles.emptyStateCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Ionicons name="sparkles-outline" size={34} color={colors.primary} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No products found</Text>
@@ -245,18 +258,13 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
             ) : null}
           </View>
         </View>
-      ) : (
-        <>
-          <View style={styles.resultsBar}>
-            <Text style={[styles.resultsText, { color: colors.text }]}>{resultsLabel}</Text>
-            <Text style={[styles.resultsHint, { color: colors.textSecondary }]}>Updated as you browse</Text>
-          </View>
-          <FlatList
-            data={filtered}
+              )
+            }
             keyExtractor={(item) => `${item.id}:${item.seller_listing_id ?? 'legacy'}`}
             numColumns={2}
             contentContainerStyle={styles.grid}
-            columnWrapperStyle={{ gap: Spacing.sm }}
+            columnWrapperStyle={{ gap: Spacing.sm, paddingHorizontal: Spacing.lg }}
+            keyboardShouldPersistTaps="handled"
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor={colors.primary} />}
             renderItem={({ item }) => (
               <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -312,8 +320,6 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
               </View>
             )}
           />
-        </>
-      )}
       <ReportModal
         visible={reportTargetId !== null}
         targetId={reportTargetId}
@@ -369,7 +375,7 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: FontSizes.sm, textAlign: 'center', marginTop: Spacing.xs },
   clearButton: { marginTop: Spacing.md, paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: BorderRadius.full },
   clearButtonText: { color: '#fff', fontSize: FontSizes.sm, fontWeight: '700' },
-  grid: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xl, gap: Spacing.sm },
+  grid: { paddingBottom: Spacing.xl, gap: Spacing.sm },
   card: { flex: 1, borderRadius: BorderRadius.md, padding: Spacing.sm, marginBottom: Spacing.sm },
   cardImage: { width: '100%', height: 150, borderRadius: BorderRadius.md },
   cardImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
