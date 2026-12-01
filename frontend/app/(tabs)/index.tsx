@@ -271,7 +271,6 @@ export default function Home() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
               <Text style={[styles.subGreeting, { color: colors.textSecondary }]}>Find your perfect style today</Text>
-              {isAuthenticated ? <LocationChip target="/(tabs)/profile" /> : null}
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -305,6 +304,9 @@ export default function Home() {
               <Ionicons name="person-circle-outline" size={26} color={colors.text} />
             </TouchableOpacity>
           </View>
+        </View>
+        <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+          {isAuthenticated ? <LocationChip wide target="/(tabs)/profile" /> : null}
         </View>
 
         {/* Search Bar */}
