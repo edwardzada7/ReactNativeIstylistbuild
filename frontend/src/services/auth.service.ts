@@ -52,11 +52,11 @@ export function mapProfile(raw: any): User {
 // (auth.uid() = auth_id on the new row). `ignoreDuplicates: true` makes
 // this a pure "create if missing" - it will NEVER touch an existing row's
 // portfolio/bio/rating on subsequent logins.
-async function ensureStylistRow(userId: string, authId: string) {
+async function ensureStylistRow(userId: string, authId: string, accountType: string = 'individual') {
   try {
     const { error } = await supabase
       .from('stylists')
-      .upsert({ user_id: Number(userId), auth_id: authId }, { onConflict: 'user_id', ignoreDuplicates: true });
+      .upsert({ user_id: Number(userId), auth_id: authId, provider_type: accountType === 'business' ? 'business' : 'individual' }, { onConflict: 'user_id', ignoreDuplicates: true });
     if (error) console.warn('[ensureStylistRow] upsert failed:', error.message);
   } catch (err) {
     console.warn('[ensureStylistRow] unexpected error:', err);
@@ -90,9 +90,10 @@ export const authService = {
         email: authUser.email,
         phone: meta.phone || undefined,
         role: backendRole,
+        account_type: meta.account_type === 'business' ? 'business' : 'individual',
       });
       const mapped = mapProfile(created);
-      if (mapped.role === 'provider') await ensureStylistRow(mapped.id, authUser.id);
+      if (mapped.role === 'provider') await ensureStylistRow(mapped.id, authUser.id, meta.account_type);
       return mapped;
     }
   },
@@ -113,17 +114,19 @@ export const authService = {
     full_name,
     phone,
     role,
+    account_type,
   }: {
     email: string;
     password: string;
     full_name: string;
     phone?: string;
     role: string;
+    account_type?: 'individual' | 'business';
   }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, phone, role } },
+      options: { data: { full_name, phone, role, account_type: role === 'provider' ? account_type || 'individual' : 'individual' } },
     });
     if (error) throw error;
     return data; // data.session is null if email confirmation is required

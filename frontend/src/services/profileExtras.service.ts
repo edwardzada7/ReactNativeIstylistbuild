@@ -1,9 +1,9 @@
 import apiService from './api';
 import { supabase } from '../lib/supabase';
 
-export interface DayHours { day: string; name?: string; open: boolean; start?: string | null; end?: string | null }
+export interface DayHours { day: number | string; name?: string; open: boolean; start?: string | null; end?: string | null }
 export interface WorkPhoto { id: number; url: string; caption?: string | null }
-export interface ProviderLocation { lat: number; lng: number; address?: string | null; name?: string | null }
+export interface ProviderLocation { latitude: number; longitude: number; address?: string | null; name?: string | null }
 export interface ProfileExtras { hours: DayHours[]; open_now: boolean | null; work_photos: WorkPhoto[]; location: ProviderLocation | null; max_photos: number }
 export interface DashboardLayout { order: string[]; hidden: string[] }
 export interface ProviderPrefs { show_location: boolean | null; dashboard_layout: DashboardLayout }

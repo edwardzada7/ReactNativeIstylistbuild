@@ -30,11 +30,22 @@ export async function resolveCurrentLocation(): Promise<LocationResolutionResult
         message: 'Permission is required to use your current location.',
       };
     }
-    const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-    const geocoded = await Location.reverseGeocodeAsync({
-      latitude: position.coords.latitude,
-      longitude: position.coords.longitude,
-    });
+    // High accuracy often times out indoors; fall back to balanced, then the last known position.
+    let position: Location.LocationObject | null = null;
+    try {
+      position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    } catch {
+      position = await Location.getLastKnownPositionAsync();
+    }
+    if (!position) {
+      return { success: false, error: 'service-unavailable', message: 'Could not get a GPS fix. Turn on Location in your phone settings, step outside or near a window, and try again. You can also choose your area instead.' };
+    }
+    let geocoded: Location.LocationGeocodedAddress[] = [];
+    try {
+      geocoded = await Location.reverseGeocodeAsync({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+    } catch {
+      /* address lookup is optional; coordinates are enough */
+    }
 
     const locationAddress = getReadableAddress(geocoded) || 'Shared Location';
     return {
@@ -107,3 +118,8 @@ export async function resolveArea(latitude: number, longitude: number): Promise<
 
 /** The fields to save on the user record for a chosen area. */
 export const areaFields = (a: ServiceArea) => ({ area_id: a.id, country_code: a.country_code, region: a.region, city: a.city });
+
+/** Saves the person's own location/area through the server (customers and providers). */
+export async function saveMyLocation(fields: Record<string, any>): Promise<void> {
+  await apiService.put('/me/location', fields);
+}

@@ -11,7 +11,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { providerService } from '../../src/services/provider.service';
 import { feedService } from '../../src/services/feed.service';
-import { resolveCurrentLocation, resolveArea, areaFields, ServiceArea } from '../../src/services/location.service';
+import { resolveCurrentLocation, resolveArea, areaFields, saveMyLocation, ServiceArea } from '../../src/services/location.service';
 import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
 import { supabase } from '../../src/lib/supabase';
 import { Provider, Post, Review } from '../../src/types';
@@ -61,9 +61,10 @@ export default function ProviderProfile() {
       return;
     }
     setRangeSaving(true);
-    const { error } = await supabase.from('stylists').update({ travel_radius_km: radius, travel_fee_per_km: fee }).eq('auth_id', user.auth_id);
+    let failed = false;
+    try { await apiService.put('/me/travel-range', { travel_radius_km: radius, travel_fee_per_km: fee }); } catch { failed = true; }
     setRangeSaving(false);
-    Alert.alert(error ? 'Could not save' : 'Saved', error ? 'Please try again.' : 'Your home service range has been updated.');
+    Alert.alert(failed ? 'Could not save' : 'Saved', failed ? 'Please try again.' : 'Your home service range has been updated.');
   };
   const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
   const [kycStatus, setKycStatus] = useState<'not_submitted' | 'pending' | 'verified' | 'rejected'>('not_submitted');
@@ -239,8 +240,7 @@ export default function ProviderProfile() {
         latitude: keepGps ? user.latitude : area.latitude,
         longitude: keepGps ? user.longitude : area.longitude,
       };
-      const { error } = await supabase.from('users').update(patch).eq('auth_id', user.auth_id);
-      if (error) throw error;
+      await saveMyLocation(patch);
       updateUser(patch as any);
       setLocationLabel((prev) => prev || area.name);
       setLocationStatus('updated');
@@ -270,20 +270,12 @@ export default function ProviderProfile() {
       if (!area) Alert.alert('Not in our area yet', "iStylist is starting in Lagos. We've saved your location and will tell you when we reach you.");
       const nextLocationLabel = result.location_address || 'Location updated';
       setLocationLabel(nextLocationLabel);
-      const { error } = await supabase.from('stylists').update({
-        location_address: result.location_address || null,
-        latitude: result.latitude ?? null,
-        longitude: result.longitude ?? null,
-      }).eq('auth_id', user.auth_id);
-
-      if (error) throw error;
-      // Area and coordinates also live on the user record (this is what search distance uses)
-      await supabase.from('users').update({
+      await saveMyLocation({
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
         ...(area ? areaFields(area) : {}),
-      }).eq('auth_id', user.auth_id);
+      });
 
       updateUser({
         location_address: result.location_address || null,
@@ -326,7 +318,7 @@ export default function ProviderProfile() {
   const loadAccountType = async () => {
     if (!user?.auth_id) return;
     try {
-      const res = await apiService.get<{ account_type?: string }>(`/users/by-auth/${user.auth_id}`);
+      const res = await apiService.get<{ account_type?: string }>('/me/account-type');
       setAccountType((res?.account_type as 'individual' | 'business') || 'individual');
     } catch (err) {
       console.error('[provider-profile] failed to load account type', err);
@@ -354,7 +346,7 @@ export default function ProviderProfile() {
     });
 
     try {
-      await apiService.patch(`/users/by-auth/${user.auth_id}`, { account_type: newType });
+      await apiService.put('/me/account-type', { account_type: newType });
       setAccountType(newType);
       // Refresh user data to ensure persistence
       await refreshUser();
@@ -466,7 +458,9 @@ export default function ProviderProfile() {
         <View style={[styles.locationCard, { backgroundColor: colors.surface }]}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Home Service Range</Text>
           <Text style={[styles.locationSummary, { color: colors.textSecondary }]}>How far you will travel to clients. Leave blank if you don't do home visits.</Text>
+          <Text style={[styles.fieldLabel, { color: colors.text }]}>How far will you travel? (km)</Text>
           <TextInput testID="travel-radius" style={[styles.rangeInput, { color: colors.text, borderColor: colors.border }]} value={radiusKm} onChangeText={setRadiusKm} keyboardType="decimal-pad" placeholder="Range in km, e.g. 15" placeholderTextColor={colors.textSecondary} />
+          <Text style={[styles.fieldLabel, { color: colors.text }]}>Travel fee per km (₦, optional)</Text>
           <TextInput testID="travel-fee" style={[styles.rangeInput, { color: colors.text, borderColor: colors.border }]} value={feePerKm} onChangeText={setFeePerKm} keyboardType="decimal-pad" placeholder="Travel fee per km (optional)" placeholderTextColor={colors.textSecondary} />
           <TouchableOpacity style={[styles.locationButton, { borderColor: colors.primary }]} onPress={saveHomeServiceRange} disabled={rangeSaving} accessibilityRole="button">
             {rangeSaving ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="car-outline" size={18} color={colors.primary} />}
@@ -800,6 +794,7 @@ const styles = StyleSheet.create({
   },
   menuItemLeft: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   menuItemLabel: { fontSize: FontSizes.md },
+  fieldLabel: { fontSize: FontSizes.sm, fontWeight: '600', marginTop: 8, marginBottom: 4 },
   accountTypeRow: {
     flexDirection: 'row',
     gap: Spacing.xs,

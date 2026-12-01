@@ -28,6 +28,7 @@ export default function Signup() {
     confirmPassword: '',
   });
   const [role, setRole] = useState<'customer' | 'provider'>('customer');
+  const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
 
@@ -69,6 +70,7 @@ export default function Signup() {
         full_name: formData.full_name,
         phone: formData.phone,
         role,
+        account_type: role === 'provider' ? accountType : 'individual',
       });
 
       if (needsVerification) {
@@ -158,6 +160,28 @@ export default function Signup() {
               </Text>
             </TouchableOpacity>
           </View>
+
+          {role === 'provider' && (
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>What kind of provider are you?</Text>
+              <View style={styles.roleSelector}>
+                {(['individual', 'business'] as const).map((t) => (
+                  <TouchableOpacity
+                    key={t}
+                    style={[styles.roleButton, accountType === t && styles.roleButtonActive]}
+                    onPress={() => setAccountType(t)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t === 'individual' ? 'Individual provider' : 'Business provider'}
+                  >
+                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : 'Business'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
+                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
+              </Text>
+            </View>
+          )}
 
           <View style={styles.form}>
             <Input
