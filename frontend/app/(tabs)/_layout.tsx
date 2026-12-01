@@ -2,6 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { useSeasonTheme } from '../../src/contexts/SeasonThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function TabsLayout() {
@@ -9,6 +10,7 @@ export default function TabsLayout() {
   // Some phones report 0 for the bottom inset, which left the bar touching the screen edge.
   const bottomInset = Math.max(insets.bottom, 24);
   const { colors } = useTheme();
+  const { theme: seasonTheme } = useSeasonTheme();
   const { user, isAuthenticated } = useAuth();
 
   // A signed-in provider (or admin) must never land in the customer app; any stray
@@ -27,7 +29,7 @@ export default function TabsLayout() {
           paddingTop: 8,
           height: 60 + bottomInset,
         },
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: seasonTheme?.primary?.['600'] || colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: {
           fontSize: 12,

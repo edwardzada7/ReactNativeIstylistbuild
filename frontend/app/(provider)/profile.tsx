@@ -11,7 +11,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { providerService } from '../../src/services/provider.service';
 import { feedService } from '../../src/services/feed.service';
-import { resolveCurrentLocation, resolveArea, areaFields, saveMyLocation, ServiceArea } from '../../src/services/location.service';
+import { resolveCurrentLocation, resolveArea, areaFields, saveMyLocation, errText, ServiceArea } from '../../src/services/location.service';
 import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
 import { supabase } from '../../src/lib/supabase';
 import { Provider, Post, Review } from '../../src/types';
@@ -244,11 +244,11 @@ export default function ProviderProfile() {
       updateUser(patch as any);
       setLocationLabel((prev) => prev || area.name);
       setLocationStatus('updated');
-      await refreshUser();
+      try { await refreshUser(); } catch { /* saved already; refresh is best-effort */ }
       Alert.alert('Area saved', `Your area is now ${area.name}.`);
     } catch (err) {
       console.error('[profile-area] save failed', err);
-      Alert.alert('Could not save', 'We could not save your area right now. Please try again.');
+      Alert.alert('Could not save', `We could not save your area right now. Please try again.\n\n${errText(err)}`);
     }
   };
 
@@ -283,14 +283,13 @@ export default function ProviderProfile() {
         longitude: result.longitude ?? null,
         ...(area ? areaFields(area) : {}),
       } as any);
-      await refreshUser();
-      await loadProfile();
+      try { await refreshUser(); await loadProfile(); } catch { /* saved already; refresh is best-effort */ }
       setLocationStatus('updated');
       Alert.alert('Location updated', 'Your current location has been saved to your profile.');
     } catch (err) {
       console.error('[provider-location] detect failed', err);
       setLocationStatus('unavailable');
-      Alert.alert('Location unavailable', 'We could not detect your current location right now.');
+      Alert.alert('Location unavailable', `We found you, but could not save your location right now. Please try again.\n\n${errText(err)}`);
     } finally {
       setLocationLoading(false);
     }
