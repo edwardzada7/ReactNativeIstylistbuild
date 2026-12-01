@@ -589,7 +589,6 @@ export default function ProviderDashboard() {
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.split(' ')[0] || 'there'} 👋</Text>
               {promo?.plan ? <View style={{ marginTop: 2, alignSelf: 'flex-start' }}><ProBadge pro size="md" /></View> : null}
               <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Your business today</Text>
-              <LocationChip target="/(provider)/profile" />
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -623,6 +622,9 @@ export default function ProviderDashboard() {
               <ProfileAvatar uri={user?.profile_image_url || user?.avatar} size={26} type="provider" self />
             </TouchableOpacity>
           </View>
+        </View>
+        <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+          <LocationChip wide target="/(provider)/profile" />
         </View>
 
         {layout.editing ? (

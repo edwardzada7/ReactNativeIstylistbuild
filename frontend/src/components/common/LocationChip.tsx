@@ -9,7 +9,7 @@ import { fetchAreas, ServiceArea } from '../../services/location.service';
 let areaCache: ServiceArea[] | null = null;
 
 /** Shows the user's current area; tapping opens their profile with the area picker ready. */
-export function LocationChip({ target }: { target: '/(tabs)/profile' | '/(provider)/profile' }) {
+export function LocationChip({ target, wide }: { target: '/(tabs)/profile' | '/(provider)/profile'; wide?: boolean }) {
   const router = useRouter();
   const { user } = useAuth();
   const [areas, setAreas] = useState<ServiceArea[]>(areaCache || []);
@@ -26,15 +26,18 @@ export function LocationChip({ target }: { target: '/(tabs)/profile' | '/(provid
   }, []);
 
   const area = areaId ? areas.find((a) => String(a.id) === String(areaId)) : null;
-  const label = area ? `${area.name}, ${area.city}` : areaId ? 'Your location' : 'Set your location';
-  const unset = !areaId;
+  // Show the picked area; if they only saved a GPS address, show that; otherwise ask them to set one.
+  const address = String((user as any)?.location_address || '').trim();
+  const shortAddress = address ? address.split(',').slice(0, 2).join(',').trim() : '';
+  const label = area ? `${area.name}, ${area.city}` : shortAddress || (areaId ? 'Your location' : 'Set your location');
+  const unset = !areaId && !shortAddress;
 
   return (
     <TouchableOpacity
       onPress={() => router.push({ pathname: target, params: { pickArea: '1' } })}
       accessibilityRole="button"
       accessibilityLabel="Change your location"
-      style={[styles.chip, unset ? styles.unset : styles.set]}
+      style={[styles.chip, unset ? styles.unset : styles.set, wide && styles.wide]}
     >
       <Ionicons name="location" size={14} color={unset ? Colors.warning : Colors.primary} />
       <Text numberOfLines={1} style={[styles.text, { color: unset ? Colors.warning : Colors.primary }]}>{label}</Text>
@@ -44,6 +47,7 @@ export function LocationChip({ target }: { target: '/(tabs)/profile' | '/(provid
 
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, paddingHorizontal: Spacing.sm, paddingVertical: 4, borderRadius: 999, borderWidth: 1, marginTop: 4, maxWidth: 240 },
+  wide: { alignSelf: 'stretch', maxWidth: undefined, paddingVertical: 8, marginTop: 0 },
   set: { borderColor: `${Colors.primary}40`, backgroundColor: `${Colors.primary}10` },
   unset: { borderColor: `${Colors.warning}60`, backgroundColor: `${Colors.warning}15` },
   text: { fontSize: FontSizes.xs ?? 12, fontWeight: '600', flexShrink: 1 },

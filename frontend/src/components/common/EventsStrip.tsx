@@ -64,7 +64,7 @@ export function EventsStrip() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: Spacing.lg },
+  wrap: { marginTop: Spacing.lg, marginBottom: Spacing.lg },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm },
   title: { fontSize: FontSizes.lg, fontWeight: '700' },
   links: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
