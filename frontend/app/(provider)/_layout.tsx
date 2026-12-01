@@ -81,6 +81,7 @@ export default function ProviderTabsLayout() {
       <Tabs.Screen name="certificate" options={{ href: null }} />
       <Tabs.Screen name="orders" options={{ href: null }} />
       <Tabs.Screen name="portfolio" options={{ href: null }} />
+      <Tabs.Screen name="public-profile" options={{ href: null }} />
       <Tabs.Screen name="profile" options={{ href: null }} />
       <Tabs.Screen name="reviews" options={{ href: null }} />
       <Tabs.Screen name="services" options={{ href: null }} />

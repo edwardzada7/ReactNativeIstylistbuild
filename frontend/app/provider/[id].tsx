@@ -32,6 +32,7 @@ import { BlockedNotice } from '../../src/components/common/BlockedNotice';
 import { chatService } from '../../src/services/chat.service';
 import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
 import { growthService } from '../../src/services/growth.service';
+import { ProfileExtrasSection } from '../../src/components/profile/ProfileExtrasSection';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 
 export default function ProviderProfile() {
@@ -44,7 +45,6 @@ export default function ProviderProfile() {
 
   const [provider, setProvider] = useState<Provider | null>(() => screenCache.get<Provider>(`provider-${id}`) || null);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [portfolio, setPortfolio] = useState<string[]>([]);
   const [slots, setSlots] = useState<string[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
@@ -77,17 +77,15 @@ export default function ProviderProfile() {
       }
       const today = new Date().toISOString().slice(0, 10);
       const defaultDuration = profile.services[0]?.duration || 30;
-      const [reviewList, slotList, portfolioList, staffList, feedResponse] = await Promise.all([
+      const [reviewList, slotList, staffList, feedResponse] = await Promise.all([
         providerService.getProviderReviews(pid).catch(() => []),
         providerService.getAvailableSlots(pid, today, defaultDuration).catch(() => []),
-        providerService.getProviderPortfolio(pid).catch(() => []),
         providerService.getProviderStaff(pid).catch(() => []),
         feedService.getProviderPosts(pid).catch(() => [] as Post[]),
       ]);
       setCoverImageError(false);
       setReviews(reviewList);
       setSlots(slotList);
-      setPortfolio(portfolioList);
       setStaff(staffList);
       providerService.getWorkspaceImages(String(id)).then(setWorkspace).catch(() => undefined);
       growthService.getPublic(String(id)).then(setGrowthPub).catch(() => undefined);
@@ -428,22 +426,8 @@ export default function ProviderProfile() {
             )}
           </View>
 
-          {/* Portfolio */}
-          {portfolio.length > 0 && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Portfolio</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                {portfolio.map((img, idx) => (
-                  <Image
-                    key={`${img}-${idx}`}
-                    source={{ uri: img }}
-                    style={styles.portfolioImage}
-                    contentFit="cover"
-                  />
-                ))}
-              </ScrollView>
-            </View>
-          )}
+          {/* Portfolio, opening times and location */}
+          <ProfileExtrasSection providerAuthId={providerAuthIdOf(provider)} />
 
           {/* Availability */}
           <View style={styles.section}>

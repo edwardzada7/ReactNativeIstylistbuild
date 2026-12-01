@@ -378,6 +378,7 @@ export default function ProviderProfile() {
 
   const menuItems = [
     { icon: 'shield-checkmark-outline', label: 'Safety & emergency contact', onPress: () => router.push('/settings/safety' as any) },
+    { icon: 'images-outline', label: 'Portfolio & location', onPress: () => router.push('/(provider)/public-profile' as any) },
     { icon: 'cut-outline', label: 'My Services', onPress: () => router.push('/(provider)/services') },
     { icon: 'time-outline', label: 'Availability', onPress: () => router.push('/(provider)/availability') },
     { icon: 'calendar-outline', label: 'Bookings', onPress: () => router.push('/(provider)/bookings') },
