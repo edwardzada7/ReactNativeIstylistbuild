@@ -19,7 +19,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/th
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { bookingService } from '../../src/services/booking.service';
-import { resolveCurrentLocation, resolveArea, areaFields, ServiceArea } from '../../src/services/location.service';
+import { resolveCurrentLocation, resolveArea, areaFields, saveMyLocation, ServiceArea } from '../../src/services/location.service';
 import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
 import { supabase } from '../../src/lib/supabase';
 import { Booking } from '../../src/types';
@@ -239,8 +239,7 @@ function Profile() {
         latitude: keepGps ? user.latitude : area.latitude,
         longitude: keepGps ? user.longitude : area.longitude,
       };
-      const { error } = await supabase.from('users').update(patch).eq('auth_id', user.auth_id);
-      if (error) throw error;
+      await saveMyLocation(patch);
       updateUser(patch as any);
       setLocationLabel((prev) => prev || area.name);
       setLocationStatus('updated');
@@ -270,14 +269,12 @@ function Profile() {
       if (!area) Alert.alert('Not in our area yet', "iStylist is starting in Lagos. We've saved your location and will tell you when we reach you.");
       const nextLocationLabel = result.location_address || 'Location updated';
       setLocationLabel(nextLocationLabel);
-      const { error } = await supabase.from('users').update({
+      await saveMyLocation({
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
         ...(area ? areaFields(area) : {}),
-      }).eq('auth_id', user.auth_id);
-
-      if (error) throw error;
+      });
 
       updateUser({
         location_address: result.location_address || null,

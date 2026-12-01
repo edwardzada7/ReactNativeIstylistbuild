@@ -245,8 +245,8 @@ export default function Search() {
         />
       </View>
       <View style={styles.resultInfo}>
-        <View style={styles.resultNameRow}>
-          <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{item.business_name}</Text>
+        <Text style={[styles.resultName, { color: colors.text, marginBottom: 2, paddingRight: 36 }]} numberOfLines={2}>{item.business_name}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 4 }}>
           <VerifiedBadge verified={isVerifiedProfile(item)} />
           <LevelBadge level={(item as any).growth_level} />
           <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />

@@ -258,12 +258,12 @@ export default function ProviderProfile() {
         <View style={styles.body}>
           <View style={styles.titleRow}>
             <View style={{ flex: 1 }}>
-              <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: colors.text }]}>{provider.business_name}</Text>
+              <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>{provider.business_name}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
                 <VerifiedBadge verified={isVerifiedProfile(provider)} size={18} />
                 <ProBadge pro={proIds.has(String(providerAuthIdOf(provider)))} size="md" />
                 <LevelBadge level={growthPub?.level} size="md" />
-                <FavoriteButton providerAuthId={provider.user_id} size={24} style={{ marginLeft: 10 }} />
+                <FavoriteButton providerAuthId={provider.user_id} size={24} />
               </View>
               {!!categoryLabel && <Text style={[styles.category, { color: colors.textSecondary }]}>{categoryLabel}</Text>}
               <View style={{ marginTop: 4 }}><PresenceDot withLabel authId={providerAuthIdOf(provider)} /></View>
@@ -271,7 +271,7 @@ export default function ProviderProfile() {
                 <RatingStars rating={provider.rating || provider.avgRating} count={provider.ratingCount ?? provider.reviewsCount ?? provider.review_count ?? reviews.length} testID="provider-profile-rating" />
               </View>
             </View>
-            <View style={styles.titleActions}>
+            <View style={[styles.titleActions, { marginLeft: 12 }]}>
               <TouchableOpacity onPress={() => Share.share({ title: provider.business_name, message: `${provider.business_name} on iStylist\n${provider.bio || ''}`, url: `https://app.istylist.online/provider/${provider.id}` })} accessibilityRole="button" accessibilityLabel="Share provider profile">
                 <Ionicons name="share-social-outline" size={22} color={colors.text} />
               </TouchableOpacity>

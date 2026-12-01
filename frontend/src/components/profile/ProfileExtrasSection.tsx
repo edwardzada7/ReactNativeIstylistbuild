@@ -25,11 +25,13 @@ export function ProfileExtrasSection({ providerAuthId }: { providerAuthId?: stri
   }, [providerAuthId]);
 
   if (!data) return null;
-  const todayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
+  const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const todayIdx = new Date().getDay();
+  const dayIdx = (h: any) => (typeof h.day === 'number' ? h.day : Number(h.day));
   const anyHours = data.hours.some((h) => h.open);
   const loc = data.location;
   const directions = () => {
-    const q = loc?.address ? encodeURIComponent(loc.address) : `${loc?.lat},${loc?.lng}`;
+    const q = loc?.address ? encodeURIComponent(loc.address) : `${loc?.latitude},${loc?.longitude}`;
     Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${q}`).catch(() => undefined);
   };
 
@@ -57,11 +59,11 @@ export function ProfileExtrasSection({ providerAuthId }: { providerAuthId?: stri
             )}
           </View>
           {data.hours.map((h) => {
-            const today = h.name === todayName || h.day === todayName;
+            const today = dayIdx(h) === todayIdx;
             return (
-              <View key={h.day} style={styles.row}>
+              <View key={String(h.day)} style={styles.row}>
                 <View style={[styles.dot, { backgroundColor: h.open ? '#16a34a' : colors.border }]} />
-                <Text style={{ flex: 1, color: colors.text, fontWeight: today ? '700' : '400' }}>{h.day}</Text>
+                <Text style={{ flex: 1, color: colors.text, fontWeight: today ? '700' : '400' }}>{SHORT[dayIdx(h)] ?? String(h.name || h.day).slice(0, 3)}</Text>
                 <Text style={{ color: h.open ? colors.text : colors.textSecondary, fontWeight: today ? '700' : '400' }}>{h.open ? `${to12h(h.start)} - ${to12h(h.end)}` : 'Closed'}</Text>
               </View>
             );
@@ -76,7 +78,7 @@ export function ProfileExtrasSection({ providerAuthId }: { providerAuthId?: stri
             <Ionicons name="location-outline" size={22} color={colors.primary} />
             <View style={{ flex: 1, marginLeft: Spacing.sm }}>
               {loc.name ? <Text style={{ color: colors.text, fontWeight: '600' }}>{loc.name}</Text> : null}
-              <Text style={{ color: colors.textSecondary }}>{loc.address || `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`}</Text>
+              <Text style={{ color: colors.textSecondary }}>{loc.address || `${Number(loc.latitude).toFixed(4)}, ${Number(loc.longitude).toFixed(4)}`}</Text>
             </View>
             <TouchableOpacity onPress={directions} style={[styles.btn, { backgroundColor: colors.primary }]} accessibilityRole="button" accessibilityLabel="Get directions">
               <Text style={styles.btnText}>Get directions</Text>
