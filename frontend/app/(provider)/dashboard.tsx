@@ -35,6 +35,7 @@ import { screenCache } from '../../src/utils/screenCache';
 import { EventsStrip, ProBadge } from '../../src/components/common';
 import { SeasonBanner } from '../../src/components/season/SeasonBanner';
 import { growthService, GrowthMe } from '../../src/services/growth.service';
+import { useDashboardLayout, BLOCK_NAMES } from '../../src/hooks/useDashboardLayout';
 
 const isSameDay = (isoDate: string) => {
   if (!isoDate) return false;
@@ -66,6 +67,7 @@ export default function ProviderDashboard() {
 
   const cachedDash = screenCache.get<{ bookingList: Booking[]; providerProfile: Provider | null; providerOrders: Order[] }>('provider-dashboard');
   const [growth, setGrowth] = useState<GrowthMe | null>(null);
+  const layout = useDashboardLayout();
   useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
   const [bookings, setBookings] = useState<Booking[]>(cachedDash?.bookingList || []);
   const [shopOrders, setShopOrders] = useState<Order[]>(cachedDash?.providerOrders || []);
@@ -214,6 +216,363 @@ export default function ProviderDashboard() {
     );
   }
 
+  const renderBlock = (id: string): React.ReactNode => {
+    switch (id) {
+      case 'queue':
+        return (
+          <>
+        <ProviderQueue />
+          </>
+        );
+      case 'events':
+        return (
+          <>
+        <SeasonBanner />
+        <EventsStrip />
+          </>
+        );
+      case 'stats':
+        return (
+          <>
+        {/* Stats */}
+        <View style={styles.statsGrid}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(totalEarnings)}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Earnings</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(pendingPayout)}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Pending Payout</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>{completed.length}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Completed Services</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>
+              {formatRating(profile?.rating)}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Average Rating</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>{profile?.review_count ?? profile?.ratingCount ?? 0}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Reviews</Text>
+          </View>
+        </View>
+
+          </>
+        );
+      case 'wallet':
+        return (
+          <>
+        {/* Wallet */}
+        {walletBalance !== null && (
+          <View style={[styles.walletCard, { backgroundColor: colors.surface }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wallet balance</Text>
+              <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(walletBalance)}</Text>
+            </View>
+            <TouchableOpacity style={[styles.walletButton, { backgroundColor: colors.primary }]} onPress={() => router.push('/(provider)/withdraw')} accessibilityRole="button" accessibilityLabel="Withdraw">
+              <Text style={styles.walletButtonText}>Withdraw</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+          </>
+        );
+      case 'plan':
+        return (
+          <>
+        {promo && (promo.plan || promo.boosts > 0) && (
+          <View style={styles.section} testID="promo-status">
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Your plan</Text>
+            <Text style={{ color: colors.textSecondary, marginTop: 4 }}>
+              {promo.plan ? `${promo.plan} active until ${new Date(promo.planEnds as string).toLocaleDateString()}.` : 'Free plan.'}
+              {promo.boosts > 0 ? ` ${promo.boosts} boost${promo.boosts > 1 ? 's' : ''} running.` : ''}
+            </Text>
+            <Text style={{ color: colors.textMuted, fontSize: FontSizes.xs, marginTop: 4 }}>Manage your plan at istylist.online</Text>
+          </View>
+        )}
+
+          </>
+        );
+      case 'attention':
+        return (
+          <>
+        {/* Needs your attention */}
+        {actionItems.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Needs your attention</Text>
+            {actionItems.map((item) => (
+              <TouchableOpacity key={item.key} style={[styles.bookingRow, { backgroundColor: colors.surface }]} onPress={item.onPress} accessibilityRole="button">
+                <View style={[styles.attentionCount, { backgroundColor: colors.error }]}><Text style={styles.badgeText}>{item.count}</Text></View>
+                <Text style={[styles.bookingService, { color: colors.text, flex: 1, marginLeft: Spacing.md }]}>{item.count} {item.label}</Text>
+                <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+          </>
+        );
+      case 'today':
+        return (
+          <>
+        {/* Today */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Today</Text>
+            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.surface }]}>{todays.length}</Text>
+          </View>
+          {todays.length === 0 ? (
+            <TouchableOpacity onPress={() => router.push('/(provider)/availability')}>
+              <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>No appointments today. Tap to review your availability.</Text>
+            </TouchableOpacity>
+          ) : (
+            todays.slice(0, 3).map((booking) => (
+              <TouchableOpacity key={booking.id} style={[styles.bookingRow, { backgroundColor: colors.surface }]} onPress={() => router.push('/(provider)/bookings')} accessibilityRole="button">
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.bookingService, { color: colors.text }]}>{booking.time || 'Today'} · {bookingTitle(booking)}</Text>
+                  <Text style={[styles.bookingMeta, { color: colors.textSecondary }]}>{booking.customer_name || 'Customer'}</Text>
+                </View>
+                <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(bookingAmount(booking))}</Text>
+              </TouchableOpacity>
+            ))
+          )}
+        </View>
+
+          </>
+        );
+      case 'checklist':
+        return (
+          <>
+        {/* Setup checklist (hidden once everything is done) */}
+        {checklistOpen.length > 0 && (
+          <View style={[styles.analyticsCard, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Finish setting up</Text>
+            {checklist.map((item) => (
+              <TouchableOpacity key={item.key} style={styles.checkRow} onPress={item.onPress} disabled={item.done} accessibilityRole="button">
+                <Ionicons name={item.done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={item.done ? Colors.success : colors.textSecondary} />
+                <Text style={[styles.bookingService, { color: item.done ? colors.textSecondary : colors.text, marginLeft: Spacing.md, flex: 1, textDecorationLine: item.done ? 'line-through' : 'none' }]}>{item.label}</Text>
+                {!item.done && <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />}
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+          </>
+        );
+      case 'growth':
+        return (
+          <>
+        {/* Growth / level */}
+        <TouchableOpacity
+          style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${Colors.primary}40` }}
+          onPress={() => router.push('/(provider)/growth' as any)}
+          accessibilityRole="button"
+          accessibilityLabel="Open My Growth"
+        >
+          <Text style={{ color: colors.text, fontWeight: '700' }}>
+            {growth?.level_info ? `${growth.level_info.emoji} ${growth.level_info.name} provider` : 'Your growth'}
+          </Text>
+          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs, marginTop: 2 }}>
+            {growth
+              ? growth.next_info
+                ? `${growth.growth.progress_pct}% of the way to ${growth.next_info.name} · profile ${growth.profile.percent}% complete`
+                : "You're at the top level"
+              : 'See your level, badges and profile progress'}
+          </Text>
+          {growth?.next_info && (
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', marginTop: 8, overflow: 'hidden' }}>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.primary, width: `${Math.max(3, growth.growth.progress_pct)}%` }} />
+            </View>
+          )}
+        </TouchableOpacity>
+
+          </>
+        );
+      case 'quick':
+        return (
+          <>
+        {/* Quick Actions */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
+          <View style={styles.actionsRow}>
+            {quickActions.map((action) => (
+              <TouchableOpacity
+                key={action.label}
+                style={[styles.actionButton, { backgroundColor: colors.surface }]}
+                onPress={action.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+              >
+                <View style={[styles.actionIcon, { backgroundColor: colors.primary }]}>
+                  <Ionicons name={action.icon as any} size={22} color="#fff" />
+                </View>
+                <Text style={[styles.actionLabel, { color: colors.text }]}>{action.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+          </>
+        );
+      case 'analytics':
+        return (
+          <>
+        <View style={[styles.analyticsCard, { backgroundColor: colors.surface }]}> 
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Booking Analytics</Text>
+            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.background }]}>{analytics.total}</Text>
+          </View>
+          <View style={styles.analyticsGrid}>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.total}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Total</Text>
+            </View>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.pendingCount}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Pending</Text>
+            </View>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.completedCount}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Completed</Text>
+            </View>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.cancelledCount}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Cancelled</Text>
+            </View>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.noShowCount}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>No-Show</Text>
+            </View>
+            <View style={styles.analyticsMetric}>
+              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.noResponseCount}</Text>
+              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>No Response</Text>
+            </View>
+            {analytics.unpaidCount > 0 && (
+              <View style={styles.analyticsMetric}>
+                <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.unpaidCount}</Text>
+                <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Unpaid</Text>
+              </View>
+            )}
+          </View>
+          <Text style={[styles.bookingMeta, { color: colors.textSecondary, marginTop: Spacing.sm }]}>Cancellation rate: {analytics.cancelRate}%</Text>
+        </View>
+
+          </>
+        );
+      case 'services':
+        return (
+          <>
+        <View style={[styles.trayCard, { backgroundColor: colors.surface }]}> 
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Services</Text>
+            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.background }]}>{profile?.services?.length ?? 0}</Text>
+          </View>
+          {servicePreview.length === 0 ? (
+            <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>No services added yet.</Text>
+          ) : (
+            servicePreview.map((service, index) => (
+              <View
+                key={service.id}
+                style={[styles.trayItem, index < servicePreview.length - 1 && { borderBottomColor: colors.border }]}
+              >
+                <View style={styles.trayItemDetails}>
+                  <Text style={[styles.bookingService, { color: colors.text }]}>{service.name}</Text>
+                  {!!serviceModes(service.description) && (
+                    <Text style={[styles.bookingMeta, { color: colors.textSecondary }]} numberOfLines={2}>{serviceModes(service.description)}</Text>
+                  )}
+                </View>
+                <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(service.price)}</Text>
+              </View>
+            ))
+          )}
+        </View>
+
+          </>
+        );
+      case 'orders':
+        return (
+          <>
+        <TouchableOpacity
+          style={[styles.ordersCard, { backgroundColor: colors.surface }]}
+          onPress={() => router.push('/(provider)/orders')}
+          accessibilityRole="button"
+          accessibilityLabel="Orders"
+        >
+          <View style={styles.ordersCardHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Orders</Text>
+            <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />
+          </View>
+          <View style={styles.ordersMetrics}>
+            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
+              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.total}</Text>
+              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Total Orders</Text>
+            </View>
+            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
+              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.pending}</Text>
+              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Pending Orders</Text>
+            </View>
+            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
+              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.processing}</Text>
+              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Processing Orders</Text>
+            </View>
+            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
+              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.delivered}</Text>
+              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Delivered Orders</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+
+          </>
+        );
+      case 'bookings':
+        return (
+          <>
+        {/* Booking summary rows */}
+        {[
+          { title: "Today's Bookings", data: todays },
+          { title: 'Pending Bookings', data: pending },
+          { title: 'Upcoming Bookings', data: upcoming },
+          { title: 'Completed Bookings', data: completed },
+          { title: 'Cancelled Bookings', data: cancelled },
+        ].map((group) => (
+          <View key={group.title} style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>{group.title}</Text>
+              <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.surface }]}>{group.data.length}</Text>
+            </View>
+            {group.data.length === 0 ? (
+              <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>Nothing here yet.</Text>
+            ) : (
+              group.data.slice(0, 3).map((booking) => (
+                <TouchableOpacity
+                  key={booking.id}
+                  style={[styles.bookingRow, { backgroundColor: colors.surface }]}
+                  onPress={() => router.push('/(provider)/bookings')}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${bookingTitle(booking)} booking`}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.bookingService, { color: colors.text }]}>{bookingTitle(booking)}</Text>
+                    <Text style={[styles.bookingMeta, { color: colors.textSecondary }]} numberOfLines={1}>
+                      {[booking.customer_name, bookingWhen(booking)].filter(Boolean).join(' · ')}
+                    </Text>
+                  </View>
+                  <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(bookingAmount(booking))}</Text>
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+        ))}
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView
@@ -266,10 +625,18 @@ export default function ProviderDashboard() {
           </View>
         </View>
 
-        <ProviderQueue />
-
-        <SeasonBanner />
-        <EventsStrip />
+        {layout.editing ? (
+          <View style={styles.customizeBar}>
+            <Text style={{ flex: 1, color: colors.textSecondary, fontSize: FontSizes.xs }}>Use the arrows to move a card, or hide it.</Text>
+            <TouchableOpacity onPress={layout.reset} accessibilityRole="button"><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Reset</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => layout.setEditing(false)} accessibilityRole="button"><Text style={{ color: colors.primary, fontWeight: '700' }}>Done</Text></TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity style={styles.customizeBar} onPress={() => layout.setEditing(true)} accessibilityRole="button" accessibilityLabel="Customize dashboard">
+            <Ionicons name="options-outline" size={16} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontWeight: '600', marginLeft: 6 }}>Customize</Text>
+          </TouchableOpacity>
+        )}
 
         {error && (
           <View style={[styles.errorBanner, { backgroundColor: colors.surface }]}>
@@ -278,283 +645,23 @@ export default function ProviderDashboard() {
           </View>
         )}
 
-        {/* Stats */}
-        <View style={styles.statsGrid}>
-          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(totalEarnings)}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Earnings</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(pendingPayout)}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Pending Payout</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.statValue, { color: colors.text }]}>{completed.length}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Completed Services</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.statValue, { color: colors.text }]}>
-              {formatRating(profile?.rating)}
-            </Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Average Rating</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.statValue, { color: colors.text }]}>{profile?.review_count ?? profile?.ratingCount ?? 0}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Reviews</Text>
-          </View>
-        </View>
-
-        {/* Wallet */}
-        {walletBalance !== null && (
-          <View style={[styles.walletCard, { backgroundColor: colors.surface }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wallet balance</Text>
-              <Text style={[styles.statValue, { color: colors.text }]}>{formatCurrency(walletBalance)}</Text>
-            </View>
-            <TouchableOpacity style={[styles.walletButton, { backgroundColor: colors.primary }]} onPress={() => router.push('/(provider)/withdraw')} accessibilityRole="button" accessibilityLabel="Withdraw">
-              <Text style={styles.walletButtonText}>Withdraw</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {promo && (promo.plan || promo.boosts > 0) && (
-          <View style={styles.section} testID="promo-status">
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Your plan</Text>
-            <Text style={{ color: colors.textSecondary, marginTop: 4 }}>
-              {promo.plan ? `${promo.plan} active until ${new Date(promo.planEnds as string).toLocaleDateString()}.` : 'Free plan.'}
-              {promo.boosts > 0 ? ` ${promo.boosts} boost${promo.boosts > 1 ? 's' : ''} running.` : ''}
-            </Text>
-            <Text style={{ color: colors.textMuted, fontSize: FontSizes.xs, marginTop: 4 }}>Manage your plan at istylist.online</Text>
-          </View>
-        )}
-
-        {/* Needs your attention */}
-        {actionItems.length > 0 && (
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Needs your attention</Text>
-            {actionItems.map((item) => (
-              <TouchableOpacity key={item.key} style={[styles.bookingRow, { backgroundColor: colors.surface }]} onPress={item.onPress} accessibilityRole="button">
-                <View style={[styles.attentionCount, { backgroundColor: colors.error }]}><Text style={styles.badgeText}>{item.count}</Text></View>
-                <Text style={[styles.bookingService, { color: colors.text, flex: 1, marginLeft: Spacing.md }]}>{item.count} {item.label}</Text>
-                <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        {/* Today */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Today</Text>
-            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.surface }]}>{todays.length}</Text>
-          </View>
-          {todays.length === 0 ? (
-            <TouchableOpacity onPress={() => router.push('/(provider)/availability')}>
-              <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>No appointments today. Tap to review your availability.</Text>
-            </TouchableOpacity>
-          ) : (
-            todays.slice(0, 3).map((booking) => (
-              <TouchableOpacity key={booking.id} style={[styles.bookingRow, { backgroundColor: colors.surface }]} onPress={() => router.push('/(provider)/bookings')} accessibilityRole="button">
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.bookingService, { color: colors.text }]}>{booking.time || 'Today'} · {bookingTitle(booking)}</Text>
-                  <Text style={[styles.bookingMeta, { color: colors.textSecondary }]}>{booking.customer_name || 'Customer'}</Text>
+        {layout.order.map((id, idx) => {
+          const isHidden = layout.hidden.includes(id);
+          if (isHidden && !layout.editing) return null;
+          return (
+            <View key={id} style={layout.editing ? { marginHorizontal: Spacing.sm, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md } : undefined}>
+              {layout.editing ? (
+                <View style={styles.blockHeader}>
+                  <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{BLOCK_NAMES[id]}</Text>
+                  <TouchableOpacity disabled={idx === 0} onPress={() => layout.move(id, -1)} style={styles.blockBtn} accessibilityLabel={`Move ${BLOCK_NAMES[id]} up`}><Ionicons name="arrow-up" size={20} color={idx === 0 ? colors.border : colors.text} /></TouchableOpacity>
+                  <TouchableOpacity disabled={idx === layout.order.length - 1} onPress={() => layout.move(id, 1)} style={styles.blockBtn} accessibilityLabel={`Move ${BLOCK_NAMES[id]} down`}><Ionicons name="arrow-down" size={20} color={idx === layout.order.length - 1 ? colors.border : colors.text} /></TouchableOpacity>
+                  <TouchableOpacity onPress={() => layout.toggle(id)} style={styles.blockBtn} accessibilityLabel={isHidden ? `Show ${BLOCK_NAMES[id]}` : `Hide ${BLOCK_NAMES[id]}`}><Ionicons name={isHidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={isHidden ? colors.textSecondary : colors.text} /></TouchableOpacity>
                 </View>
-                <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(bookingAmount(booking))}</Text>
-              </TouchableOpacity>
-            ))
-          )}
-        </View>
-
-        {/* Setup checklist (hidden once everything is done) */}
-        {checklistOpen.length > 0 && (
-          <View style={[styles.analyticsCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Finish setting up</Text>
-            {checklist.map((item) => (
-              <TouchableOpacity key={item.key} style={styles.checkRow} onPress={item.onPress} disabled={item.done} accessibilityRole="button">
-                <Ionicons name={item.done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={item.done ? Colors.success : colors.textSecondary} />
-                <Text style={[styles.bookingService, { color: item.done ? colors.textSecondary : colors.text, marginLeft: Spacing.md, flex: 1, textDecorationLine: item.done ? 'line-through' : 'none' }]}>{item.label}</Text>
-                {!item.done && <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />}
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        {/* Growth / level */}
-        <TouchableOpacity
-          style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${Colors.primary}40` }}
-          onPress={() => router.push('/(provider)/growth' as any)}
-          accessibilityRole="button"
-          accessibilityLabel="Open My Growth"
-        >
-          <Text style={{ color: colors.text, fontWeight: '700' }}>
-            {growth?.level_info ? `${growth.level_info.emoji} ${growth.level_info.name} provider` : 'Your growth'}
-          </Text>
-          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs, marginTop: 2 }}>
-            {growth
-              ? growth.next_info
-                ? `${growth.growth.progress_pct}% of the way to ${growth.next_info.name} · profile ${growth.profile.percent}% complete`
-                : "You're at the top level"
-              : 'See your level, badges and profile progress'}
-          </Text>
-          {growth?.next_info && (
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', marginTop: 8, overflow: 'hidden' }}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.primary, width: `${Math.max(3, growth.growth.progress_pct)}%` }} />
+              ) : null}
+              <View style={isHidden ? { opacity: 0.4 } : undefined} pointerEvents={layout.editing ? 'none' : 'auto'}>{renderBlock(id)}</View>
             </View>
-          )}
-        </TouchableOpacity>
-
-        {/* Quick Actions */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
-          <View style={styles.actionsRow}>
-            {quickActions.map((action) => (
-              <TouchableOpacity
-                key={action.label}
-                style={[styles.actionButton, { backgroundColor: colors.surface }]}
-                onPress={action.onPress}
-                accessibilityRole="button"
-                accessibilityLabel={action.label}
-              >
-                <View style={[styles.actionIcon, { backgroundColor: colors.primary }]}>
-                  <Ionicons name={action.icon as any} size={22} color="#fff" />
-                </View>
-                <Text style={[styles.actionLabel, { color: colors.text }]}>{action.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <View style={[styles.analyticsCard, { backgroundColor: colors.surface }]}> 
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Booking Analytics</Text>
-            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.background }]}>{analytics.total}</Text>
-          </View>
-          <View style={styles.analyticsGrid}>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.total}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Total</Text>
-            </View>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.pendingCount}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Pending</Text>
-            </View>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.completedCount}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Completed</Text>
-            </View>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.cancelledCount}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Cancelled</Text>
-            </View>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.noShowCount}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>No-Show</Text>
-            </View>
-            <View style={styles.analyticsMetric}>
-              <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.noResponseCount}</Text>
-              <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>No Response</Text>
-            </View>
-            {analytics.unpaidCount > 0 && (
-              <View style={styles.analyticsMetric}>
-                <Text style={[styles.analyticsValue, { color: colors.text }]}>{analytics.unpaidCount}</Text>
-                <Text style={[styles.analyticsLabel, { color: colors.textSecondary }]}>Unpaid</Text>
-              </View>
-            )}
-          </View>
-          <Text style={[styles.bookingMeta, { color: colors.textSecondary, marginTop: Spacing.sm }]}>Cancellation rate: {analytics.cancelRate}%</Text>
-        </View>
-
-        <View style={[styles.trayCard, { backgroundColor: colors.surface }]}> 
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Services</Text>
-            <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.background }]}>{profile?.services?.length ?? 0}</Text>
-          </View>
-          {servicePreview.length === 0 ? (
-            <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>No services added yet.</Text>
-          ) : (
-            servicePreview.map((service, index) => (
-              <View
-                key={service.id}
-                style={[styles.trayItem, index < servicePreview.length - 1 && { borderBottomColor: colors.border }]}
-              >
-                <View style={styles.trayItemDetails}>
-                  <Text style={[styles.bookingService, { color: colors.text }]}>{service.name}</Text>
-                  {!!serviceModes(service.description) && (
-                    <Text style={[styles.bookingMeta, { color: colors.textSecondary }]} numberOfLines={2}>{serviceModes(service.description)}</Text>
-                  )}
-                </View>
-                <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(service.price)}</Text>
-              </View>
-            ))
-          )}
-        </View>
-
-        <TouchableOpacity
-          style={[styles.ordersCard, { backgroundColor: colors.surface }]}
-          onPress={() => router.push('/(provider)/orders')}
-          accessibilityRole="button"
-          accessibilityLabel="Orders"
-        >
-          <View style={styles.ordersCardHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Orders</Text>
-            <Ionicons name="chevron-forward-outline" size={18} color={colors.textSecondary} />
-          </View>
-          <View style={styles.ordersMetrics}>
-            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
-              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.total}</Text>
-              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Total Orders</Text>
-            </View>
-            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
-              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.pending}</Text>
-              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Pending Orders</Text>
-            </View>
-            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
-              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.processing}</Text>
-              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Processing Orders</Text>
-            </View>
-            <View style={[styles.ordersMetricBlock, { backgroundColor: colors.background }]}>
-              <Text style={[styles.ordersMetricValue, { color: colors.primary }]}>{orderStats.delivered}</Text>
-              <Text style={[styles.ordersMetricLabel, { color: colors.textSecondary }]}>Delivered Orders</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-
-        {/* Booking summary rows */}
-        {[
-          { title: "Today's Bookings", data: todays },
-          { title: 'Pending Bookings', data: pending },
-          { title: 'Upcoming Bookings', data: upcoming },
-          { title: 'Completed Bookings', data: completed },
-          { title: 'Cancelled Bookings', data: cancelled },
-        ].map((group) => (
-          <View key={group.title} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>{group.title}</Text>
-              <Text style={[styles.sectionCount, { color: colors.primary, backgroundColor: colors.surface }]}>{group.data.length}</Text>
-            </View>
-            {group.data.length === 0 ? (
-              <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>Nothing here yet.</Text>
-            ) : (
-              group.data.slice(0, 3).map((booking) => (
-                <TouchableOpacity
-                  key={booking.id}
-                  style={[styles.bookingRow, { backgroundColor: colors.surface }]}
-                  onPress={() => router.push('/(provider)/bookings')}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${bookingTitle(booking)} booking`}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.bookingService, { color: colors.text }]}>{bookingTitle(booking)}</Text>
-                    <Text style={[styles.bookingMeta, { color: colors.textSecondary }]} numberOfLines={1}>
-                      {[booking.customer_name, bookingWhen(booking)].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                  <Text style={[styles.bookingAmount, { color: colors.text }]}>{formatCurrency(bookingAmount(booking))}</Text>
-                </TouchableOpacity>
-              ))
-            )}
-          </View>
-        ))}
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );
@@ -564,6 +671,9 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   centerState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scrollContent: { paddingBottom: Spacing.xl },
+  customizeBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 16, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
+  blockHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md, paddingVertical: 6 },
+  blockBtn: { padding: 8 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
