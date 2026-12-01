@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { BrandAssets } from '../src/constants/brand';
+import { BrandLogo } from '../src/components/branding/BrandLogo';
 import { useAuth } from '../src/contexts/AuthContext';
 
 export default function Index() {
@@ -34,7 +34,7 @@ export default function Index() {
   return (
     <View style={styles.container}>
       <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(200)} style={styles.content}>
-        <Image source={BrandAssets.logo} style={styles.brandImage} resizeMode="contain" />
+        <BrandLogo size={138} />
       </Animated.View>
     </View>
   );
@@ -52,9 +52,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
-  },
-  brandImage: {
-    width: 138,
-    height: 138,
   },
 });

@@ -182,7 +182,7 @@ export default function ProviderDashboard() {
 
   const checklist = [
     { key: 'kyc', done: isVerifiedProfile(profile) || isVerifiedProfile(user), label: 'Verify your identity', onPress: () => router.push('/(provider)/kyc') },
-    { key: 'photo', done: !!(user?.profile_image_url || user?.avatar), label: 'Add a profile photo', onPress: () => router.push('/(provider)/profile') },
+    { key: 'photo', done: !!(user?.profile_image_url || user?.avatar || (profile as any)?.profile_image_url || (profile as any)?.avatarUrl || (profile as any)?.profileImage || (profile as any)?.avatar || (profile as any)?.user?.profile_image_url || (profile as any)?.user?.avatarUrl), label: 'Add a profile photo', onPress: () => router.push('/(provider)/profile') },
     { key: 'services', done: (profile?.services?.length ?? 0) > 0, label: 'Add your services', onPress: () => router.push('/(provider)/services') },
   ];
   const checklistOpen = checklist.filter((item) => !item.done);
@@ -649,7 +649,7 @@ export default function ProviderDashboard() {
           const isHidden = layout.hidden.includes(id);
           if (isHidden && !layout.editing) return null;
           return (
-            <View key={id} style={layout.editing ? { marginHorizontal: Spacing.sm, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md } : undefined}>
+            <View key={id} style={layout.editing ? { marginHorizontal: Spacing.sm, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md } : { marginBottom: Spacing.md }}>
               {layout.editing ? (
                 <View style={styles.blockHeader}>
                   <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>{BLOCK_NAMES[id]}</Text>

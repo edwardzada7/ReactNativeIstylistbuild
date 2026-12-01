@@ -19,6 +19,16 @@ export function SessionProgress({ booking, isProvider, onChanged }: { booking: a
   const [queue, setQueue] = useState<BookingQueue | null>(null);
   const [busy, setBusy] = useState(false);
   const state = sessionState(booking);
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const iv = setInterval(() => setTick((n) => n + 1), 30000); return () => clearInterval(iv); }, []);
+  // Booking times are Nigeria time (UTC+1). Buttons stay off until the appointment starts.
+  const startMs = booking?.booking_date && booking?.booking_time ? Date.parse(`${booking.booking_date}T${String(booking.booking_time).slice(0, 5)}:00+01:00`) : NaN;
+  const notYet = !Number.isNaN(startMs) && Date.now() < startMs + tick * 0;
+  const startLabel = (() => {
+    if (Number.isNaN(startMs)) return '';
+    const [h, m] = String(booking.booking_time).slice(0, 5).split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+  })();
   const active = ['confirmed', 'checked_in', 'in_session'].includes(state);
 
   const loadQueue = useCallback(() => {
@@ -82,16 +92,19 @@ export function SessionProgress({ booking, isProvider, onChanged }: { booking: a
       {active && today && (
         <View style={styles.buttons}>
           {state === 'confirmed' && (
-            <TouchableOpacity disabled={busy} onPress={() => act(sessionService.checkIn)} style={[styles.btn, { borderColor: colors.border, borderWidth: 1 }]} accessibilityRole="button" accessibilityLabel="I have arrived">
+            <TouchableOpacity disabled={busy || notYet} onPress={() => act(sessionService.checkIn)} style={[styles.btn, { borderColor: colors.border, borderWidth: 1 }, notYet && styles.off]} accessibilityRole="button" accessibilityLabel="I have arrived">
               {busy ? <ActivityIndicator size="small" /> : <Text style={[styles.btnText, { color: colors.text }]}>I've arrived</Text>}
             </TouchableOpacity>
           )}
           {isProvider && state !== 'in_session' && (
-            <TouchableOpacity disabled={busy} onPress={() => act(sessionService.start)} style={[styles.btn, { backgroundColor: '#16a34a' }]} accessibilityRole="button" accessibilityLabel="Start session">
+            <TouchableOpacity disabled={busy || notYet} onPress={() => act(sessionService.start)} style={[styles.btn, { backgroundColor: '#16a34a' }, notYet && styles.off]} accessibilityRole="button" accessibilityLabel="Start session">
               {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={[styles.btnText, { color: '#fff' }]}>Start session</Text>}
             </TouchableOpacity>
           )}
         </View>
+      )}
+      {active && today && notYet && state !== 'in_session' && (
+        <Text style={[styles.note, { color: colors.textMuted, marginTop: 8 }]}>Available from {startLabel}</Text>
       )}
     </View>
   );
@@ -105,5 +118,6 @@ const styles = StyleSheet.create({
   note: { textAlign: 'center', marginTop: 12, fontSize: 14 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 12 },
   btn: { flex: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  off: { opacity: 0.4 },
   btnText: { fontWeight: '700' },
 });

@@ -123,3 +123,11 @@ export const areaFields = (a: ServiceArea) => ({ area_id: a.id, country_code: a.
 export async function saveMyLocation(fields: Record<string, any>): Promise<void> {
   await apiService.put('/me/location', fields);
 }
+
+/** Short, readable reason from a failed request, shown to the person so problems can be reported. */
+export function errText(e: any): string {
+  const d = e?.response?.data?.detail;
+  const status = e?.response?.status;
+  const msg = typeof d === 'string' ? d : d ? JSON.stringify(d) : e?.message || 'Unknown error';
+  return status ? `(${status}) ${msg}`.slice(0, 220) : String(msg).slice(0, 220);
+}
