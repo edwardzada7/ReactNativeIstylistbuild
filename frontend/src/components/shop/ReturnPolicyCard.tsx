@@ -29,6 +29,11 @@ export function ReturnPolicyCard({ sellerAuthId }: { sellerAuthId?: string | nul
       </View>
       <Text style={[styles.window, { color: colors.textSecondary }]}>{window}</Text>
       <Text style={[styles.body, { color: colors.text }]}>{policy.policy}</Text>
+      <View style={[styles.row, { marginTop: Spacing.md }]}>
+        <Ionicons name="car-outline" size={18} color={colors.primary} />
+        <Text style={[styles.title, { color: colors.text }]}>Shipping and delivery</Text>
+      </View>
+      <Text style={[styles.body, { color: colors.text }]}>{policy.shipping_note}</Text>
     </View>
   );
 }

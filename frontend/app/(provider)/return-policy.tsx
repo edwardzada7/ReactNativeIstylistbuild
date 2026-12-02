@@ -15,6 +15,7 @@ export default function ReturnPolicyScreen() {
   const [text, setText] = useState('');
   const [days, setDays] = useState('7');
   const [isDefault, setIsDefault] = useState(true);
+  const [ship, setShip] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export default function ReturnPolicyScreen() {
       setText(p.is_default ? '' : p.policy);
       setDays(String(p.window_days));
       setIsDefault(p.is_default);
+      setShip(p.shipping_is_default ? '' : p.shipping_note || '');
     }).catch(() => {});
   }, []);
 
@@ -33,7 +35,7 @@ export default function ReturnPolicyScreen() {
     }
     setSaving(true);
     try {
-      await profileExtrasService.setReturnPolicy({ policy: text.trim(), window_days: n });
+      await profileExtrasService.setReturnPolicy({ policy: text.trim(), window_days: n, shipping_note: ship.trim() });
       Alert.alert('Saved', 'Shoppers will see this on your products.', [{ text: 'OK', onPress: () => router.back() }]);
     } catch (e: any) {
       Alert.alert('Could not save', e?.friendlyMessage || 'Please try again.');
@@ -48,7 +50,7 @@ export default function ReturnPolicyScreen() {
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]}>Return policy</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Returns and delivery</Text>
         <View style={{ width: 24 }} />
       </View>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -67,7 +69,17 @@ export default function ReturnPolicyScreen() {
             maxLength={1500}
             style={{ minHeight: 140, textAlignVertical: 'top' }}
           />
-          <Button title="Save return policy" onPress={save} loading={saving} />
+          <Input
+            label="Shipping and delivery"
+            value={ship}
+            onChangeText={setShip}
+            placeholder="Leave empty to use the default. Example: We deliver within Lagos in 1 to 3 days. Delivery fee is paid to the rider. Pickup is free at our shop."
+            multiline
+            numberOfLines={4}
+            maxLength={1500}
+            style={{ minHeight: 100, textAlignVertical: 'top' }}
+          />
+          <Button title="Save policies" onPress={save} loading={saving} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

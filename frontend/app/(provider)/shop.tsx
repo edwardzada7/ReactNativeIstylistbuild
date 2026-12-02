@@ -639,7 +639,7 @@ export default function ProviderShop() {
           onPress={() => router.push("/(provider)/return-policy" as any)}
         >
           <Ionicons name="return-down-back-outline" size={18} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: "600" }}>Set your return policy</Text>
+          <Text style={{ color: colors.primary, fontWeight: "600" }}>Set return and delivery policy</Text>
         </TouchableOpacity>
       )}
       {view === "marketplace" && (
