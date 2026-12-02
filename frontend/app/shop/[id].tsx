@@ -16,6 +16,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { ProductReview } from '../../src/types';
 import { chatService } from '../../src/services/chat.service';
 import { providerService } from '../../src/services/provider.service';
+import { ReturnPolicyCard } from '../../src/components/shop/ReturnPolicyCard';
 
 export default function ProductDetail() {
   const router = useRouter();
@@ -312,6 +313,7 @@ export default function ProductDetail() {
             <Text style={[styles.infoBannerText, { color: colors.text }]}>Providers cannot book their own services or purchase their own products.</Text>
           </View>
         ) : null}
+        <ReturnPolicyCard sellerAuthId={product.stylist_auth_id} />
         <Text style={[styles.stock, { color: colors.textSecondary }]}>{product.stock > 0 && product.listing_status !== 'out_of_stock' ? `${product.stock} in stock` : 'Out of stock'}</Text>
         {(product.main_category || product.category) ? (
           <View style={[styles.metaBox, { backgroundColor: colors.surface }]}>
