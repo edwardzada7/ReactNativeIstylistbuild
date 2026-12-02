@@ -154,6 +154,7 @@ export default function Settings() {
     {
       title: 'Support',
       items: [
+        { icon: 'book-outline', label: 'How iStylist works', onPress: () => router.push('/settings/guide') },
         { icon: 'help-circle-outline', label: 'Help & Support', onPress: () => router.push('/settings/help') },
         { icon: 'document-text-outline', label: 'Terms of Service', onPress: () => router.push('/settings/terms') },
         { icon: 'shield-checkmark-outline', label: 'Privacy Policy', onPress: () => router.push('/settings/privacy') },
