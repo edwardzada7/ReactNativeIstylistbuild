@@ -633,6 +633,15 @@ export default function ProviderShop() {
           </TouchableOpacity>
         ))}
       </View>
+      {view === "my-products" && (
+        <TouchableOpacity
+          style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}
+          onPress={() => router.push("/(provider)/return-policy" as any)}
+        >
+          <Ionicons name="return-down-back-outline" size={18} color={colors.primary} />
+          <Text style={{ color: colors.primary, fontWeight: "600" }}>Set your return policy</Text>
+        </TouchableOpacity>
+      )}
       {view === "marketplace" && (
         <View style={styles.marketplaceControls}>
           <View
