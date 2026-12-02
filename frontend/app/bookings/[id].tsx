@@ -555,6 +555,21 @@ export default function BookingDetails() {
             />
           )}
 
+          {booking.status !== 'pending_payment' && (
+            <Button
+              title="Report a problem"
+              variant="outline"
+              onPress={() =>
+                router.push({
+                  pathname: '/settings/help',
+                  params: { category: 'booking', subject: `Problem with booking #${booking.id}` },
+                } as any)
+              }
+              fullWidth
+              style={styles.actionSpacing}
+            />
+          )}
+
           {canProviderConfirm && (
             <Button
               title="Confirm Booking"

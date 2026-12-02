@@ -132,6 +132,17 @@ export default function OrderDetails() {
               <Row testID="order-details-note" icon="document-text-outline" label="Note" value={order.customer?.address?.note || order.note} />
             ) : null}
           </View>
+          {!isSeller && (
+            <TouchableOpacity
+              style={{ alignItems: 'center', padding: 16 }}
+              onPress={() =>
+                router.push({ pathname: '/settings/help', params: { category: 'other', subject: `Problem with shop order #${order.id}` } } as any)
+              }
+              accessibilityRole="button"
+            >
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>Report a problem with this order</Text>
+            </TouchableOpacity>
+          )}
         </ScrollView>
       )}
     </View>
