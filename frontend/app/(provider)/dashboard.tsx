@@ -588,7 +588,7 @@ export default function ProviderDashboard() {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.split(' ')[0] || 'there'} 👋</Text>
               {promo?.plan ? <View style={{ marginTop: 2, alignSelf: 'flex-start' }}><ProBadge pro size="md" /></View> : null}
-              <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Your business today</Text>
+              <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · Your business today</Text>
             </View>
           </View>
           <View style={styles.headerActions}>
