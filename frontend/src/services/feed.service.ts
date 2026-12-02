@@ -49,6 +49,11 @@ export const feedService = {
   },
 
   // Only this provider's posts (the profile used to download 100 feed posts and filter them).
+  // One post by id (used by shared links)
+  async getPost(postId: string | number): Promise<any> {
+    return apiService.get<any>(`/feed/posts/${postId}`);
+  },
+
   async getProviderPosts(providerId: string | number, limit = 12): Promise<Post[]> {
     const response = await apiService.get<any>(`/feed/posts/by-provider/${providerId}`, { params: { limit } });
     const posts = Array.isArray(response?.posts) ? response.posts : [];

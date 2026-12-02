@@ -28,6 +28,18 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "com.istylist.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "app.istylist.online", "pathPrefix": "/provider/" },
+            { "scheme": "https", "host": "app.istylist.online", "pathPrefix": "/feed/" },
+            { "scheme": "https", "host": "app.istylist.online", "pathPrefix": "/events/" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
