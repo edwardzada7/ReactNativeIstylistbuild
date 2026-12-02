@@ -270,7 +270,7 @@ export default function Home() {
             <BrandLogo size={40} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
-              <Text style={[styles.subGreeting, { color: colors.textSecondary }]}>Find your perfect style today</Text>
+              <Text style={[styles.subGreeting, { color: colors.textSecondary }]}>{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · Find your perfect style</Text>
             </View>
           </View>
           <View style={styles.headerActions}>
