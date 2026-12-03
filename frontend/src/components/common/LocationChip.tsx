@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors, FontSizes, Spacing } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { fetchAreas, cleanAddress, ServiceArea } from '../../services/location.service';
 
 let areaCache: ServiceArea[] | null = null;
@@ -12,6 +13,7 @@ let areaCache: ServiceArea[] | null = null;
 export function LocationChip({ target, wide }: { target: '/(tabs)/profile' | '/(provider)/profile'; wide?: boolean }) {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors } = useTheme();
   const [areas, setAreas] = useState<ServiceArea[]>(areaCache || []);
   const areaId = (user as any)?.area_id ?? null;
 
@@ -38,10 +40,10 @@ export function LocationChip({ target, wide }: { target: '/(tabs)/profile' | '/(
       onPress={() => router.push({ pathname: target, params: { pickArea: '1' } })}
       accessibilityRole="button"
       accessibilityLabel="Change your location"
-      style={[styles.chip, unset ? styles.unset : styles.set, wide && styles.wide]}
+      style={[styles.chip, unset ? styles.unset : styles.set, !unset && { borderColor: `${colors.primary}40`, backgroundColor: `${colors.primary}10` }, wide && styles.wide]}
     >
-      <Ionicons name="location" size={14} color={unset ? Colors.warning : Colors.primary} />
-      <Text numberOfLines={1} style={[styles.text, { color: unset ? Colors.warning : Colors.primary }]}>{label}</Text>
+      <Ionicons name="location" size={14} color={unset ? Colors.warning : colors.primary} />
+      <Text numberOfLines={1} style={[styles.text, { color: unset ? Colors.warning : colors.primary }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
