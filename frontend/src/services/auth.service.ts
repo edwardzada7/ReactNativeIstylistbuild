@@ -55,11 +55,11 @@ export function mapProfile(raw: any): User {
 // (auth.uid() = auth_id on the new row). `ignoreDuplicates: true` makes
 // this a pure "create if missing" - it will NEVER touch an existing row's
 // portfolio/bio/rating on subsequent logins.
-async function ensureStylistRow(userId: string, authId: string, accountType: string = 'individual') {
+async function ensureStylistRow(userId: string, authId: string, accountType: string = 'individual', businessName?: string) {
   try {
     const { error } = await supabase
       .from('stylists')
-      .upsert({ user_id: Number(userId), auth_id: authId, provider_type: accountType === 'business' ? 'business' : 'individual' }, { onConflict: 'user_id', ignoreDuplicates: true });
+      .upsert({ user_id: Number(userId), auth_id: authId, provider_type: accountType === 'business' ? 'business' : 'individual', ...(accountType === 'business' && businessName ? { business_name: businessName } : {}) }, { onConflict: 'user_id', ignoreDuplicates: true });
     if (error) console.warn('[ensureStylistRow] upsert failed:', error.message);
   } catch (err) {
     console.warn('[ensureStylistRow] unexpected error:', err);
@@ -96,7 +96,7 @@ export const authService = {
         account_type: meta.account_type === 'business' ? 'business' : 'individual',
       });
       const mapped = mapProfile(created);
-      if (mapped.role === 'provider') await ensureStylistRow(mapped.id, authUser.id, meta.account_type);
+      if (mapped.role === 'provider') await ensureStylistRow(mapped.id, authUser.id, meta.account_type, meta.business_name);
       return mapped;
     }
   },
@@ -118,6 +118,7 @@ export const authService = {
     phone,
     role,
     account_type,
+    business_name,
   }: {
     email: string;
     password: string;
@@ -125,11 +126,12 @@ export const authService = {
     phone?: string;
     role: string;
     account_type?: 'individual' | 'business';
+    business_name?: string;
   }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, phone, role, account_type: role === 'provider' ? account_type || 'individual' : 'individual' } },
+      options: { data: { full_name, phone, role, account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}) } },
     });
     if (error) throw error;
     return data; // data.session is null if email confirmation is required

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import apiService from '../../src/services/api';
 import {
   View,
   Text,
@@ -29,6 +30,7 @@ export default function Signup() {
   });
   const [role, setRole] = useState<'customer' | 'provider'>('customer');
   const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
+  const [businessName, setBusinessName] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
 
@@ -64,6 +66,17 @@ export default function Signup() {
 
     setLoading(true);
     try {
+      if (role === 'provider' && accountType === 'business') {
+        if (!businessName.trim()) {
+          Alert.alert('Missing info', 'Enter your store / shop / business name.');
+          return;
+        }
+        const check = await apiService.get<{ available: boolean }>('/providers/business-name-available', { params: { name: businessName.trim() } }).catch(() => ({ available: true }));
+        if (!check.available) {
+          Alert.alert('Name taken', 'Another provider already uses that business name. Please choose a different one.');
+          return;
+        }
+      }
       const { needsVerification, user: newUser } = await signup({
         email: formData.email,
         password: formData.password,
@@ -71,6 +84,7 @@ export default function Signup() {
         phone: formData.phone,
         role,
         account_type: role === 'provider' ? accountType : 'individual',
+        business_name: role === 'provider' && accountType === 'business' ? businessName.trim() : undefined,
       });
 
       if (needsVerification) {
@@ -182,6 +196,16 @@ export default function Signup() {
               </Text>
             </View>
           )}
+
+          {role === 'provider' && accountType === 'business' ? (
+            <Input
+              label="Store / shop / business name"
+              placeholder="Shown to customers across iStylist"
+              value={businessName}
+              onChangeText={setBusinessName}
+              icon="storefront-outline"
+            />
+          ) : null}
 
           <View style={styles.form}>
             <Input
