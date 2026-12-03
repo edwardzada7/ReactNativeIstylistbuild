@@ -69,6 +69,14 @@ export default function ProviderDashboard() {
   const [growth, setGrowth] = useState<GrowthMe | null>(null);
   const layout = useDashboardLayout();
   useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
+  const [certLine, setCertLine] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.auth_id) return;
+    providerService.getCertification(user.auth_id).then((r) => {
+      const c = r?.certification;
+      setCertLine(r?.status === 'approved' && c?.certification_name ? `${c.certification_name}${c.specialty ? ` · ${c.specialty}` : ''}` : null);
+    }).catch(() => undefined);
+  }, [user?.auth_id]);
   const [bookings, setBookings] = useState<Booking[]>(cachedDash?.bookingList || []);
   const [shopOrders, setShopOrders] = useState<Order[]>(cachedDash?.providerOrders || []);
   const [profile, setProfile] = useState<Provider | null>(cachedDash?.providerProfile || null);
@@ -625,6 +633,12 @@ export default function ProviderDashboard() {
         </View>
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
           <LocationChip wide target="/(provider)/profile" />
+          {certLine ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+              <Ionicons name="ribbon-outline" size={16} color={colors.success} />
+              <Text style={{ color: colors.text, fontSize: FontSizes.sm, fontWeight: '600', flexShrink: 1 }}>Certified: {certLine}</Text>
+            </View>
+          ) : null}
         </View>
 
         {layout.editing ? (

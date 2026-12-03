@@ -56,6 +56,7 @@ export default function ProviderProfile() {
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [coverImageError, setCoverImageError] = useState(false);
   const [consultation, setConsultation] = useState<Provider['consultation'] | null>(null);
+  const [certInfo, setCertInfo] = useState<{ name?: string | null; specialty?: string | null } | null>(null);
   const [contacting, setContacting] = useState(false);
   const isOwnProvider = Boolean(user && provider && (user.id === provider.id || user.auth_id === provider.user_id));
 
@@ -72,7 +73,10 @@ export default function ProviderProfile() {
       setProvider(screenCache.set(`provider-${id}`, profile));
       if (profile.user_id) {
         void providerService.getConsultationEligibility(profile.user_id)
-          .then((eligibility) => setConsultation(eligibility?.eligible ? eligibility : null))
+          .then((eligibility) => {
+            setConsultation(eligibility?.eligible ? eligibility : null);
+            setCertInfo(eligibility?.certified ? { name: eligibility.certification_name, specialty: eligibility.specialty } : null);
+          })
           .catch(() => setConsultation(null));
       }
       const today = new Date().toISOString().slice(0, 10);
@@ -299,6 +303,13 @@ export default function ProviderProfile() {
               >
                 <Text style={styles.guestBannerButtonText}>Sign up</Text>
               </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {certInfo?.name ? (
+            <View style={[styles.infoBanner, { backgroundColor: `${Colors.success}15` }]}>
+              <Ionicons name="ribbon-outline" size={18} color={Colors.success} />
+              <Text style={[styles.infoBannerText, { color: colors.text }]}>Certified: {certInfo.name}{certInfo.specialty ? ` · ${certInfo.specialty}` : ''}</Text>
             </View>
           ) : null}
 

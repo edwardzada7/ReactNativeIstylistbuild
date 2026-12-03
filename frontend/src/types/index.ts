@@ -130,6 +130,8 @@ export interface Provider {
   lastName?: string;
   consultation?: {
     eligible: boolean;
+    certified?: boolean;
+    certification_name?: string | null;
     specialty?: string | null;
     consultation_fee?: number | null;
     currency?: string;
