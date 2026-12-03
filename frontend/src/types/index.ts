@@ -98,6 +98,7 @@ export interface Provider {
   location: string;
   location_address?: string | null;
   area_name?: string;
+  area_id?: number | null;
   distance_km?: number | null;
   travel_radius_km?: number | null;
   travel_fee_per_km?: number | null;

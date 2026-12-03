@@ -95,6 +95,7 @@ export function normalizeProvider(raw: any): Provider {
     location_address: locationAddress || location || null,
     latitude: pick(raw, ['latitude', 'lat']),
     longitude: pick(raw, ['longitude', 'lng']),
+    area_id: pick(raw, ['area_id'], undefined),
     area_name: pick(raw, ['area_name'], undefined),
     distance_km: pick(raw, ['distance_km'], undefined),
     travel_radius_km: pick(raw, ['travel_radius_km'], undefined),

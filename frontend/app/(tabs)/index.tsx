@@ -35,6 +35,7 @@ import { RebookReminder } from '../../src/components/booking/RebookReminder';
 import { screenCache } from '../../src/utils/screenCache';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { EventsStrip, GuestPromptBar, ProBadge, SponsoredStrip } from '../../src/components/common';
+import { DiscoverSections } from '../../src/components/home/DiscoverSections';
 import { SeasonBanner } from '../../src/components/season/SeasonBanner';
 import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
 
@@ -432,6 +433,8 @@ export default function Home() {
             />
           </View>
         )}
+
+        <DiscoverSections providers={providers} />
 
         {/* Categories */}
         {categories.length > 0 && (
