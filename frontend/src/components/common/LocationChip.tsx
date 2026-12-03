@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors, FontSizes, Spacing } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
-import { fetchAreas, ServiceArea } from '../../services/location.service';
+import { fetchAreas, cleanAddress, ServiceArea } from '../../services/location.service';
 
 let areaCache: ServiceArea[] | null = null;
 
@@ -27,9 +27,10 @@ export function LocationChip({ target, wide }: { target: '/(tabs)/profile' | '/(
 
   const area = areaId ? areas.find((a) => String(a.id) === String(areaId)) : null;
   // Show the picked area; if they only saved a GPS address, show that; otherwise ask them to set one.
-  const address = String((user as any)?.location_address || '').trim();
+  const address = cleanAddress((user as any)?.location_address);
   const shortAddress = address ? address.split(',').slice(0, 2).join(',').trim() : '';
-  const label = area ? `${area.name}, ${area.city}` : shortAddress || (areaId ? 'Your location' : 'Set your location');
+  // The latest choice wins: picking an area and using the location picker both save the address, so show it first.
+  const label = shortAddress || (area ? `${area.name}, ${area.city}` : areaId ? 'Your location' : 'Set your location');
   const unset = !areaId && !shortAddress;
 
   return (
