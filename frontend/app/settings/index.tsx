@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, ActivityIndicator, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, ActivityIndicator, Switch, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -112,14 +112,27 @@ export default function Settings() {
     ]);
   };
 
+  const [deletePassword, setDeletePassword] = useState('');
+
   const handleDeleteAccount = async () => {
     if (!user?.auth_id) {
       Alert.alert('Unable to delete account', 'No active account is available.');
       return;
     }
+    if (!deletePassword) {
+      Alert.alert('Password needed', 'Enter your account password to confirm.');
+      return;
+    }
 
     setDeletingAccount(true);
     try {
+      // Re-check the password so an accidental tap can't delete the account.
+      const { error: pwError } = await supabase.auth.signInWithPassword({ email: String(user.email || ''), password: deletePassword });
+      if (pwError) {
+        Alert.alert('Wrong password', 'That password is not correct. Your account was not deleted.');
+        setDeletingAccount(false);
+        return;
+      }
       await apiService.delete(`/users/by-auth/${user.auth_id}`);
 
       await supabase.auth.signOut();
@@ -127,6 +140,7 @@ export default function Settings() {
       await SecureStore.deleteItemAsync('istylist_supabase_encryption_key');
       await logout();
       setDeleteModalVisible(false);
+      setDeletePassword('');
       router.replace('/(auth)/login');
     } catch (err: any) {
       console.error('[settings] delete account failed', {
@@ -259,12 +273,22 @@ export default function Settings() {
           <View style={[styles.modalCard, { backgroundColor: colors.surface }]}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>Delete account?</Text>
             <Text style={[styles.modalText, { color: colors.textSecondary }]}>
-              This action permanently removes your account and connected profile data.
+              This action permanently removes your account and connected profile data. Enter your password to confirm.
             </Text>
+            <TextInput
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+              placeholder="Your password"
+              placeholderTextColor={colors.textMuted}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, color: colors.text }}
+            />
             <View style={styles.modalActions}>
               <TouchableOpacity
                 style={[styles.modalButton, styles.modalSecondaryButton, { borderColor: colors.border }]}
-                onPress={() => setDeleteModalVisible(false)}
+                onPress={() => { setDeleteModalVisible(false); setDeletePassword(''); }}
                 disabled={deletingAccount}
               >
                 <Text style={[styles.modalSecondaryText, { color: colors.text }]}>Cancel</Text>
