@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { clearAccountStorage } from '../../src/utils/clearStorage';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, ActivityIndicator, Switch, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
@@ -136,7 +137,7 @@ export default function Settings() {
       await apiService.delete(`/users/by-auth/${user.auth_id}`);
 
       await supabase.auth.signOut();
-      await AsyncStorage.clear();
+      await clearAccountStorage();
       await SecureStore.deleteItemAsync('istylist_supabase_encryption_key');
       await logout();
       setDeleteModalVisible(false);

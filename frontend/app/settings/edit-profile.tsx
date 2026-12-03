@@ -24,7 +24,7 @@ const GENDERS = ['male', 'female', 'other'];
  */
 export default function EditProfile() {
   const router = useRouter();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, isProvider } = useAuth();
   const { colors } = useTheme();
   const [form, setForm] = useState({
     full_name: user?.full_name || '',
@@ -36,6 +36,14 @@ export default function EditProfile() {
   });
   const [gender, setGender] = useState<string | null>(user?.gender ?? null);
   const [saving, setSaving] = useState(false);
+  // Provider-only fields live on the stylist record.
+  const [biz, setBiz] = useState({ bio: '', business_name: '', provider_type: 'individual' });
+  useEffect(() => {
+    if (!isProvider || !user?.id) return;
+    apiService.get<any>(`/stylists/${user.id}`).then((s) => setBiz({
+      bio: s?.bio || '', business_name: s?.business_name || '', provider_type: s?.provider_type || 'individual',
+    })).catch(() => undefined);
+  }, [isProvider, user?.id]);
 
   // `user` from AuthContext can still be hydrating when this screen mounts
   // (e.g. navigating here right after login) - without this sync, the
@@ -72,6 +80,15 @@ export default function EditProfile() {
         city: form.city.trim() || undefined,
         address: form.address.trim() || undefined,
       });
+      if (isProvider) {
+        const name = biz.business_name.trim();
+        if (biz.provider_type === 'business' && !name) {
+          Alert.alert('Missing info', 'Enter your store / shop / business name.');
+          setSaving(false);
+          return;
+        }
+        await apiService.put(`/stylists/${user.id}`, { bio: biz.bio.trim(), ...(biz.provider_type === 'business' ? { business_name: name } : {}) });
+      }
       await refreshUser();
       Alert.alert('Saved', 'Your profile has been updated.', [
         { text: 'OK', onPress: () => router.back() },
@@ -102,6 +119,26 @@ export default function EditProfile() {
             icon="person-outline"
           />
           <Input label="Email" value={user?.email || ''} editable={false} icon="mail-outline" />
+          {isProvider && biz.provider_type === 'business' ? (
+            <Input
+              label="Store / shop / business name"
+              value={biz.business_name}
+              onChangeText={(v) => setBiz((b) => ({ ...b, business_name: v }))}
+              placeholder="Shown to customers across iStylist"
+              icon="storefront-outline"
+            />
+          ) : null}
+          {isProvider ? (
+            <Input
+              label="Bio"
+              value={biz.bio}
+              onChangeText={(v) => setBiz((b) => ({ ...b, bio: v.slice(0, 500) }))}
+              placeholder="Tell customers about you and your work"
+              multiline
+              numberOfLines={4}
+              icon="document-text-outline"
+            />
+          ) : null}
           <Input
             label="Phone"
             value={form.phone}
