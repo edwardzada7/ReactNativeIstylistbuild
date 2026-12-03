@@ -155,7 +155,7 @@ export default function EventsList() {
                 {(e.is_promoted || e.is_featured) ? <EventCountdown startsAt={e.starts_at} endsAt={e.ends_at} compact /> : null}
                 {e.venue ? <Text style={[styles.venue, { color: colors.textSecondary }]}>{e.venue}</Text> : null}
                 <Text style={[styles.price, { color: colors.text }]}>
-                  {e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`}
+                  {e.sold_out ? 'Sold out' : e.phase === 'live' ? 'Happening now · ' + (e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`) : e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`}
                   {e.ticket_types.length > 0 && e.ticket_types.every((t) => t.sold_out) ? '  · Sold out' : ''}
                 </Text>
               </View>
