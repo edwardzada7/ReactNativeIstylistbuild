@@ -87,8 +87,8 @@ function AppShell() {
 
   return (
     <UnreadMessagesProvider>
-      <ThemeProvider>
-        <SeasonThemeProvider>
+      <SeasonThemeProvider>
+        <ThemeProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(onboarding)" />
@@ -99,8 +99,8 @@ function AppShell() {
         </Stack>
         <BookingPrompts />
         <SeasonEffects />
-        </SeasonThemeProvider>
-      </ThemeProvider>
+        </ThemeProvider>
+      </SeasonThemeProvider>
     </UnreadMessagesProvider>
   );
 }

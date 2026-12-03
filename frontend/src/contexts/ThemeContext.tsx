@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '../constants/theme';
 import { useAuth } from './AuthContext';
+import { useSeasonTheme } from './SeasonThemeContext';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -31,6 +32,7 @@ interface ThemeProviderProps {
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const { user } = useAuth();
+  const { theme: season } = useSeasonTheme();
   const [mode, setMode] = useState<ThemeMode>('light');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -75,8 +77,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     saveTheme(newMode);
   };
 
+  // The chosen/active theme (Sky Blue, Christmas...) recolours the app's main colours, like on the web.
+  const palette = season?.primary?.['600']
+    ? { primary: season.primary['600'], accent: season.primary['400'] || Colors.accent, ...(season.secondary?.['500'] ? { secondary: season.secondary['500'] } : {}) }
+    : {};
+
   // Get colors based on current mode
-  const colors = mode === 'dark' ? {
+  const baseColors = mode === 'dark' ? {
     ...Colors,
     background: Colors.dark.background,
     surface: Colors.dark.surface,
@@ -93,6 +100,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     textSecondary: Colors.light.textSecondary,
     border: Colors.light.border,
   };
+  const colors = { ...baseColors, ...palette };
 
   return (
     <ThemeContext.Provider

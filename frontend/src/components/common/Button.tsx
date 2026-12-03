@@ -8,6 +8,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { useTheme } from '../../contexts/ThemeContext';
 import { Colors, BorderRadius, FontSizes, Spacing, Shadows } from '../../constants/theme';
 
 interface ButtonProps extends TouchableOpacityProps {
@@ -30,10 +31,14 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   ...props
 }) => {
+  const { colors } = useTheme();
+  const themed: ViewStyle = variant === 'primary' ? { backgroundColor: colors.primary } : variant === 'outline' ? { borderColor: colors.primary } : {};
+  const themedText: TextStyle = variant === 'outline' || variant === 'ghost' ? { color: colors.primary } : {};
   const buttonStyle = [
     styles.base,
     styles[variant],
     styles[`size_${size}`],
+    themed,
     fullWidth && styles.fullWidth,
     disabled && styles.disabled,
     style,
@@ -43,6 +48,7 @@ export const Button: React.FC<ButtonProps> = ({
     styles.text,
     styles[`text_${variant}`],
     styles[`text_${size}`],
+    themedText,
   ];
 
   return (
@@ -57,7 +63,7 @@ export const Button: React.FC<ButtonProps> = ({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'outline' || variant === 'ghost' ? Colors.primary : Colors.text}
+          color={variant === 'outline' || variant === 'ghost' ? colors.primary : Colors.text}
         />
       ) : (
         <>
