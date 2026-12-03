@@ -233,15 +233,15 @@ function Profile() {
   const handlePickArea = async (area: ServiceArea) => {
     if (!user?.auth_id) return;
     try {
-      const keepGps = user?.latitude != null && user?.longitude != null && user?.area_id === area.id;
       const patch = {
         ...areaFields(area),
-        latitude: keepGps ? user.latitude : area.latitude,
-        longitude: keepGps ? user.longitude : area.longitude,
+        location_address: `${area.name}, ${area.city}`,
+        latitude: area.latitude,
+        longitude: area.longitude,
       };
       await saveMyLocation(patch);
       updateUser(patch as any);
-      setLocationLabel((prev) => prev || area.name);
+      setLocationLabel(`${area.name}, ${area.city}`);
       setLocationStatus('updated');
       try { await refreshUser(); } catch { /* saved already; refresh is best-effort */ }
       Alert.alert('Area saved', `Your area is now ${area.name}.`);
@@ -273,14 +273,14 @@ function Profile() {
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
-        ...(area ? areaFields(area) : {}),
+        ...(area ? areaFields(area) : { area_id: null }),
       });
 
       updateUser({
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
-        ...(area ? areaFields(area) : {}),
+        ...(area ? areaFields(area) : { area_id: null }),
       } as any);
       try { await refreshUser(); } catch { /* saved already; refresh is best-effort */ }
       setLocationStatus('updated');

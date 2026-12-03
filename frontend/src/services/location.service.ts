@@ -47,7 +47,7 @@ export async function resolveCurrentLocation(): Promise<LocationResolutionResult
       /* address lookup is optional; coordinates are enough */
     }
 
-    const locationAddress = getReadableAddress(geocoded) || 'Shared Location';
+    const locationAddress = cleanAddress(getReadableAddress(geocoded)) || 'Shared Location';
     return {
       success: true,
       latitude: position.coords.latitude,
@@ -115,6 +115,12 @@ export async function resolveArea(latitude: number, longitude: number): Promise<
     return null;
   }
 }
+
+/** Drops Google plus codes ("CHM9+JF8, Lekki" becomes "Lekki") so the saved location reads like a place. */
+export const cleanAddress = (addr?: string | null): string => {
+  const a = String(addr || '').trim();
+  return a.replace(/^[A-Z0-9]{4,8}\+[A-Z0-9]{2,}\s*,?\s*/i, '').trim() || a;
+};
 
 /** The fields to save on the user record for a chosen area. */
 export const areaFields = (a: ServiceArea) => ({ area_id: a.id, country_code: a.country_code, region: a.region, city: a.city });
