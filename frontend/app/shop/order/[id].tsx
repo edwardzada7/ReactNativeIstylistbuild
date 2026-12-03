@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Linking, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Linking, RefreshControl, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../../src/constants
 
 const STATUS_LABEL: Record<string, string> = {
   pending: 'Pending', confirmed: 'Accepted', accepted: 'Accepted', processing: 'Processing',
-  shipped: 'Ready', ready: 'Ready', delivered: 'Delivered', canceled: 'Cancelled', cancelled: 'Cancelled', returned: 'Returned', paid: 'Paid',
+  shipped: 'Ready', ready: 'Ready', delivered: 'Delivered', canceled: 'Cancelled', cancelled: 'Cancelled', returned: 'Returned', paid: 'Paid', refund_requested: 'Refund requested', refunded: 'Refunded',
 };
 
 const formatAddress = (address: any): string => {
@@ -34,6 +34,19 @@ export default function OrderDetails() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
+
+  const requestRefund = () => {
+    Alert.alert('Request a refund?', 'The seller will be notified and will mark the order Refunded once it is sorted.', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Request refund', style: 'destructive', onPress: async () => {
+        setRequesting(true);
+        try { await shopService.updateOrderStatus(Number(id), 'refund_requested'); await load(); }
+        catch (err: any) { Alert.alert('Could not send', err?.friendlyMessage || 'Please try again.'); }
+        finally { setRequesting(false); }
+      } },
+    ]);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +108,11 @@ export default function OrderDetails() {
             </Text>
             {order.payment_reference ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Payment ref: {order.payment_reference}</Text> : null}
             {!isSeller && order.provider_name ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Seller: {order.provider_name}</Text> : null}
+            {!isSeller && ['confirmed', 'processing', 'shipped', 'delivered'].includes(status) ? (
+              <TouchableOpacity onPress={requestRefund} disabled={requesting} style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Colors.error }}>
+                <Text style={{ color: Colors.error, fontWeight: '700' }}>{requesting ? 'Sending…' : 'Request a refund'}</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.surface }]}>

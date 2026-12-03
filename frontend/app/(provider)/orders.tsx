@@ -10,14 +10,15 @@ import { shopService, Order } from '../../src/services/shop.service';
 import { formatCurrency } from '../../src/utils/currency';
 
 // UI label -> backend status (backend allows: pending, confirmed, processing,
-// shipped, delivered, canceled, returned).
-const STATUS_OPTIONS = ['Pending', 'Accepted', 'Processing', 'Ready', 'Delivered', 'Cancelled'] as const;
+// shipped, delivered, canceled, returned, refund_requested, refunded).
+const STATUS_OPTIONS = ['Pending', 'Accepted', 'Processing', 'Ready', 'Delivered', 'Refunded', 'Cancelled'] as const;
 const STATUS_TO_API: Record<string, string> = {
   Pending: 'pending',
   Accepted: 'confirmed',
   Processing: 'processing',
   Ready: 'shipped',
   Delivered: 'delivered',
+  Refunded: 'refunded',
   Cancelled: 'canceled',
 };
 const API_TO_LABEL: Record<string, string> = {
@@ -31,6 +32,8 @@ const API_TO_LABEL: Record<string, string> = {
   canceled: 'Cancelled',
   cancelled: 'Cancelled',
   returned: 'Returned',
+  refund_requested: 'Refund requested',
+  refunded: 'Refunded',
   paid: 'Paid',
 };
 const STATUS_COLOR: Record<string, string> = {
@@ -41,6 +44,8 @@ const STATUS_COLOR: Record<string, string> = {
   ready: Colors.success,
   shipped: Colors.success,
   delivered: Colors.success,
+  refunded: Colors.primary,
+  refund_requested: Colors.warning,
   cancelled: Colors.error,
   canceled: Colors.error,
 };
