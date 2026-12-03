@@ -17,6 +17,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/th
 import { Button } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { supabase } from '../../src/lib/supabase';
 import { walletService } from '../../src/services/wallet.service';
 import { formatCurrency, CURRENCY } from '../../src/utils/currency';
 import { payoutService, PayoutAccount } from '../../src/services/payout.service';
@@ -34,6 +35,7 @@ export default function ProviderWithdraw() {
   const [payoutLoaded, setPayoutLoaded] = useState(false);
 
   const [form, setForm] = useState({ amount: '' });
+  const [password, setPassword] = useState('');
 
   const loadWallet = useCallback(async () => {
     if (!user?.auth_id) return;
@@ -80,8 +82,18 @@ export default function ProviderWithdraw() {
       Alert.alert('Missing profile', 'Your user profile is missing. Please sign in again.');
       return;
     }
+    if (!password) {
+      Alert.alert('Password needed', 'Enter your account password to confirm this withdrawal.');
+      return;
+    }
     setSubmitting(true);
     try {
+      const { error: pwError } = await supabase.auth.signInWithPassword({ email: String(user?.email || ''), password });
+      if (pwError) {
+        Alert.alert('Wrong password', 'That password is not correct. Your withdrawal was not submitted.');
+        setSubmitting(false);
+        return;
+      }
       const response = await walletService.requestWithdrawal({
         authId: userId,
         user_id: userId,
@@ -94,6 +106,7 @@ export default function ProviderWithdraw() {
       if (response.ok) {
         Alert.alert('Success', 'Your withdrawal request has been submitted successfully.');
         setForm({ amount: '' });
+        setPassword('');
         loadWallet();
       } else {
         Alert.alert('Request Failed', response.message || 'Failed to submit withdrawal request.');
@@ -140,6 +153,18 @@ export default function ProviderWithdraw() {
             keyboardType="numeric"
             value={form.amount}
             onChangeText={(v) => setForm((f) => ({ ...f, amount: v.replace(/[^0-9]/g, '') }))}
+          />
+
+          <Text style={[styles.label, { color: colors.text }]}>Account password</Text>
+          <TextInput
+            style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
+            placeholder="Enter your password to confirm"
+            placeholderTextColor={colors.textMuted}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={password}
+            onChangeText={setPassword}
           />
 
           <Text style={[styles.label, { color: colors.text }]}>Paying to</Text>
