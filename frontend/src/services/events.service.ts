@@ -29,6 +29,8 @@ export interface EventItem {
   ticket_types: TicketType[];
   min_price: number;
   is_free: boolean;
+  phase?: 'upcoming' | 'live' | 'past';
+  sold_out?: boolean;
   my_ticket_count?: number;
   is_promoted?: boolean;
   category?: string;

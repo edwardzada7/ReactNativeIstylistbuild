@@ -516,6 +516,7 @@ export default function ProviderShop() {
           )
         ) : (
           <View style={styles.marketplaceActions}>
+            {(product as any).seller_type === 'official' || (product as any).seller_type === 'platform' ? (
             <TouchableOpacity
               style={[
                 styles.addAction,
@@ -543,6 +544,7 @@ export default function ProviderShop() {
                     : "Add to My Shop"}
               </Text>
             </TouchableOpacity>
+            ) : null}
             {product.provider_purchase_enabled === true &&
             product.provider_purchase_price != null ? (
               <TouchableOpacity

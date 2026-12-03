@@ -53,7 +53,7 @@ export function EventsStrip() {
                 {e.is_promoted ? <Text style={{ color: '#5b21b6', fontSize: 10, fontWeight: '800' }}>PROMOTED</Text> : null}
                 <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={2}>{e.title}</Text>
                 <Text style={[styles.cardDate, { color: Colors.primary }]}>{formatEventDate(e.starts_at)}</Text>
-                <Text style={[styles.cardPrice, { color: colors.text }]}>{e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`}</Text>
+                <Text style={[styles.cardPrice, { color: colors.text }]}>{e.sold_out ? 'Sold out' : e.phase === 'live' ? 'Happening now · ' + (e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`) : e.is_free ? 'Free' : `From ${formatCurrency(e.min_price)}`}</Text>
               </View>
             </TouchableOpacity>
           ))}
