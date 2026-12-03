@@ -34,7 +34,7 @@ const PAGE_SIZE = 10;
 export default function Search() {
   const proIds = useProIds();
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string; ai?: string }>();
+  const params = useLocalSearchParams<{ category?: string; ai?: string; q?: string }>();
   const { colors } = useTheme();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,6 +53,10 @@ export default function Search() {
   useEffect(() => {
     if (params.category) setSelectedFilter(params.category);
   }, [params.category]);
+
+  useEffect(() => {
+    if (params.q) setSearchQuery(String(params.q));
+  }, [params.q]);
 
   useEffect(() => {
     (async () => {
