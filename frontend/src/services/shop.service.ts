@@ -365,33 +365,9 @@ export const shopService = {
   ): Promise<{ added: boolean }> {
     const authId = await apiService.getAuthId();
     if (!authId) throw new Error("Not authenticated");
-
-    const seller = await this.getProviderSeller(authId);
-    if (!seller)
-      throw new Error(
-        "Your provider shop seller account is not set up yet. Please contact support.",
-      );
-
-    const { data: existing, error: existingError } = await supabase
-      .from("product_listings")
-      .select("id")
-      .eq("product_id", product.id)
-      .eq("seller_id", seller.id)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existing) return { added: false };
-
-    const { error } = await supabase.from("product_listings").insert({
-      product_id: product.id,
-      seller_id: seller.id,
-      price: product.price,
-      stock: product.stock,
-    });
-    if (error) {
-      if (error.code === "23505") return { added: false };
-      throw error;
-    }
-    return { added: true };
+    // The server does the write: direct inserts from the app were being refused by the database.
+    const res = await apiService.post<{ added: boolean }>("/provider/shop/add-product", { product_id: product.id });
+    return { added: Boolean(res?.added) };
   },
 
   async initializeProviderPurchase(input: {

@@ -70,6 +70,7 @@ export default function ProviderDashboard() {
   const layout = useDashboardLayout();
   useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
   const [certLine, setCertLine] = useState<string | null>(null);
+  const [accountType, setAccountType] = useState<'individual' | 'business' | null>(null);
   useEffect(() => {
     if (!user?.auth_id) return;
     providerService.getCertification(user.auth_id).then((r) => {
@@ -111,6 +112,7 @@ export default function ProviderDashboard() {
       setProfile(providerProfile);
       screenCache.set('provider-dashboard', { bookingList, providerProfile, providerOrders });
       refreshUnreadCount();
+      apiService.get<{ account_type?: string }>('/me/account-type').then((r) => setAccountType(r?.account_type === 'business' ? 'business' : 'individual')).catch(() => undefined);
       // Read-only plan/boost status. Plans and boosts are bought on the website, never in the app.
       apiService.get<any>('/promo/me').then((r) => {
         const sub = r?.subscription;
@@ -195,7 +197,7 @@ export default function ProviderDashboard() {
   ];
   const checklistOpen = checklist.filter((item) => !item.done);
 
-  const isBusiness = (user as any)?.account_type === 'business' || (profile as any)?.provider_type === 'business';
+  const isBusiness = accountType === 'business' || (user as any)?.account_type === 'business' || (profile as any)?.provider_type === 'business';
 
   const quickActions = [
     { icon: 'time-outline', label: 'Availability', onPress: () => router.push('/(provider)/availability') },
@@ -595,7 +597,15 @@ export default function ProviderDashboard() {
             <BrandLogo size={36} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.split(' ')[0] || 'there'} 👋</Text>
-              {promo?.plan ? <View style={{ marginTop: 2, alignSelf: 'flex-start' }}><ProBadge pro size="md" /></View> : null}
+              <View style={{ marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {promo?.plan ? <ProBadge pro size="md" /> : null}
+                {accountType ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}18` }}>
+                    <Ionicons name={accountType === 'business' ? 'business-outline' : 'person-outline'} size={12} color={colors.primary} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : 'Individual'}</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
             </View>
           </View>
