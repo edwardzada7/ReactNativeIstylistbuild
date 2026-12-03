@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
+import { clearAccountStorage } from '../utils/clearStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import type { Session } from '@supabase/supabase-js';
@@ -264,7 +265,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       screenCache.clear();
       peopleService.invalidate();
       try {
-        await AsyncStorage.clear();
+        await clearAccountStorage();
       } catch (err) {
         console.warn('[auth] AsyncStorage clear failed during logout', err);
       }
