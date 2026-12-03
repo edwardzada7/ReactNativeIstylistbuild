@@ -121,6 +121,8 @@ export const providerService = {
     description?: string | null;
     currency?: string;
     eligible: boolean;
+    certified?: boolean;
+    certification_name?: string | null;
     specialty?: string | null;
   }> {
     return apiService.get(`/providers/${providerAuthId}/consultation-settings`);

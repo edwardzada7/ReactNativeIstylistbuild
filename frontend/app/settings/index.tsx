@@ -46,6 +46,7 @@ export default function Settings() {
   const [consultationFee, setConsultationFee] = useState('');
   const [consultationDescription, setConsultationDescription] = useState('');
   const [certificationStatus, setCertificationStatus] = useState('not_submitted');
+  const [certName, setCertName] = useState<string | null>(null);
   const [certificationReason, setCertificationReason] = useState('');
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export default function Settings() {
       setConsultationEligible(settings.eligible);
       setConsultationEnabled(settings.eligible && settings.enabled);
       setConsultationSpecialty(settings.specialty || null);
+      setCertName(settings.certification_name || certification.certification?.certification_name || null);
       setConsultationFee(settings.consultation_fee == null ? '' : String(settings.consultation_fee));
       setConsultationDescription(settings.description || '');
       setCertificationStatus(certification.status || 'not_submitted');
@@ -220,7 +222,7 @@ export default function Settings() {
               <Text style={[styles.consultationDescription, { color: colors.textSecondary }]}>Allow customers to pay through iStylist for a professional consultation.</Text>
               {consultationLoading ? <ActivityIndicator color={colors.primary} /> : (
                 <>
-                  <Text style={[styles.certificationStatus, { color: consultationEligible ? colors.success : colors.warning }]}>Certification: {certificationStatus === 'approved' && consultationEligible ? 'Approved' : certificationStatus === 'pending' ? 'Pending Review' : certificationStatus === 'expired' ? 'Expired' : 'Not Verified'}</Text>
+                  <Text style={[styles.certificationStatus, { color: consultationEligible ? colors.success : colors.warning }]}>Certification: {consultationEligible ? `Verified${certName ? ` · ${certName}` : ''}` : certificationStatus === 'pending' ? 'Pending Review' : certificationStatus === 'expired' ? 'Expired' : 'Not Verified'}</Text>
                   {!!certificationReason && <Text style={[styles.eligibilityText, { color: colors.error }]}>{certificationReason}</Text>}
                   <View style={styles.consultationRow}>
                     <Text style={[styles.menuItemLabel, { color: colors.text }]}>Enable Professional Consultation</Text>
