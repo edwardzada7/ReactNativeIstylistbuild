@@ -742,6 +742,14 @@ export const shopService = {
     return await apiService.patch(`/shop/orders/${orderId}`, { status });
   },
 
+  async requestRefund(orderId: number, reason: string): Promise<any> {
+    return await apiService.patch(`/shop/orders/${orderId}`, { status: 'refund_requested', refund_reason: reason });
+  },
+
+  async declineRefund(orderId: number, reason: string): Promise<any> {
+    return await apiService.patch(`/shop/orders/${orderId}`, { decline_refund: true, decline_reason: reason });
+  },
+
   async getProductReviews(productId: number): Promise<ProductReviewsResponse> {
     const raw: any = await apiService.get<ProductReviewsResponse>(
       `/shop/products/${productId}/reviews`,
