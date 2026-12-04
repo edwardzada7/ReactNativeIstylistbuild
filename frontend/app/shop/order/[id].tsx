@@ -37,7 +37,7 @@ export default function OrderDetails() {
   const [requesting, setRequesting] = useState(false);
 
   const requestRefund = () => {
-    Alert.alert('Request a refund?', 'The seller will be notified and will mark the order Refunded once it is sorted.', [
+    Alert.alert('Request a refund?', 'The seller will be notified. Refunds are handled manually by the seller, who will mark the order Refunded once they have paid you back.', [
       { text: 'Not now', style: 'cancel' },
       { text: 'Request refund', style: 'destructive', onPress: async () => {
         setRequesting(true);
