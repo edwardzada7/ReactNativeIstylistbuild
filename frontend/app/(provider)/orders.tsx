@@ -113,7 +113,7 @@ export default function ProviderShopOrders() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor={Colors.primary} />}>
-          {orders.map((order) => (
+          {[...orders].sort((a, b) => Number(String(b.status).toLowerCase() === 'refund_requested') - Number(String(a.status).toLowerCase() === 'refund_requested')).map((order) => (
             <View key={order.id} style={[styles.card, { backgroundColor: colors.surface }]}>
               <TouchableOpacity
                 testID={`provider-order-${order.id}`}
@@ -138,6 +138,12 @@ export default function ProviderShopOrders() {
               <Text style={[styles.orderMeta, { color: colors.textSecondary }]}>Date: {new Date(order.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
               <Text style={[styles.orderMeta, { color: Colors.primary, fontWeight: '700', marginTop: 6 }]}>View order & customer details ›</Text>
               </TouchableOpacity>
+              {String(order.status).toLowerCase() === 'refund_requested' ? (
+                <View style={{ backgroundColor: `${Colors.warning}20`, borderRadius: BorderRadius.md, padding: 10, marginBottom: 8 }}>
+                  <Text style={{ color: Colors.warning, fontWeight: '700' }}>Customer requested a refund</Text>
+                  <Text style={{ color: colors.textSecondary, marginTop: 2, fontSize: FontSizes.sm }}>Pay the customer back yourself (refunds are manual), then tap Refunded below.</Text>
+                </View>
+              ) : null}
               <View style={styles.actionsRow}>
                 {STATUS_OPTIONS.map((status) => {
                   const active = statusLabel(order.status) === status;

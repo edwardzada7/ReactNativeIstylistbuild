@@ -191,7 +191,9 @@ function resolveCustomerAddress(raw: any): string | undefined {
     customer?.location_address,
     customer?.address,
     customer?.location,
-    cityStateCountry
+    cityStateCountry,
+    raw?.customer_area_name,
+    raw?.customer_area
   );
 }
 
