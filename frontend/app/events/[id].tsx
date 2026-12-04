@@ -26,6 +26,7 @@ export default function EventDetail() {
   const { user, isAuthenticated } = useAuth();
   const [event, setEvent] = useState<EventItem | null>(null);
   const [missing, setMissing] = useState(false);
+  const [bannerRatio, setBannerRatio] = useState(16 / 9);
   const [typeId, setTypeId] = useState<number | null>(null);
   const [qty, setQty] = useState(1);
   const [quote, setQuote] = useState<EventQuote | null>(null);
@@ -198,7 +199,15 @@ export default function EventDetail() {
         </TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        {event.banner_url ? <Image source={{ uri: event.banner_url }} style={styles.banner} /> : <View style={[styles.banner, { backgroundColor: Colors.primary }]} />}
+        {event.banner_url ? <Image
+            source={{ uri: event.banner_url }}
+            style={[styles.banner, { height: undefined, aspectRatio: bannerRatio }]}
+            resizeMode="contain"
+            onLoad={(e) => {
+              const { width, height } = e.nativeEvent.source || ({} as any);
+              if (width && height) setBannerRatio(width / height);
+            }}
+          /> : <View style={[styles.banner, { backgroundColor: Colors.primary }]} />}
         <View style={styles.body}>
           <View style={styles.orgRow}>
             {event.is_official && <><Text style={[styles.org, { color: colors.textSecondary }]}>{event.organizer_name}</Text><VerifiedBadge verified size={15} /></>}

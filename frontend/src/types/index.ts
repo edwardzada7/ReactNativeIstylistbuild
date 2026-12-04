@@ -86,6 +86,8 @@ export interface Provider {
   workspace_photos?: string[];
   provider_type?: string;
   is_certified?: boolean;
+  gender?: string | null;
+  available_genders?: string[];
   certification_name?: string;
   certification_specialty?: string;
   growth_level?: string;
@@ -180,6 +182,7 @@ export interface StaffMember {
   role?: string | null;
   photo_url?: string | null;
   bio?: string | null;
+  gender?: string | null;
   is_active: boolean;
   display_order?: number;
   service_ids?: number[];
@@ -223,6 +226,11 @@ export interface Booking {
   service_category?: string | null; // e.g. "Hair", "Makeup"
   service_type?: string | null; // e.g. home service / in-store, when the booking carries it
   staff_name?: string | null;
+  staff_gender?: string | null;
+  provider_gender?: string | null;
+  provider_area?: string | null;
+  customer_gender?: string | null;
+  customer_area?: string | null;
   provider_avatar?: string;
   provider_verified?: boolean;
   service?: Service;

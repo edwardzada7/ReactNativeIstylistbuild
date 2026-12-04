@@ -345,6 +345,12 @@ export default function ProviderProfile() {
                 </Text>
               </View>
             ) : null}
+            {provider.gender === 'male' || provider.gender === 'female' ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="person-outline" size={16} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.text }]}>{provider.gender === 'male' ? 'Male' : 'Female'}</Text>
+              </View>
+            ) : null}
           </View>
 
           {!!provider.bio && (
@@ -399,7 +405,7 @@ export default function ProviderProfile() {
                   <ProfileAvatar uri={member.photo_url} name={member.name} size={64} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.staffName, { color: colors.text }]}>{member.name}</Text>
-                    {!!member.role && <Text style={[styles.staffRole, { color: colors.textSecondary }]}>{member.role}</Text>}
+                    {(!!member.role || !!member.gender) && <Text style={[styles.staffRole, { color: colors.textSecondary }]}>{[member.role, member.gender ? String(member.gender).charAt(0).toUpperCase() + String(member.gender).slice(1) : null].filter(Boolean).join(' · ')}</Text>}
                   </View>
                 </View>
                 {!!member.bio && <Text style={[styles.staffBio, { color: colors.textSecondary }]}>{member.bio}</Text>}

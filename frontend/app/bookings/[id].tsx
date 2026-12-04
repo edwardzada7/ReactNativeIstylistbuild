@@ -111,6 +111,7 @@ export default function BookingDetails() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const isProvider = user?.role === 'provider';
+  const cap = (v?: string | null) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : '');
   const role: 'customer' | 'provider' = isProvider ? 'provider' : 'customer';
 
   const [booking, setBooking] = useState<Booking | null>(null);
@@ -306,7 +307,12 @@ export default function BookingDetails() {
   const canCustomerPay = !isProvider && booking.status === 'pending_payment';
   const canProviderConfirm = isProvider && booking.status === 'pending';
   const canProviderDecline = isProvider && booking.status === 'pending';
-  const canProviderComplete = isProvider && booking.status === 'confirmed';
+  const startMs = (() => {
+    const t = new Date(`${String(booking.date || '').slice(0, 10)}T${String(booking.time || '').slice(0, 5)}:00+01:00`).getTime();
+    return Number.isFinite(t) ? t : null;
+  })();
+  const completeOpensAt = startMs != null ? startMs + 15 * 60 * 1000 : null;
+  const canProviderComplete = isProvider && booking.status === 'confirmed' && (completeOpensAt == null || Date.now() >= completeOpensAt);
   const canProviderCancel = isProvider && ['pending', 'confirmed'].includes(booking.status) && booking.status !== 'pending';
   const canProviderMarkNoShow = isProvider && booking.status === 'confirmed';
   const noShowPending = booking.status === 'no_show_pending';
@@ -416,6 +422,12 @@ export default function BookingDetails() {
               textColor={colors.text}
               labelColor={colors.textSecondary}
             />
+            {!!booking.customer_area && (
+              <DetailRow icon="map-outline" label="Area" value={booking.customer_area} textColor={colors.text} labelColor={colors.textSecondary} />
+            )}
+            {!!booking.customer_gender && (
+              <DetailRow icon="male-female-outline" label="Gender" value={cap(booking.customer_gender)} textColor={colors.text} labelColor={colors.textSecondary} />
+            )}
             {!!booking.customer_phone && (
               <DetailRow
                 icon="call-outline"
@@ -482,7 +494,7 @@ export default function BookingDetails() {
               <Text style={[styles.servicePrice, { color: colors.text }]}>{formatCurrency(booking.total_amount)}</Text>
             </View>
           )}
-          {!!(booking.service_category || booking.service_type || booking.staff_name || booking.payment_status) && (
+          {!!(booking.service_category || booking.service_type || booking.staff_name || booking.payment_status || booking.provider_gender || booking.provider_area) && (
             <View style={{ marginTop: Spacing.md }}>
               {!!booking.service_category && (
                 <DetailRow icon="pricetag-outline" label="Category" value={booking.service_category} textColor={colors.text} labelColor={colors.textSecondary} />
@@ -491,7 +503,13 @@ export default function BookingDetails() {
                 <DetailRow icon="home-outline" label="Service type" value={booking.service_type} textColor={colors.text} labelColor={colors.textSecondary} />
               )}
               {!!booking.staff_name && (
-                <DetailRow icon="people-outline" label="Staff" value={booking.staff_name} textColor={colors.text} labelColor={colors.textSecondary} />
+                <DetailRow icon="people-outline" label="Staff" value={booking.staff_gender ? `${booking.staff_name} (${cap(booking.staff_gender)})` : booking.staff_name} textColor={colors.text} labelColor={colors.textSecondary} />
+              )}
+              {!isProvider && !!booking.provider_gender && (
+                <DetailRow icon="male-female-outline" label="Provider gender" value={cap(booking.provider_gender)} textColor={colors.text} labelColor={colors.textSecondary} />
+              )}
+              {!isProvider && !!booking.provider_area && (
+                <DetailRow icon="location-outline" label="Provider area" value={booking.provider_area} textColor={colors.text} labelColor={colors.textSecondary} />
               )}
               {!!booking.payment_status && (
                 <DetailRow icon="card-outline" label="Payment" value={formatStatusLabel(String(booking.payment_status))} textColor={colors.text} labelColor={colors.textSecondary} />
@@ -589,6 +607,12 @@ export default function BookingDetails() {
               fullWidth
               style={styles.actionSpacing}
             />
+          )}
+
+          {isProvider && booking.status === 'confirmed' && !canProviderComplete && completeOpensAt != null && (
+            <Text style={[styles.rowText, { color: colors.textSecondary }]}>
+              You can mark this session completed 15 minutes after it starts ({new Date(completeOpensAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}).
+            </Text>
           )}
 
           {canProviderComplete && (

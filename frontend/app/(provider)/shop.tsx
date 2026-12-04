@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { mediaService } from "../../src/services/media.service";
 import { Button, Input } from "../../src/components/common";
@@ -45,6 +45,7 @@ const PURCHASE_REDIRECT_URL = `${API_BASE_URL.replace(/\/api\/?$/, "")}/provider
 
 export default function ProviderShop() {
   const router = useRouter();
+  const { buy, pid } = useLocalSearchParams<{ buy?: string; pid?: string }>();
   const { user } = useAuth();
   const { colors } = useTheme();
   const [view, setView] = useState<ShopView>("marketplace");
@@ -257,6 +258,21 @@ export default function ProviderShop() {
       setAddingProductId(null);
     }
   };
+
+  useEffect(() => {
+    if (!buy || marketplace.length === 0) return;
+    const match = marketplace.find(
+      (p) =>
+        String(p.seller_listing_id ?? "") === String(buy) ||
+        (pid && String(p.id) === String(pid)),
+    );
+    if (match) {
+      setView("marketplace");
+      setPurchaseProduct(match);
+      setPurchaseQuantity("1");
+    }
+    router.setParams({ buy: "", pid: "" });
+  }, [buy, pid, marketplace]);
 
   const handleBuyForShop = async () => {
     if (!purchaseProduct || !user?.email) return;

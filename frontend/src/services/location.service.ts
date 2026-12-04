@@ -110,7 +110,8 @@ export async function fetchAreas(): Promise<ServiceArea[]> {
 export async function resolveArea(latitude: number, longitude: number): Promise<ServiceArea | null> {
   try {
     const res = await apiService.post<any>('/locations/resolve', { latitude, longitude });
-    return res?.area || null;
+    // Fall back to the nearest known area so a picked location always gets an area.
+    return res?.area || res?.nearest || null;
   } catch {
     return null;
   }

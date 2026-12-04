@@ -130,7 +130,10 @@ export default function ProductDetail() {
   const handleAddToCart = () => {
     if (isOwnProduct) return;
     if (isProvider) {
-      router.push('/(provider)/shop');
+      router.push({
+        pathname: '/(provider)/shop',
+        params: { buy: String(product?.seller_listing_id ?? ''), pid: String(product?.id ?? '') },
+      });
       return;
     }
     if (!product) return;
@@ -405,7 +408,7 @@ export default function ProductDetail() {
       </ScrollView>
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
         <Button
-          title={isProvider ? 'Manage Products' : isOwnProduct ? 'Unavailable' : product.stock > 0 && product.listing_status !== 'out_of_stock' ? 'Add to Cart' : 'Out of Stock'}
+          title={isProvider ? 'Buy for My Shop' : isOwnProduct ? 'Unavailable' : product.stock > 0 && product.listing_status !== 'out_of_stock' ? 'Add to Cart' : 'Out of Stock'}
           onPress={handleAddToCart}
           disabled={isOwnProduct || (!isProvider && (product.stock <= 0 || product.listing_status === 'out_of_stock'))}
           fullWidth
