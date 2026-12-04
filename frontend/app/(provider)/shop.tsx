@@ -1103,15 +1103,16 @@ export default function ProviderShop() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: Spacing.sm,
     padding: Spacing.lg,
   },
   title: { fontSize: FontSizes.xl, fontWeight: "700" },
   subtitle: { fontSize: FontSizes.xs, marginTop: 2 },
   headerActions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: Spacing.sm,
   },
