@@ -708,7 +708,7 @@ export default function CreateBooking() {
                     />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.staffOptionText, { color: colors.text }, selectedStaffId === member.id && styles.staffOptionTextSelected]}>{member.name}</Text>
-                      {member.role ? <Text style={[styles.staffOptionMeta, { color: colors.textSecondary }]}>{member.role}</Text> : null}
+                      {member.role || member.gender ? <Text style={[styles.staffOptionMeta, { color: colors.textSecondary }]}>{[member.role, member.gender ? String(member.gender).charAt(0).toUpperCase() + String(member.gender).slice(1) : null].filter(Boolean).join(' · ')}</Text> : null}
                       {why ? <Text style={[styles.staffOptionMeta, { color: Colors.error }]}>{why}</Text> : null}
                     </View>
                   </View>

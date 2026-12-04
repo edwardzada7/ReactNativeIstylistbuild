@@ -56,6 +56,7 @@ export default function ProviderManageStaff() {
     role: '',
     photo_url: '',
     bio: '',
+    gender: '',
     is_active: true,
   });
   const [savingProfile, setSavingProfile] = useState(false);
@@ -111,7 +112,7 @@ export default function ProviderManageStaff() {
 
   const openCreateStaff = () => {
     setEditingStaff(null);
-    setProfileForm({ name: '', role: '', photo_url: '', bio: '', is_active: true });
+    setProfileForm({ name: '', role: '', photo_url: '', bio: '', gender: '', is_active: true });
     setPhotoPreviewUri(null);
     setSelectedImage(null);
     setProfileVisible(true);
@@ -124,6 +125,7 @@ export default function ProviderManageStaff() {
       role: member.role || '',
       photo_url: member.photo_url || '',
       bio: member.bio || '',
+      gender: (member as any).gender || '',
       is_active: !!member.is_active,
     });
     setPhotoPreviewUri(member.photo_url || null);
@@ -193,13 +195,13 @@ export default function ProviderManageStaff() {
     try {
       if (editingStaff) {
         await staffService.updateMultipart(editingStaff.id, authId, {
-          name: profileForm.name.trim(), role: profileForm.role.trim(), bio: profileForm.bio.trim(),
+          name: profileForm.name.trim(), role: profileForm.role.trim(), bio: profileForm.bio.trim(), gender: profileForm.gender || undefined,
           service_ids: editingStaff.service_ids || [], photoUri: selectedImage?.uri,
           is_active: !!profileForm.is_active,
         });
       } else {
         await staffService.createMultipart(authId, {
-          name: profileForm.name.trim(), role: profileForm.role.trim(), bio: profileForm.bio.trim(),
+          name: profileForm.name.trim(), role: profileForm.role.trim(), bio: profileForm.bio.trim(), gender: profileForm.gender || undefined,
           service_ids: [], photoUri: selectedImage?.uri,
           is_active: !!profileForm.is_active,
         });
@@ -393,18 +395,36 @@ export default function ProviderManageStaff() {
           <View style={[styles.modalContent, { backgroundColor: colors.surface }]}> 
             <Text style={[styles.modalTitle, { color: colors.text }]}>{editingStaff ? 'Edit Staff' : 'Add Staff'}</Text>
 
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Name *</Text>
             <TextInput
-              placeholder="Name *"
+              placeholder="e.g. Ada Okafor"
               value={profileForm.name}
               onChangeText={(text) => setProfileForm((prev) => ({ ...prev, name: text }))}
               style={[styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
             />
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Role</Text>
             <TextInput
-              placeholder="Role (e.g. Senior Stylist)"
+              placeholder="e.g. Senior Stylist"
               value={profileForm.role}
               onChangeText={(text) => setProfileForm((prev) => ({ ...prev, role: text }))}
               style={[styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
             />
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Gender</Text>
+            <View style={styles.genderRow}>
+              {['male', 'female'].map((g) => {
+                const on = profileForm.gender === g;
+                return (
+                  <TouchableOpacity
+                    key={g}
+                    onPress={() => setProfileForm((prev) => ({ ...prev, gender: g }))}
+                    style={[styles.genderChip, { borderColor: on ? Colors.primary : colors.border, backgroundColor: on ? Colors.primary : colors.background }]}
+                  >
+                    <Text style={{ color: on ? '#fff' : colors.text, fontWeight: '600' }}>{g === 'male' ? 'Male' : 'Female'}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Photo</Text>
             <View style={styles.photoSection}>
               <View style={[styles.photoFrame, { borderColor: colors.border, backgroundColor: colors.background }]}>
                 {photoPreviewUri ? (
@@ -441,8 +461,9 @@ export default function ProviderManageStaff() {
                 </View>
               )}
             </View>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Bio</Text>
             <TextInput
-              placeholder="Bio"
+              placeholder="A short introduction customers will see"
               value={profileForm.bio}
               onChangeText={(text) => setProfileForm((prev) => ({ ...prev, bio: text }))}
               multiline
@@ -615,6 +636,9 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.4)', padding: Spacing.md },
   modalContent: { width: '100%', maxWidth: 480, borderRadius: BorderRadius.xl, padding: Spacing.lg },
   modalTitle: { fontSize: FontSizes.xl, fontWeight: '700', marginBottom: Spacing.md },
+  fieldLabel: { fontSize: FontSizes.sm, fontWeight: '600', marginBottom: 4, marginTop: 4 },
+  genderRow: { flexDirection: 'row', gap: 8, marginBottom: Spacing.sm },
+  genderChip: { flex: 1, borderWidth: 1, borderRadius: BorderRadius.md, paddingVertical: 10, alignItems: 'center' },
   input: { borderWidth: 1, borderRadius: BorderRadius.md, paddingHorizontal: Spacing.md, paddingVertical: 12, marginBottom: Spacing.sm },
   photoSection: { marginBottom: Spacing.sm },
   photoFrame: {

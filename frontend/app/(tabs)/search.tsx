@@ -108,6 +108,7 @@ export default function Search() {
   }, [categories]);
 
   const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business'>('all');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
   const [countryList, setCountryList] = useState<Country[]>([]);
   const [country, setCountry] = useState<string | undefined>();
   useEffect(() => {
@@ -164,6 +165,7 @@ export default function Search() {
       const biz = p.provider_type === 'business' || p.account_type === 'business';
       if (typeFilter === 'business' && !biz) return false;
       if (typeFilter === 'individual' && biz) return false;
+      if (genderFilter !== 'all' && !(p.available_genders || []).includes(genderFilter)) return false;
       if (aiMaxPrice) {
         const nums = String(p.price_range ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/g);
         if (nums && nums.length && Math.min(...nums.map(Number)) > aiMaxPrice) return false;
@@ -194,7 +196,7 @@ export default function Search() {
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [allProviders, selectedFilter, searchQuery, categoryTerms, typeFilter, aiMaxPrice]);
+  }, [allProviders, selectedFilter, searchQuery, categoryTerms, typeFilter, genderFilter, aiMaxPrice]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -375,6 +377,17 @@ export default function Search() {
             accessibilityLabel={k === 'business' ? 'Business providers' : 'Individual providers'}
           >
             <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : 'Individual'}</Text>
+          </TouchableOpacity>
+        ))}
+        {(['male', 'female'] as const).map((g) => (
+          <TouchableOpacity
+            key={g}
+            style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, genderFilter === g && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+            onPress={() => setGenderFilter(genderFilter === g ? 'all' : g)}
+            accessibilityRole="button"
+            accessibilityLabel={g === 'male' ? 'Male providers' : 'Female providers'}
+          >
+            <Text style={[styles.filterText, { color: genderFilter === g ? '#fff' : colors.text }]}>{g === 'male' ? 'Male' : 'Female'}</Text>
           </TouchableOpacity>
         ))}
         {filters.map(renderFilterChip)}

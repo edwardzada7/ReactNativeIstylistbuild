@@ -273,14 +273,14 @@ function Profile() {
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
-        ...(area ? areaFields(area) : { area_id: null }),
+        ...(area ? areaFields(area) : {}),
       });
 
       updateUser({
         location_address: result.location_address || null,
         latitude: result.latitude ?? null,
         longitude: result.longitude ?? null,
-        ...(area ? areaFields(area) : { area_id: null }),
+        ...(area ? areaFields(area) : {}),
       } as any);
       try { await refreshUser(); } catch { /* saved already; refresh is best-effort */ }
       setLocationStatus('updated');
