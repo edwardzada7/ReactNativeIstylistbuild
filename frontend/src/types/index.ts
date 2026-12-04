@@ -85,6 +85,9 @@ export interface Product {
 export interface Provider {
   workspace_photos?: string[];
   provider_type?: string;
+  is_certified?: boolean;
+  certification_name?: string;
+  certification_specialty?: string;
   growth_level?: string;
   id: string;
   user_id: string;

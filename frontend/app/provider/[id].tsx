@@ -220,6 +220,10 @@ export default function ProviderProfile() {
   const serviceNames = new Map(provider.services.map((service) => [Number(service.id), service.name]));
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+  const certName = certInfo?.name || (provider as any)?.certification_name || '';
+  const certSpecialty = certInfo?.specialty || (provider as any)?.certification_specialty || '';
+  const isCertified = !!(certInfo || (provider as any)?.is_certified);
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView
@@ -265,6 +269,12 @@ export default function ProviderProfile() {
               <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>{provider.business_name}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
                 <VerifiedBadge verified={isVerifiedProfile(provider)} size={18} />
+                {isCertified ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${Colors.success}20` }}>
+                    <Ionicons name="ribbon" size={13} color={Colors.success} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: Colors.success }}>Certified</Text>
+                  </View>
+                ) : null}
                 <ProBadge pro={proIds.has(String(providerAuthIdOf(provider)))} size="md" />
                 <LevelBadge level={growthPub?.level} size="md" />
                 <FavoriteButton providerAuthId={provider.user_id} size={24} />
@@ -306,10 +316,10 @@ export default function ProviderProfile() {
             </View>
           ) : null}
 
-          {certInfo?.name ? (
+          {isCertified ? (
             <View style={[styles.infoBanner, { backgroundColor: `${Colors.success}15` }]}>
               <Ionicons name="ribbon-outline" size={18} color={Colors.success} />
-              <Text style={[styles.infoBannerText, { color: colors.text }]}>Certified: {certInfo.name}{certInfo.specialty ? ` · ${certInfo.specialty}` : ''}</Text>
+              <Text style={[styles.infoBannerText, { color: colors.text }]}>Certified: {certName || 'Verified professional'}{certSpecialty ? ` · ${certSpecialty}` : ''}</Text>
             </View>
           ) : null}
 

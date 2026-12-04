@@ -75,7 +75,7 @@ export default function ProviderDashboard() {
     if (!user?.auth_id) return;
     providerService.getCertification(user.auth_id).then((r) => {
       const c = r?.certification;
-      setCertLine(r?.status === 'approved' && c?.certification_name ? `${c.certification_name}${c.specialty ? ` · ${c.specialty}` : ''}` : null);
+      setCertLine(r?.status === 'approved' ? `${c?.certification_name || 'Verified professional'}${c?.specialty ? ` · ${c.specialty}` : ''}` : null);
     }).catch(() => undefined);
   }, [user?.auth_id]);
   const [bookings, setBookings] = useState<Booking[]>(cachedDash?.bookingList || []);

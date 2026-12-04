@@ -9,7 +9,7 @@ import { Colors, FontSizes, Spacing } from '../../src/constants/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { chatService } from '../../src/services/chat.service';
-import { walletService } from '../../src/services/wallet.service';
+import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'https://updatedistylistbeauty-marketplace-production.up.railway.app/api';
@@ -35,14 +35,7 @@ export default function ConsultationPayment() {
     }
     setLoading(true);
     try {
-      const response = await walletService.initializePayment({
-        amount: Number(params.fee),
-        email: user.email,
-        purpose: 'consultation',
-        name: user.full_name,
-        phone: user.phone,
-        redirect_url: REDIRECT_URL,
-      });
+      const response = await apiService.post<any>(`/consultations/${Number(params.consultationId)}/paystack/initialize`, { redirect_url: REDIRECT_URL });
       if (!response?.authorization_url) throw new Error(response?.message || 'Could not start payment.');
       handledRef.current = false;
       setCheckoutUrl(response.authorization_url);
@@ -74,12 +67,9 @@ export default function ConsultationPayment() {
       return false;
     }
     setLoading(true);
-    walletService.verifyPayment(reference || '', transactionId)
-      .then(async (verification) => {
-        if (verification?.status !== 'success') throw new Error(verification?.message || 'Payment verification failed.');
-        await chatService.activateConsultation(Number(params.consultationId), reference || '', transactionId);
-        setStep('success');
-      })
+    // The server confirms the payment with Paystack itself before opening the chat.
+    chatService.activateConsultation(Number(params.consultationId), reference || '', transactionId)
+      .then(() => setStep('success'))
       .catch((err: any) => {
         setMessage(err?.friendlyMessage || err?.message || 'Payment could not be verified.');
         setStep('failed');

@@ -101,7 +101,18 @@ export const providerService = {
       numericId = String(stylist?.user_id ?? '');
       if (!/^\d+$/.test(numericId)) throw Object.assign(new Error('Provider not found'), { friendlyMessage: 'Provider not found.' });
     }
-    const raw = await apiService.get<any>(`/providers/${numericId}/full-profile`);
+    // A momentary server hiccup ("Resource temporarily unavailable") should not show an error screen: try up to 3 times.
+    let raw: any;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        raw = await apiService.get<any>(`/providers/${numericId}/full-profile`);
+        break;
+      } catch (err: any) {
+        const status = err?.response?.status;
+        if (attempt >= 2 || (status && status < 500 && status !== 429)) throw err;
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+      }
+    }
     const [withAvatar] = await peopleService.withProviderAvatars([normalizeProvider(raw)], () => numericId);
     // Don't let the rating lookup hold the screen: wait at most 1.2s, it's cached for next time.
     const [withRating] = await Promise.race([
