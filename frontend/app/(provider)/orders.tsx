@@ -8,6 +8,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { shopService, Order } from '../../src/services/shop.service';
 import { formatCurrency } from '../../src/utils/currency';
+import { ReasonModal } from '../../src/components/shop/ReasonModal';
 
 // UI label -> backend status (backend allows: pending, confirmed, processing,
 // shipped, delivered, canceled, returned, refund_requested, refunded).
@@ -62,6 +63,7 @@ export default function ProviderShopOrders() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [declineOrder, setDeclineOrder] = useState<Order | null>(null);
 
   const loadData = useCallback(async () => {
     if (!user?.auth_id) return;
@@ -89,6 +91,21 @@ export default function ProviderShopOrders() {
       setOrders((prev) => prev.map((item) => (item.id === order.id ? { ...item, status: apiStatus } : item)));
     } catch (err: any) {
       Alert.alert('Update failed', err?.friendlyMessage || err?.message || 'Could not update this order status.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const submitDecline = async (reason: string) => {
+    if (!declineOrder) return;
+    try {
+      setUpdatingId(declineOrder.id);
+      await shopService.declineRefund(declineOrder.id, reason);
+      setDeclineOrder(null);
+      loadData();
+    } catch (err: any) {
+      setDeclineOrder(null);
+      Alert.alert('Could not decline', err?.friendlyMessage || err?.message || 'Please try again.');
     } finally {
       setUpdatingId(null);
     }
@@ -141,7 +158,11 @@ export default function ProviderShopOrders() {
               {String(order.status).toLowerCase() === 'refund_requested' ? (
                 <View style={{ backgroundColor: `${Colors.warning}20`, borderRadius: BorderRadius.md, padding: 10, marginBottom: 8 }}>
                   <Text style={{ color: Colors.warning, fontWeight: '700' }}>Customer requested a refund</Text>
-                  <Text style={{ color: colors.textSecondary, marginTop: 2, fontSize: FontSizes.sm }}>Pay the customer back yourself (refunds are manual), then tap Refunded below.</Text>
+                  <Text style={{ color: colors.textSecondary, marginTop: 2, fontSize: FontSizes.sm }}>Pay the customer back yourself (refunds are manual), then tap Refunded below, or decline it with a reason.</Text>
+                  {(order as any).refund_reason ? <Text style={{ color: colors.text, marginTop: 4, fontSize: FontSizes.sm }}>Reason: {(order as any).refund_reason}</Text> : null}
+                  <TouchableOpacity onPress={() => setDeclineOrder(order)} style={{ marginTop: 8, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: Colors.error }}>
+                    <Text style={{ color: Colors.error, fontWeight: '700' }}>Decline refund</Text>
+                  </TouchableOpacity>
                 </View>
               ) : null}
               <View style={styles.actionsRow}>
@@ -158,6 +179,16 @@ export default function ProviderShopOrders() {
           ))}
         </ScrollView>
       )}
+      <ReasonModal
+        visible={!!declineOrder}
+        title="Decline refund"
+        message="The customer will see your reason. They can still contact support if they disagree."
+        confirmLabel="Decline"
+        chips={['Item was delivered as described', 'Return window has passed', 'Item was used or opened']}
+        busy={updatingId != null}
+        onCancel={() => setDeclineOrder(null)}
+        onConfirm={submitDecline}
+      />
     </SafeAreaView>
   );
 }

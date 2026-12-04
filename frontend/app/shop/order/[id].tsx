@@ -8,6 +8,7 @@ import { useTheme } from '../../../src/contexts/ThemeContext';
 import { useAuth } from '../../../src/contexts/AuthContext';
 import { shopService } from '../../../src/services/shop.service';
 import { ProfileAvatar } from '../../../src/components/common';
+import { ReasonModal } from '../../../src/components/shop/ReasonModal';
 import { formatCurrency } from '../../../src/utils/currency';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../../src/constants/theme';
 
@@ -36,16 +37,12 @@ export default function OrderDetails() {
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
 
-  const requestRefund = () => {
-    Alert.alert('Request a refund?', 'The seller will be notified. Refunds are handled manually by the seller, who will mark the order Refunded once they have paid you back.', [
-      { text: 'Not now', style: 'cancel' },
-      { text: 'Request refund', style: 'destructive', onPress: async () => {
-        setRequesting(true);
-        try { await shopService.updateOrderStatus(Number(id), 'refund_requested'); await load(); }
-        catch (err: any) { Alert.alert('Could not send', err?.friendlyMessage || 'Please try again.'); }
-        finally { setRequesting(false); }
-      } },
-    ]);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const submitRefund = async (reason: string) => {
+    setRequesting(true);
+    try { await shopService.requestRefund(Number(id), reason); setRefundOpen(false); await load(); }
+    catch (err: any) { setRefundOpen(false); Alert.alert('Could not send', err?.friendlyMessage || err?.message || 'Please try again.'); }
+    finally { setRequesting(false); }
   };
 
   const load = useCallback(async () => {
@@ -108,12 +105,27 @@ export default function OrderDetails() {
             </Text>
             {order.payment_reference ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Payment ref: {order.payment_reference}</Text> : null}
             {!isSeller && order.provider_name ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Seller: {order.provider_name}</Text> : null}
-            {!isSeller && ['confirmed', 'processing', 'shipped', 'delivered'].includes(status) ? (
-              <TouchableOpacity onPress={requestRefund} disabled={requesting} style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Colors.error }}>
+            {!isSeller && ['confirmed', 'processing', 'shipped', 'delivered'].includes(status) && !order.refund_requested_at ? (
+              <TouchableOpacity onPress={() => setRefundOpen(true)} disabled={requesting} style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Colors.error }}>
                 <Text style={{ color: Colors.error, fontWeight: '700' }}>{requesting ? 'Sending…' : 'Request a refund'}</Text>
               </TouchableOpacity>
             ) : null}
+            {order.refund_reason ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Refund reason: {order.refund_reason}</Text> : null}
+            {order.refund_declined_at ? (
+              <Text style={[styles.meta, { color: Colors.error }]}>Refund declined by the seller: {order.refund_decline_reason}</Text>
+            ) : null}
           </View>
+
+          <ReasonModal
+            visible={refundOpen}
+            title="Request a refund"
+            message="Refunds are handled manually by the seller, and you can only ask once per order. Tell them what went wrong."
+            confirmLabel="Send request"
+            chips={['Item arrived damaged', 'Wrong item received', 'Order not delivered']}
+            busy={requesting}
+            onCancel={() => setRefundOpen(false)}
+            onConfirm={submitRefund}
+          />
 
           <View style={[styles.card, { backgroundColor: colors.surface }]}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Items</Text>
