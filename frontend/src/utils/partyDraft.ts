@@ -23,8 +23,20 @@ export interface PartyMember {
   lines: PartyLine[];
 }
 
+export const GROUP_TYPES: { value: string; label: string }[] = [
+  { value: 'family', label: 'Family' },
+  { value: 'friends', label: 'Friends' },
+  { value: 'colleagues', label: 'Colleagues' },
+  { value: 'bridal', label: 'Bridal party' },
+  { value: 'birthday', label: 'Birthday' },
+  { value: 'corporate', label: 'Corporate event' },
+  { value: 'school', label: 'School / graduation' },
+  { value: 'other', label: 'Other' },
+];
+
 export interface PartyDraft {
   title: string;
+  groupType: string;
   members: PartyMember[];
   /** The member the next booking-screen confirm will add a service to. */
   addingFor: string | null;
@@ -32,7 +44,7 @@ export interface PartyDraft {
 
 export const MAX_PARTY_MEMBERS = 15;
 
-const empty = (): PartyDraft => ({ title: '', members: [], addingFor: null });
+const empty = (): PartyDraft => ({ title: '', groupType: 'friends', members: [], addingFor: null });
 let draft: PartyDraft = empty();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
