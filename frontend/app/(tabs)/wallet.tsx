@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { HintBanner } from '../../src/components/onboarding/HintBanner';
 import { walletService } from '../../src/services/wallet.service';
 import { formatCurrency } from '../../src/utils/currency';
 import TransactionList from '../../src/components/wallet/TransactionList';
@@ -109,6 +110,7 @@ function CustomerWallet() {
         }
       >
         <Text style={[styles.title, { color: colors.text }]}>Wallet</Text>
+        <HintBanner id="wallet_escrow" text="When you book, your payment is held safely until the session is done. Then it is released to the provider." />
 
         {error ? (
           <View style={[styles.errorBanner, { backgroundColor: `${colors.error}15` }]}>
