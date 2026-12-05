@@ -1,0 +1,110 @@
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Button } from '../../src/components/common';
+import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import apiService from '../../src/services/api';
+import { formatCurrency } from '../../src/utils/currency';
+
+export default function PartyDetail() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [party, setParty] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try { setParty(await apiService.get(`/groups/${id}`)); } catch { setParty(null); }
+  }, [id]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const errText = (err: any) => {
+    const d = err?.response?.data?.detail;
+    if (d && typeof d === 'object') {
+      return `You need ${formatCurrency(Number(d.needed || 0))} in your wallet but have ${formatCurrency(Number(d.available || 0))}. Top up ${formatCurrency(Number(d.shortfall || 0))} and try again.`;
+    }
+    return err?.friendlyMessage || d || err?.message || 'Please try again.';
+  };
+
+  const pay = async () => {
+    setBusy(true);
+    try {
+      await apiService.post(`/groups/${id}/pay-with-wallet`);
+      await load();
+      Alert.alert('Party paid', 'Every provider has been sent their booking.');
+    } catch (err: any) {
+      Alert.alert('Could not pay', errText(err), [{ text: 'OK' }, { text: 'Top up wallet', onPress: () => router.push('/wallet/topup' as any) }]);
+    } finally { setBusy(false); }
+  };
+
+  const cancel = () => {
+    Alert.alert('Cancel this party?', 'All unpaid bookings in it will be cancelled.', [
+      { text: 'Keep', style: 'cancel' },
+      { text: 'Cancel party', style: 'destructive', onPress: async () => {
+        setBusy(true);
+        try { await apiService.post(`/groups/${id}/cancel`); await load(); }
+        catch (err: any) { Alert.alert('Could not cancel', errText(err)); }
+        finally { setBusy(false); }
+      } },
+    ]);
+  };
+
+  if (!party) {
+    return <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}><ActivityIndicator style={{ marginTop: 60 }} color={Colors.primary} /></SafeAreaView>;
+  }
+  const unpaid = party.members.some((m: any) => m.lines.some((l: any) => l.status === 'pending_payment'));
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{party.title}</Text>
+        <View style={{ width: 24 }} />
+      </View>
+      <ScrollView contentContainerStyle={styles.body}>
+        {party.members.map((m: any) => (
+          <View key={m.id} style={[styles.card, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.name, { color: colors.text }]}>
+              {m.name}{m.invite_status === 'invited' ? '  (invited)' : m.invite_status === 'declined' ? '  (declined invite)' : ''}
+            </Text>
+            {m.lines.map((l: any) => (
+              <TouchableOpacity key={l.booking_id} onPress={() => router.push(`/bookings/${l.booking_id}` as any)} style={styles.line}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text }}>{l.provider_name}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{l.booking_date} · {String(l.booking_time).slice(0, 5)} · {String(l.status).replace('_', ' ')}</Text>
+                </View>
+                <Text style={{ color: colors.text }}>{formatCurrency(l.amount)}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
+      </ScrollView>
+      <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
+        <Text style={[styles.total, { color: colors.text }]}>Total {formatCurrency(Number(party.total_amount || 0))}</Text>
+        {busy ? <ActivityIndicator color={Colors.primary} /> : unpaid && party.status !== 'canceled' ? (
+          <>
+            <Button title="Pay all from wallet" onPress={pay} fullWidth size="large" />
+            <Button title="Cancel party" variant="outline" onPress={cancel} fullWidth />
+          </>
+        ) : (
+          <Text style={{ color: colors.textSecondary }}>{party.status === 'canceled' ? 'This party was cancelled.' : 'Paid. To cancel a service, open it and cancel it there so the provider\'s refund rules apply.'}</Text>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.lg },
+  title: { fontSize: FontSizes.xl, fontWeight: '700', flex: 1, textAlign: 'center' },
+  body: { padding: Spacing.lg, gap: 10, paddingBottom: 40 },
+  card: { borderRadius: BorderRadius.lg, padding: Spacing.md, gap: 8 },
+  name: { fontSize: FontSizes.md, fontWeight: '700' },
+  line: { flexDirection: 'row', alignItems: 'center' },
+  footer: { padding: Spacing.lg, borderTopWidth: 1, gap: 8 },
+  total: { fontSize: FontSizes.lg, fontWeight: '700' },
+});

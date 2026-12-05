@@ -24,6 +24,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { resolveCurrentLocation } from '../../src/services/location.service';
 import { formatCurrency } from '../../src/utils/currency';
 import { Provider, Service, StaffMember } from '../../src/types';
+import { partyDraft, usePartyDraft } from '../../src/utils/partyDraft';
 
 const NEXT_DAYS = 14;
 
@@ -41,6 +42,8 @@ export default function CreateBooking() {
   const router = useRouter();
   const { user } = useAuth();
   const { colors } = useTheme();
+  const party = usePartyDraft();
+  const partyMember = party.addingFor ? party.members.find((m) => m.key === party.addingFor) : null;
   const { providerId, serviceId } = useLocalSearchParams<{
     providerId: string;
     serviceId?: string;
@@ -427,6 +430,35 @@ export default function CreateBooking() {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refreshWallet, selectedService, confirmed, payableTotal])
   );
+
+  // Leaving this screen without adding must not leave the next booking in party mode
+  useEffect(() => () => { partyDraft.patch({ addingFor: null }); }, []);
+
+  const addToParty = () => {
+    if (!partyMember || !provider || !selectedService || !selectedSlot) {
+      Alert.alert('Incomplete', 'Please select a service and time slot.');
+      return;
+    }
+    if (homeBlocked) {
+      Alert.alert('Home visit', 'Share your location pin and enter your address for a home visit, or choose "Go to provider".');
+      return;
+    }
+    partyDraft.addLine(partyMember.key, {
+      provider_id: Number((provider as any).id || (provider as any)._id),
+      provider_name: String((provider as any).business_name || (provider as any).name || 'Provider'),
+      service_id: Number((selectedService as any).id || (selectedService as any)._id),
+      service_name: String((selectedService as any).name || 'Service'),
+      price: Number(selectedService.price) + travelFee,
+      duration: Number(selectedService.duration || 30),
+      booking_date: toLocalDateString(selectedDate),
+      booking_time: String(selectedSlot).trim(),
+      ...(selectedStaffId ? { staff_id: selectedStaffId } : {}),
+      ...(atHome && pin
+        ? { service_mode: 'home' as const, customer_address: homeAddress.trim(), customer_latitude: pin.lat, customer_longitude: pin.lng }
+        : { service_mode: 'in_store' as const }),
+    });
+    router.replace('/party/new' as any);
+  };
 
   const handlePrimaryPress = () => {
     if (isOwnProvider) return;
@@ -863,7 +895,15 @@ export default function CreateBooking() {
           </View>
         )}
 
-        {isOwnProvider ? null : hasSufficientBalance ? (
+        {partyMember ? (
+          <Button
+            title={`Add to ${partyMember.name}'s party list`}
+            onPress={addToParty}
+            disabled={!selectedSlot || homeBlocked}
+            fullWidth
+            size="large"
+          />
+        ) : isOwnProvider ? null : hasSufficientBalance ? (
           <Button
             title="Confirm Booking"
             onPress={handlePrimaryPress}
