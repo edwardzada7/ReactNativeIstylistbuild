@@ -18,6 +18,7 @@ import { BrandLogo } from '../../src/components/branding';
 import { ProfileAvatar } from '../../src/components/common';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { AppTour } from '../../src/components/onboarding/AppTour';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { bookingService } from '../../src/services/booking.service';
 import { peopleService } from '../../src/services/people.service';
@@ -585,6 +586,7 @@ export default function ProviderDashboard() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+      <AppTour role="provider" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}

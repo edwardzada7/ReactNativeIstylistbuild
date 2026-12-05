@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { Button } from '../../src/components/common';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { HintBanner } from '../../src/components/onboarding/HintBanner';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
@@ -99,6 +100,7 @@ export default function NewParty() {
         <Text style={[styles.title, { color: colors.text }]}>New group</Text>
         <View style={{ width: 24 }} />
       </View>
+      <HintBanner id="group_builder" text="Add each person, then pick a service for them. You pay once for everyone and each provider gets their own booking." />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={[styles.label, { color: colors.text }]}>What kind of group is this?</Text>
         <View style={styles.chips}>
