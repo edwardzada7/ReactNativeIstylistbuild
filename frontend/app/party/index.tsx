@@ -10,6 +10,7 @@ import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
 import { partyDraft } from '../../src/utils/partyDraft';
 import ChangeTimeModal from '../../src/components/party/ChangeTimeModal';
+import { bookingStatusLabel } from '../../src/utils/groupStatus';
 
 export default function PartiesScreen() {
   const router = useRouter();
@@ -106,7 +107,7 @@ export default function PartiesScreen() {
         {sessions.filter((s) => s.status !== 'canceled').map((s) => (
           <TouchableOpacity key={s.booking_id} style={card} onPress={() => router.push(`/bookings/${s.booking_id}` as any)}>
             <Text style={[styles.name, { color: colors.text }]}>{s.provider_name}</Text>
-            <Text style={{ color: colors.textSecondary }}>{s.booking_date} · {String(s.booking_time).slice(0, 5)} · {s.party}</Text>
+            <Text style={{ color: colors.textSecondary }}>{s.booking_date} · {String(s.booking_time).slice(0, 5)} · {s.party} · {bookingStatusLabel(s.status)}</Text>
             <Text style={{ color: colors.textSecondary }}>Booked by {s.booked_by}</Text>
             {s.amount_due != null && (
               <Button title={`Pay my share ${formatCurrency(Number(s.amount_due))}`} onPress={() => payShare(s.group_id)} fullWidth />
@@ -125,7 +126,7 @@ export default function PartiesScreen() {
         {parties.map((p) => (
           <TouchableOpacity key={p.id} style={card} onPress={() => router.push(`/party/${p.id}` as any)}>
             <Text style={[styles.name, { color: colors.text }]}>{p.title}</Text>
-            <Text style={{ color: colors.textSecondary }}>{p.status === 'paid' ? 'Paid' : p.status === 'canceled' ? 'Cancelled' : 'Waiting for payment'} · {formatCurrency(Number(p.total_amount || 0))}</Text>
+            <Text style={{ color: colors.textSecondary }}>{p.progress?.label || (p.status === 'paid' ? 'Paid' : p.status === 'canceled' ? 'Cancelled' : 'Waiting for payment')} · {formatCurrency(Number(p.total_amount || 0))}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>

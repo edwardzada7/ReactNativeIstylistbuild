@@ -9,6 +9,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
 import ChangeTimeModal from '../../src/components/party/ChangeTimeModal';
+import { bookingStatusLabel } from '../../src/utils/groupStatus';
 
 export default function PartyDetail() {
   const router = useRouter();
@@ -81,21 +82,24 @@ export default function PartyDetail() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{party.title}</Text>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{party.title}</Text>
+          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>Group booking · {party.progress?.label || party.status}</Text>
+        </View>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
         {party.members.map((m: any) => (
           <View key={m.id} style={[styles.card, { backgroundColor: colors.surface }]}>
             <Text style={[styles.name, { color: colors.text }]}>
-              {m.name}{m.invite_status === 'invited' ? '  (invited)' : m.invite_status === 'declined' ? '  (declined invite)' : ''}
+              {m.name}{m.invite_status === 'invited' ? (m.member_auth_id ? '  (invited)' : '  (invite emailed)') : m.invite_status === 'declined' ? '  (declined invite)' : m.invite_status === 'accepted' && !m.member_auth_id ? '  (guest accepted)' : ''}
             </Text>
             {m.lines.filter((l: any) => l.status !== 'canceled').map((l: any) => (
               <View key={l.booking_id}>
               <TouchableOpacity onPress={() => router.push(`/bookings/${l.booking_id}` as any)} style={styles.line}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text }}>{l.provider_name}</Text>
-                  <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{l.booking_date} · {String(l.booking_time).slice(0, 5)} · {String(l.status).replace('_', ' ')}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{l.booking_date} · {String(l.booking_time).slice(0, 5)} · {bookingStatusLabel(l.status)}</Text>
                 </View>
                 <Text style={{ color: colors.text }}>{formatCurrency(l.amount)}</Text>
               </TouchableOpacity>

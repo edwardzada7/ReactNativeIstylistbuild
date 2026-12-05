@@ -228,6 +228,12 @@ export interface Booking {
   staff_name?: string | null;
   staff_gender?: string | null;
   provider_gender?: string | null;
+  is_group?: boolean;
+  group_id?: number | null;
+  group_title?: string | null;
+  group_type?: string | null;
+  group_for_name?: string | null;
+  group_for_me?: boolean;
   provider_area?: string | null;
   customer_gender?: string | null;
   customer_area?: string | null;
