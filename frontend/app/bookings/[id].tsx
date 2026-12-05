@@ -303,8 +303,9 @@ export default function BookingDetails() {
   }
 
   // GROUND TRUTH (web BookingDetailsScreen.jsx) - exact action-visibility flags.
-  const canCustomerCancel = !isProvider && ['pending', 'confirmed', 'pending_payment'].includes(booking.status);
-  const canCustomerPay = !isProvider && booking.status === 'pending_payment';
+  const forGroupMember = !!booking.group_for_me; // booked for me by a group organiser: view only
+  const canCustomerCancel = !isProvider && !forGroupMember && ['pending', 'confirmed', 'pending_payment'].includes(booking.status);
+  const canCustomerPay = !isProvider && !forGroupMember && booking.status === 'pending_payment';
   const canProviderConfirm = isProvider && booking.status === 'pending';
   const canProviderDecline = isProvider && booking.status === 'pending';
   const startMs = (() => {
@@ -342,6 +343,22 @@ export default function BookingDetails() {
 
       <ScrollView contentContainerStyle={styles.content}>
         {inSafetyWindow(booking) && <SafetyPanel booking={booking} isProvider={isProvider} />}
+        {booking.is_group ? (
+          <TouchableOpacity
+            onPress={() => router.push((forGroupMember ? '/party' : `/party/${booking.group_id}`) as any)}
+            disabled={isProvider}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, marginBottom: 12, backgroundColor: `${Colors.primary}18` }}
+            accessibilityRole="button"
+            accessibilityLabel="Open group booking"
+          >
+            <Ionicons name="people" size={18} color={Colors.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Group booking{booking.group_title ? ` · ${booking.group_title}` : ''}</Text>
+              {booking.group_for_name ? <Text style={{ color: colors.textSecondary, fontSize: 12 }}>For {booking.group_for_name}{forGroupMember ? ' (booked for you)' : ''}</Text> : null}
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={Colors.primary} />
+          </TouchableOpacity>
+        ) : null}
         {/* Status Card */}
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={styles.statusRow}>

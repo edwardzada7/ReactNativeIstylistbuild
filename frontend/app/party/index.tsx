@@ -9,6 +9,8 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
 import { partyDraft } from '../../src/utils/partyDraft';
+import ChangeTimeModal from '../../src/components/party/ChangeTimeModal';
+import { bookingStatusLabel } from '../../src/utils/groupStatus';
 
 export default function PartiesScreen() {
   const router = useRouter();
@@ -17,6 +19,7 @@ export default function PartiesScreen() {
   const [invites, setInvites] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [moving, setMoving] = useState<any | null>(null);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -55,6 +58,27 @@ export default function PartiesScreen() {
     }
   };
 
+  const optOut = (s: any) => {
+    Alert.alert('Opt out?', 'This session will be cancelled. Nothing has been charged.', [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Opt out', style: 'destructive', onPress: async () => {
+        try { await apiService.post(`/groups/${s.group_id}/lines/${s.booking_id}/cancel`); load(); }
+        catch (err: any) { Alert.alert('Could not opt out', err?.response?.data?.detail || err?.message || 'Please try again.'); }
+      } },
+    ]);
+  };
+
+  const moveTo = async (date: string, time: string) => {
+    try {
+      await apiService.post(`/groups/${moving.group_id}/lines/${moving.booking_id}/reschedule`, { booking_date: date, booking_time: time });
+      load();
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      Alert.alert('Could not change time', typeof d === 'string' ? d : err?.message || 'Please try again.');
+      throw err;
+    }
+  };
+
   const card = [styles.card, { backgroundColor: colors.surface }];
 
   return (
@@ -80,13 +104,19 @@ export default function PartiesScreen() {
         ))}
 
         {sessions.length > 0 && <Text style={[styles.section, { color: colors.text }]}>Sessions booked for you</Text>}
-        {sessions.map((s) => (
+        {sessions.filter((s) => s.status !== 'canceled').map((s) => (
           <TouchableOpacity key={s.booking_id} style={card} onPress={() => router.push(`/bookings/${s.booking_id}` as any)}>
             <Text style={[styles.name, { color: colors.text }]}>{s.provider_name}</Text>
-            <Text style={{ color: colors.textSecondary }}>{s.booking_date} · {String(s.booking_time).slice(0, 5)} · {s.party}</Text>
+            <Text style={{ color: colors.textSecondary }}>{s.booking_date} · {String(s.booking_time).slice(0, 5)} · {s.party} · {bookingStatusLabel(s.status)}</Text>
             <Text style={{ color: colors.textSecondary }}>Booked by {s.booked_by}</Text>
             {s.amount_due != null && (
               <Button title={`Pay my share ${formatCurrency(Number(s.amount_due))}`} onPress={() => payShare(s.group_id)} fullWidth />
+            )}
+            {s.amount_due != null && (
+              <View style={styles.row}>
+                <Button title="Pick another time" variant="outline" onPress={() => setMoving(s)} style={{ flex: 1 }} />
+                <Button title="Opt out" variant="outline" onPress={() => optOut(s)} style={{ flex: 1 }} />
+              </View>
             )}
           </TouchableOpacity>
         ))}
@@ -96,10 +126,17 @@ export default function PartiesScreen() {
         {parties.map((p) => (
           <TouchableOpacity key={p.id} style={card} onPress={() => router.push(`/party/${p.id}` as any)}>
             <Text style={[styles.name, { color: colors.text }]}>{p.title}</Text>
-            <Text style={{ color: colors.textSecondary }}>{p.status === 'paid' ? 'Paid' : p.status === 'canceled' ? 'Cancelled' : 'Waiting for payment'} · {formatCurrency(Number(p.total_amount || 0))}</Text>
+            <Text style={{ color: colors.textSecondary }}>{p.progress?.label || (p.status === 'paid' ? 'Paid' : p.status === 'canceled' ? 'Cancelled' : 'Waiting for payment')} · {formatCurrency(Number(p.total_amount || 0))}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
+      <ChangeTimeModal
+        visible={!!moving}
+        providerUserId={moving?.provider_user_id ?? null}
+        duration={moving?.duration || 60}
+        onClose={() => setMoving(null)}
+        onConfirm={moveTo}
+      />
     </SafeAreaView>
   );
 }

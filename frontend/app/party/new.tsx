@@ -23,6 +23,8 @@ export default function NewParty() {
   const [results, setResults] = useState<{ auth_id: string; name: string }[]>([]);
   const [linked, setLinked] = useState<{ auth_id: string; name: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [email, setEmail] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
 
   useEffect(() => {
     if (query.trim().length < 3) { setResults([]); return; }
@@ -37,11 +39,15 @@ export default function NewParty() {
   const addMember = () => {
     const finalName = (linked?.name || name).trim();
     if (!finalName) { Alert.alert('Name needed', 'Type the name of the person.'); return; }
-    if (!partyDraft.addMember(finalName, linked?.auth_id)) {
+    if (!linked) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) { Alert.alert('Email needed', 'Enter their email address so we can send the invitation.'); return; }
+      if (whatsapp.replace(/\D/g, '').length < 7) { Alert.alert('WhatsApp needed', 'Enter their WhatsApp number.'); return; }
+    }
+    if (!partyDraft.addMember(finalName, linked?.auth_id, linked ? undefined : { email: email.trim(), whatsapp: whatsapp.trim() })) {
       Alert.alert('Group is full', `A group can have up to ${MAX_PARTY_MEMBERS} people.`);
       return;
     }
-    setName(''); setQuery(''); setLinked(null); setResults([]);
+    setName(''); setQuery(''); setLinked(null); setResults([]); setEmail(''); setWhatsapp('');
   };
 
   const addMe = () => {
@@ -70,6 +76,8 @@ export default function NewParty() {
         members: draft.members.map((m) => ({
           name: m.name,
           member_auth_id: m.member_auth_id || undefined,
+          email: m.email || undefined,
+          whatsapp: m.whatsapp || undefined,
           lines: m.lines.map((l) => ({
             provider_id: l.provider_id,
             service_ids: [l.service_id],
@@ -118,7 +126,13 @@ export default function NewParty() {
         <TextInput style={input} value={draft.title} onChangeText={(t) => partyDraft.patch({ title: t })} placeholder="e.g. Ada's family, Friday crew, Sales team" placeholderTextColor={colors.textSecondary} />
 
         <Text style={[styles.label, { color: colors.text }]}>Add a person ({draft.members.length}/{MAX_PARTY_MEMBERS})</Text>
-        <TextInput style={input} value={name} onChangeText={(t) => { setName(t); setLinked(null); }} placeholder="Name (no account needed)" placeholderTextColor={colors.textSecondary} />
+        <TextInput style={input} value={name} onChangeText={(t) => { setName(t); setLinked(null); }} placeholder="Full name" placeholderTextColor={colors.textSecondary} />
+        {!linked ? (
+          <>
+            <TextInput style={input} value={email} onChangeText={setEmail} placeholder="Email (they get the invitation link)" placeholderTextColor={colors.textSecondary} keyboardType="email-address" autoCapitalize="none" />
+            <TextInput style={input} value={whatsapp} onChangeText={setWhatsapp} placeholder="WhatsApp number" placeholderTextColor={colors.textSecondary} keyboardType="phone-pad" />
+          </>
+        ) : null}
         <Text style={[styles.hint, { color: colors.textSecondary }]}>Or link an iStylist account so the session shows up for her, and clashes with her own bookings are caught:</Text>
         <TextInput style={input} value={query} onChangeText={setQuery} placeholder="Search by name (3+ letters)" placeholderTextColor={colors.textSecondary} />
         {results.map((r) => (
@@ -137,6 +151,7 @@ export default function NewParty() {
           <View key={m.key} style={[styles.card, { backgroundColor: colors.surface }]}>
             <View style={styles.cardHead}>
               <Text style={[styles.memberName, { color: colors.text }]}>{m.name}{m.member_auth_id ? '  ✓ account' : ''}</Text>
+              {!m.member_auth_id && m.email ? <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{m.email} · {m.whatsapp}</Text> : null}
               <TouchableOpacity onPress={() => partyDraft.removeMember(m.key)} accessibilityLabel={`Remove ${m.name}`}>
                 <Ionicons name="trash-outline" size={20} color={Colors.error} />
               </TouchableOpacity>

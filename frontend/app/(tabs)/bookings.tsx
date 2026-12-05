@@ -269,6 +269,19 @@ function Bookings() {
           ) : (
             filteredBookings.map((item) => (
               <View key={item.id} style={[styles.bookingCard, { backgroundColor: colors.surface }]}>
+                {item.is_group ? (
+                  <TouchableOpacity
+                    onPress={() => (item.group_for_me ? router.push('/party' as any) : router.push(`/party/${item.group_id}` as any))}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: `${colors.primary}20`, marginBottom: 8 }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Open group booking"
+                  >
+                    <Ionicons name="people" size={14} color={colors.primary} />
+                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>
+                      Group booking · {item.group_title || ''}{item.group_for_name ? ` · for ${item.group_for_name}` : ''}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
                 <View style={styles.bookingHeader}>
                   <TouchableOpacity
                     style={[styles.providerIcon, { backgroundColor: colors.surfaceLight }]}
@@ -347,7 +360,7 @@ function Bookings() {
                     `booking.status === "pending_payment"` - "pending" means
                     already paid, awaiting the provider's confirmation, so
                     the Pay button must never show for it. */}
-                {item.status === 'pending_payment' && (
+                {item.status === 'pending_payment' && !item.group_for_me && (
                   <TouchableOpacity
                     style={[styles.payNowButton, { backgroundColor: colors.primary }]}
                     onPress={() => handlePayFromWallet(item)}
@@ -368,7 +381,7 @@ function Bookings() {
 
                 {/* GROUND TRUTH (Phase 6.1): web's canCustomerCancel includes
                     pending_payment, pending AND confirmed. */}
-                {['pending_payment', 'pending', 'confirmed'].includes(item.status) && (
+                {['pending_payment', 'pending', 'confirmed'].includes(item.status) && !item.group_for_me && (
                   <View style={styles.bookingActions}>
                     <TouchableOpacity
                       style={[styles.actionButtonSecondary, { backgroundColor: colors.surfaceLight }]}

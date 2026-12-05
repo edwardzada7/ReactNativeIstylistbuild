@@ -8,6 +8,8 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/th
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
+import ChangeTimeModal from '../../src/components/party/ChangeTimeModal';
+import { bookingStatusLabel } from '../../src/utils/groupStatus';
 
 export default function PartyDetail() {
   const router = useRouter();
@@ -15,6 +17,7 @@ export default function PartyDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [party, setParty] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [moving, setMoving] = useState<any | null>(null);
 
   const load = useCallback(async () => {
     try { setParty(await apiService.get(`/groups/${id}`)); } catch { setParty(null); }
@@ -55,33 +58,69 @@ export default function PartyDetail() {
   if (!party) {
     return <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}><ActivityIndicator style={{ marginTop: 60 }} color={Colors.primary} /></SafeAreaView>;
   }
+  const removeLine = (l: any) => {
+    Alert.alert('Remove this service?', 'It will be cancelled. Nothing has been charged.', [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: async () => {
+        try { setParty(await apiService.post(`/groups/${id}/lines/${l.booking_id}/cancel`)); }
+        catch (err: any) { Alert.alert('Could not remove', err?.response?.data?.detail || err?.message || 'Please try again.'); }
+      } },
+    ]);
+  };
+  const moveTo = async (date: string, time: string) => {
+    try {
+      setParty(await apiService.post(`/groups/${id}/lines/${moving.booking_id}/reschedule`, { booking_date: date, booking_time: time }));
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      Alert.alert('Could not change time', typeof d === 'string' ? d : err?.message || 'Please try again.');
+      throw err;
+    }
+  };
   const unpaid = party.members.some((m: any) => m.lines.some((l: any) => l.status === 'pending_payment'));
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{party.title}</Text>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{party.title}</Text>
+          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>Group booking · {party.progress?.label || party.status}</Text>
+        </View>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
         {party.members.map((m: any) => (
           <View key={m.id} style={[styles.card, { backgroundColor: colors.surface }]}>
             <Text style={[styles.name, { color: colors.text }]}>
-              {m.name}{m.invite_status === 'invited' ? '  (invited)' : m.invite_status === 'declined' ? '  (declined invite)' : ''}
+              {m.name}{m.invite_status === 'invited' ? (m.member_auth_id ? '  (invited)' : '  (invite emailed)') : m.invite_status === 'declined' ? '  (declined invite)' : m.invite_status === 'accepted' && !m.member_auth_id ? '  (guest accepted)' : ''}
             </Text>
-            {m.lines.map((l: any) => (
-              <TouchableOpacity key={l.booking_id} onPress={() => router.push(`/bookings/${l.booking_id}` as any)} style={styles.line}>
+            {m.lines.filter((l: any) => l.status !== 'canceled').map((l: any) => (
+              <View key={l.booking_id}>
+              <TouchableOpacity onPress={() => router.push(`/bookings/${l.booking_id}` as any)} style={styles.line}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text }}>{l.provider_name}</Text>
-                  <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{l.booking_date} · {String(l.booking_time).slice(0, 5)} · {String(l.status).replace('_', ' ')}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{l.booking_date} · {String(l.booking_time).slice(0, 5)} · {bookingStatusLabel(l.status)}</Text>
                 </View>
                 <Text style={{ color: colors.text }}>{formatCurrency(l.amount)}</Text>
               </TouchableOpacity>
+              {l.status === 'pending_payment' && party.status !== 'canceled' && (
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+                  <Button title="Pick another time" variant="outline" size="small" onPress={() => setMoving(l)} style={{ flex: 1 }} />
+                  <Button title="Remove" variant="outline" size="small" onPress={() => removeLine(l)} style={{ flex: 1 }} />
+                </View>
+              )}
+              </View>
             ))}
           </View>
         ))}
       </ScrollView>
+      <ChangeTimeModal
+        visible={!!moving}
+        providerUserId={moving?.provider_user_id ?? null}
+        duration={moving?.duration || 60}
+        onClose={() => setMoving(null)}
+        onConfirm={moveTo}
+      />
       <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
         <Text style={[styles.total, { color: colors.text }]}>Total {formatCurrency(Number(party.total_amount || 0))}</Text>
         {busy ? <ActivityIndicator color={Colors.primary} /> : unpaid && party.status !== 'canceled' ? (

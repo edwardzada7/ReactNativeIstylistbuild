@@ -20,6 +20,8 @@ export interface PartyMember {
   key: string;
   name: string;
   member_auth_id?: string | null;
+  email?: string;
+  whatsapp?: string;
   lines: PartyLine[];
 }
 
@@ -63,10 +65,10 @@ export const partyDraft = {
     draft = empty();
     emit();
   },
-  addMember(name: string, member_auth_id?: string | null) {
+  addMember(name: string, member_auth_id?: string | null, contact?: { email?: string; whatsapp?: string }) {
     if (draft.members.length >= MAX_PARTY_MEMBERS) return false;
     const key = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    draft = { ...draft, members: [...draft.members, { key, name: name.trim(), member_auth_id: member_auth_id || null, lines: [] }] };
+    draft = { ...draft, members: [...draft.members, { key, name: name.trim(), member_auth_id: member_auth_id || null, email: contact?.email, whatsapp: contact?.whatsapp, lines: [] }] };
     emit();
     return true;
   },
