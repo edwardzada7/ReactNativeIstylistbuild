@@ -66,6 +66,7 @@ const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, tog
   {
     section: 'Support',
     items: [
+      { icon: 'book-outline', label: 'How it works', onPress: () => router.push('/settings/how-it-works' as any) },
       { icon: 'help-circle-outline', label: 'Help Center', onPress: () => router.push('/settings/help') },
       { icon: 'document-text-outline', label: 'Terms & Privacy', onPress: () => router.push('/settings/terms') },
     ],

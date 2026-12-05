@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '../../src/components/common';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
+import { HelpButton } from '../../src/components/onboarding/HelpButton';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
@@ -96,7 +97,7 @@ export default function NewParty() {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>New party</Text>
-        <View style={{ width: 24 }} />
+        <HelpButton topic="group" />
       </View>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={[styles.label, { color: colors.text }]}>Party name</Text>

@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button } from '../../src/components/common';
+import { HelpButton } from '../../src/components/onboarding/HelpButton';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { supabase } from '../../src/lib/supabase';
@@ -132,6 +133,8 @@ export default function ProviderWithdraw() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>Withdraw Funds</Text>
+        <View style={{ flex: 1 }} />
+        <HelpButton topic="payouts" />
       </View>
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
