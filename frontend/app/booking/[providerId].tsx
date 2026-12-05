@@ -24,6 +24,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { resolveCurrentLocation } from '../../src/services/location.service';
 import { formatCurrency } from '../../src/utils/currency';
 import { Provider, Service, StaffMember } from '../../src/types';
+import apiService from '../../src/services/api';
 import { partyDraft, usePartyDraft } from '../../src/utils/partyDraft';
 
 const NEXT_DAYS = 14;
@@ -61,6 +62,9 @@ export default function CreateBooking() {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
   const [slotsReloadKey, setSlotsReloadKey] = useState(0);
+  // The signed-in person's own busy ranges that day (minutes since midnight), used to grey out clashing times.
+  const [busy, setBusy] = useState<{ s: number; e: number; home: boolean }[]>([]);
+  const [travelGap, setTravelGap] = useState(30);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [paymentOutcome, setPaymentOutcome] = useState<'paid' | 'payment_failed' | null>(null);
@@ -205,6 +209,34 @@ export default function CreateBooking() {
       cancelled = true;
     };
   }, [providerId, selectedDate, selectedService, selectedStaffId, slotsReloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const toMin = (t: string) => { const [h, m] = String(t).split(':'); return Number(h) * 60 + Number(m); };
+    (async () => {
+      try {
+        const res: any = await apiService.get(`/busy-times?date=${toLocalDateString(selectedDate)}`);
+        if (cancelled) return;
+        setTravelGap(Number(res?.travel_gap_min) || 30);
+        setBusy((res?.busy || []).map((b: any) => ({ s: toMin(b.start), e: toMin(b.end), home: !!b.home })));
+      } catch {
+        if (!cancelled) setBusy([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedDate, slotsReloadKey]);
+
+  const slotClashes = (slot: string) => {
+    if (partyMember) return false;
+    const [h, m] = slot.split(':');
+    const start = Number(h) * 60 + Number(m);
+    if (!Number.isFinite(start)) return false;
+    const end = start + (selectedService?.duration || 30);
+    return busy.some((b) => {
+      const gap = atHome || b.home ? travelGap : 0;
+      return start < b.e + gap && b.s < end + gap;
+    });
+  };
 
   // Real contract: wallet balance comes from GET /api/wallets (see
   // wallet.service.ts). Fetched up-front so the Booking Summary can show
@@ -673,13 +705,17 @@ export default function CreateBooking() {
           </Text>
         ) : (
           <View style={styles.slotsWrap}>
-            {slots.map((slot) => (
+            {slots.map((slot) => {
+              const clash = slotClashes(slot);
+              return (
               <TouchableOpacity
                 key={slot}
+                disabled={clash}
                 style={[
                   styles.slotChip,
                   { backgroundColor: colors.surface, borderColor: colors.border },
                   selectedSlot === slot && styles.slotChipActive,
+                  clash && { opacity: 0.35 },
                 ]}
                 onPress={() => setSelectedSlot(slot)}
                 accessibilityRole="button"
@@ -691,8 +727,14 @@ export default function CreateBooking() {
                   {slot}
                 </Text>
               </TouchableOpacity>
-            ))}
+              );
+            })}
           </View>
+        )}
+        {!partyMember && slots.some(slotClashes) && (
+          <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: Spacing.md }}>
+            Greyed-out times clash with another booking you already have.
+          </Text>
         )}
 
         {staffOptions.length > 0 && (
