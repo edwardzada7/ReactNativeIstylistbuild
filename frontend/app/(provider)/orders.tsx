@@ -8,6 +8,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { shopService, Order } from '../../src/services/shop.service';
 import { formatCurrency } from '../../src/utils/currency';
+import { HelpButton } from '../../src/components/onboarding/HelpButton';
 import { ReasonModal } from '../../src/components/shop/ReasonModal';
 
 // UI label -> backend status (backend allows: pending, confirmed, processing,
@@ -118,7 +119,7 @@ export default function ProviderShopOrders() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>Shop Orders</Text>
-        <View style={{ width: 24 }} />
+        <HelpButton topic="shop-refund" />
       </View>
 
       {loading ? (

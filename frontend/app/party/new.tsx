@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '../../src/components/common';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
+import { HelpButton } from '../../src/components/onboarding/HelpButton';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { HintBanner } from '../../src/components/onboarding/HintBanner';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -98,7 +99,7 @@ export default function NewParty() {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>New group</Text>
-        <View style={{ width: 24 }} />
+        <HelpButton topic="group" />
       </View>
       <HintBanner id="group_builder" text="Add each person, then pick a service for them. You pay once for everyone and each provider gets their own booking." />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">

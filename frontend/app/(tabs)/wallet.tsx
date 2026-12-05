@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
+import { HelpButton } from '../../src/components/onboarding/HelpButton';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { HintBanner } from '../../src/components/onboarding/HintBanner';
 import { walletService } from '../../src/services/wallet.service';
@@ -109,7 +110,10 @@ function CustomerWallet() {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
         }
       >
-        <Text style={[styles.title, { color: colors.text }]}>Wallet</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={[styles.title, { color: colors.text }]}>Wallet</Text>
+          <HelpButton topic="wallet" />
+        </View>
         <HintBanner id="wallet_escrow" text="When you book, your payment is held safely until the session is done. Then it is released to the provider." />
 
         {error ? (
