@@ -13,7 +13,7 @@ export const mediaService = {
   isRemote,
 
   /** Uploads one local file (file:// or content:// URI). Remote URLs are returned unchanged. */
-  async upload(uri: string, ownerAuthId: string, folder: 'posts' | 'products', kind: 'image' | 'video' = 'image'): Promise<string> {
+  async upload(uri: string, ownerAuthId: string, folder: 'posts' | 'products' | 'refunds', kind: 'image' | 'video' = 'image'): Promise<string> {
     if (isRemote(uri)) return uri;
     const ext = kind === 'video' ? 'mp4' : 'jpg';
     const contentType = kind === 'video' ? 'video/mp4' : 'image/jpeg';
@@ -24,7 +24,7 @@ export const mediaService = {
     return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   },
 
-  async uploadMany(uris: string[], ownerAuthId: string, folder: 'posts' | 'products'): Promise<string[]> {
+  async uploadMany(uris: string[], ownerAuthId: string, folder: 'posts' | 'products' | 'refunds'): Promise<string[]> {
     return Promise.all(uris.map((u) => mediaService.upload(u, ownerAuthId, folder, 'image')));
   },
 };

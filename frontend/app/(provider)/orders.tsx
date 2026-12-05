@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -84,7 +84,24 @@ export default function ProviderShopOrders() {
     }, [loadData])
   );
 
+  const [refundedOrder, setRefundedOrder] = useState<Order | null>(null);
+  const submitRefunded = async (ref: string) => {
+    if (!refundedOrder) return;
+    try {
+      setUpdatingId(refundedOrder.id);
+      await shopService.updateOrderStatus(refundedOrder.id, 'refunded', ref);
+      setRefundedOrder(null);
+      loadData();
+    } catch (err: any) {
+      setRefundedOrder(null);
+      Alert.alert('Update failed', err?.response?.data?.detail || err?.friendlyMessage || err?.message || 'Could not mark this order refunded.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const handleStatusChange = async (order: Order, status: string) => {
+    if (status === 'Refunded') { setRefundedOrder(order); return; }
     try {
       setUpdatingId(order.id);
       const apiStatus = STATUS_TO_API[status] || status.toLowerCase();
@@ -161,6 +178,13 @@ export default function ProviderShopOrders() {
                   <Text style={{ color: Colors.warning, fontWeight: '700' }}>Customer requested a refund</Text>
                   <Text style={{ color: colors.textSecondary, marginTop: 2, fontSize: FontSizes.sm }}>Pay the customer back yourself (refunds are manual), then tap Refunded below, or decline it with a reason.</Text>
                   {(order as any).refund_reason ? <Text style={{ color: colors.text, marginTop: 4, fontSize: FontSizes.sm }}>Reason: {(order as any).refund_reason}</Text> : null}
+                  {Array.isArray((order as any).refund_evidence_urls) && (order as any).refund_evidence_urls.length > 0 ? (
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+                      {(order as any).refund_evidence_urls.map((u: string) => (
+                        <Image key={u} source={{ uri: u }} style={{ width: 64, height: 64, borderRadius: 8 }} />
+                      ))}
+                    </View>
+                  ) : null}
                   <TouchableOpacity onPress={() => setDeclineOrder(order)} style={{ marginTop: 8, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: Colors.error }}>
                     <Text style={{ color: Colors.error, fontWeight: '700' }}>Decline refund</Text>
                   </TouchableOpacity>
@@ -189,6 +213,18 @@ export default function ProviderShopOrders() {
         busy={updatingId != null}
         onCancel={() => setDeclineOrder(null)}
         onConfirm={submitDecline}
+      />
+      <ReasonModal
+        visible={!!refundedOrder}
+        title="Mark as refunded"
+        message="Enter the transfer reference or receipt number of the refund you sent. The buyer and support can use it to verify the payment."
+        confirmLabel="Mark refunded"
+        label="Transfer reference"
+        placeholder="e.g. bank transfer reference"
+        minLength={4}
+        busy={updatingId != null}
+        onCancel={() => setRefundedOrder(null)}
+        onConfirm={submitRefunded}
       />
     </SafeAreaView>
   );

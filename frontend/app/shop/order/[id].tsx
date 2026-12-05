@@ -9,6 +9,7 @@ import { useAuth } from '../../../src/contexts/AuthContext';
 import { shopService } from '../../../src/services/shop.service';
 import { ProfileAvatar } from '../../../src/components/common';
 import { ReasonModal } from '../../../src/components/shop/ReasonModal';
+import { mediaService } from '../../../src/services/media.service';
 import { formatCurrency } from '../../../src/utils/currency';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../../src/constants/theme';
 
@@ -38,9 +39,19 @@ export default function OrderDetails() {
   const [requesting, setRequesting] = useState(false);
 
   const [refundOpen, setRefundOpen] = useState(false);
-  const submitRefund = async (reason: string) => {
+  const [escalateOpen, setEscalateOpen] = useState(false);
+  const submitEscalate = async (note: string) => {
     setRequesting(true);
-    try { await shopService.requestRefund(Number(id), reason); setRefundOpen(false); await load(); }
+    try { await shopService.escalateRefund(Number(id), note); setEscalateOpen(false); Alert.alert('Sent', 'The platform team will review this refund.'); await load(); }
+    catch (err: any) { setEscalateOpen(false); Alert.alert('Could not send', err?.response?.data?.detail || err?.friendlyMessage || err?.message || 'Please try again.'); }
+    finally { setRequesting(false); }
+  };
+  const submitRefund = async (reason: string, photoUris: string[]) => {
+    setRequesting(true);
+    try {
+      const urls = photoUris.length && user?.auth_id ? await mediaService.uploadMany(photoUris, user.auth_id, 'refunds') : [];
+      await shopService.requestRefund(Number(id), reason, urls); setRefundOpen(false); await load();
+    }
     catch (err: any) { setRefundOpen(false); Alert.alert('Could not send', err?.friendlyMessage || err?.message || 'Please try again.'); }
     finally { setRequesting(false); }
   };
@@ -114,6 +125,13 @@ export default function OrderDetails() {
             {order.refund_declined_at ? (
               <Text style={[styles.meta, { color: Colors.error }]}>Refund declined by the seller: {order.refund_decline_reason}</Text>
             ) : null}
+            {!isSeller && order.refund_declined_at && !order.refund_escalated_at ? (
+              <TouchableOpacity onPress={() => setEscalateOpen(true)} disabled={requesting} style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Colors.primary }}>
+                <Text style={{ color: Colors.primary, fontWeight: '700' }}>Ask the platform to review</Text>
+              </TouchableOpacity>
+            ) : null}
+            {order.refund_escalated_at ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Sent to the platform for review.</Text> : null}
+            {order.refund_transfer_ref ? <Text style={[styles.meta, { color: colors.textSecondary }]}>Refund transfer reference: {order.refund_transfer_ref}</Text> : null}
           </View>
 
           <ReasonModal
@@ -123,8 +141,20 @@ export default function OrderDetails() {
             confirmLabel="Send request"
             chips={['Item arrived damaged', 'Wrong item received', 'Order not delivered']}
             busy={requesting}
+            allowPhotos
             onCancel={() => setRefundOpen(false)}
             onConfirm={submitRefund}
+          />
+          <ReasonModal
+            visible={escalateOpen}
+            title="Ask the platform to review"
+            message="Tell us why you disagree with the seller's decision. Our team will look at your photos and the seller's reason."
+            confirmLabel="Send for review"
+            label="Your note"
+            placeholder="Why do you disagree?"
+            busy={requesting}
+            onCancel={() => setEscalateOpen(false)}
+            onConfirm={submitEscalate}
           />
 
           <View style={[styles.card, { backgroundColor: colors.surface }]}>

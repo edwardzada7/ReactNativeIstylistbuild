@@ -738,12 +738,20 @@ export const shopService = {
     return data || [];
   },
 
-  async updateOrderStatus(orderId: number, status: string): Promise<any> {
-    return await apiService.patch(`/shop/orders/${orderId}`, { status });
+  async updateOrderStatus(orderId: number, status: string, refundTransferRef?: string): Promise<any> {
+    return await apiService.patch(`/shop/orders/${orderId}`, { status, ...(refundTransferRef ? { refund_transfer_ref: refundTransferRef } : {}) });
   },
 
-  async requestRefund(orderId: number, reason: string): Promise<any> {
-    return await apiService.patch(`/shop/orders/${orderId}`, { status: 'refund_requested', refund_reason: reason });
+  async requestRefund(orderId: number, reason: string, evidenceUrls: string[] = []): Promise<any> {
+    return await apiService.patch(`/shop/orders/${orderId}`, {
+      status: 'refund_requested',
+      refund_reason: reason,
+      ...(evidenceUrls.length ? { refund_evidence_urls: evidenceUrls } : {}),
+    });
+  },
+
+  async escalateRefund(orderId: number, note: string): Promise<any> {
+    return await apiService.patch(`/shop/orders/${orderId}`, { escalate_refund: true, escalation_note: note });
   },
 
   async declineRefund(orderId: number, reason: string): Promise<any> {
