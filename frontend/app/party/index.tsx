@@ -41,6 +41,20 @@ export default function PartiesScreen() {
     }
   };
 
+  const payShare = async (groupId: number) => {
+    try {
+      await apiService.post(`/groups/${groupId}/pay-my-share`);
+      Alert.alert('Paid', 'Your share is paid from your wallet.');
+      load();
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      Alert.alert(
+        'Could not pay',
+        d?.error ? `${d.error}. You need ${formatCurrency(Number(d.needed))} and have ${formatCurrency(Number(d.available))}. Top up your wallet and try again.` : err?.friendlyMessage || err?.message || 'Please try again.',
+      );
+    }
+  };
+
   const card = [styles.card, { backgroundColor: colors.surface }];
 
   return (
@@ -71,6 +85,9 @@ export default function PartiesScreen() {
             <Text style={[styles.name, { color: colors.text }]}>{s.provider_name}</Text>
             <Text style={{ color: colors.textSecondary }}>{s.booking_date} · {String(s.booking_time).slice(0, 5)} · {s.party}</Text>
             <Text style={{ color: colors.textSecondary }}>Booked by {s.booked_by}</Text>
+            {s.amount_due != null && (
+              <Button title={`Pay my share ${formatCurrency(Number(s.amount_due))}`} onPress={() => payShare(s.group_id)} fullWidth />
+            )}
           </TouchableOpacity>
         ))}
 
