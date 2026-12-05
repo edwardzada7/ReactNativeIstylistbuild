@@ -22,6 +22,8 @@ import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedPr
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { AppTour } from '../../src/components/onboarding/AppTour';
+import { StarterChecklist } from '../../src/components/onboarding/StarterChecklist';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { providerService } from '../../src/services/provider.service';
 import { notificationService } from '../../src/services/notification.service';
@@ -254,6 +256,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+      <AppTour role="customer" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -309,6 +312,8 @@ export default function Home() {
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
           {isAuthenticated ? <LocationChip wide target="/(tabs)/profile" /> : null}
         </View>
+
+        <StarterChecklist bookingCount={bookings.length} />
 
         {/* Search Bar */}
         <TouchableOpacity

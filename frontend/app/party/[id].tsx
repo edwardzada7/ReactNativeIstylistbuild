@@ -34,16 +34,16 @@ export default function PartyDetail() {
     try {
       await apiService.post(`/groups/${id}/pay-with-wallet`);
       await load();
-      Alert.alert('Party paid', 'Every provider has been sent their booking.');
+      Alert.alert('Group paid', 'Every provider has been sent their booking.');
     } catch (err: any) {
       Alert.alert('Could not pay', errText(err), [{ text: 'OK' }, { text: 'Top up wallet', onPress: () => router.push('/wallet/topup' as any) }]);
     } finally { setBusy(false); }
   };
 
   const cancel = () => {
-    Alert.alert('Cancel this party?', 'All unpaid bookings in it will be cancelled.', [
+    Alert.alert('Cancel this group?', 'All unpaid bookings in it will be cancelled.', [
       { text: 'Keep', style: 'cancel' },
-      { text: 'Cancel party', style: 'destructive', onPress: async () => {
+      { text: 'Cancel group', style: 'destructive', onPress: async () => {
         setBusy(true);
         try { await apiService.post(`/groups/${id}/cancel`); await load(); }
         catch (err: any) { Alert.alert('Could not cancel', errText(err)); }
@@ -87,10 +87,10 @@ export default function PartyDetail() {
         {busy ? <ActivityIndicator color={Colors.primary} /> : unpaid && party.status !== 'canceled' ? (
           <>
             <Button title="Pay all from wallet" onPress={pay} fullWidth size="large" />
-            <Button title="Cancel party" variant="outline" onPress={cancel} fullWidth />
+            <Button title="Cancel group" variant="outline" onPress={cancel} fullWidth />
           </>
         ) : (
-          <Text style={{ color: colors.textSecondary }}>{party.status === 'canceled' ? 'This party was cancelled.' : 'Paid. To cancel a service, open it and cancel it there so the provider\'s refund rules apply.'}</Text>
+          <Text style={{ color: colors.textSecondary }}>{party.status === 'canceled' ? 'This group was cancelled.' : 'Paid. To cancel a service, open it and cancel it there so the provider\'s refund rules apply.'}</Text>
         )}
       </View>
     </SafeAreaView>
