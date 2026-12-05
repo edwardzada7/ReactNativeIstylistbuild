@@ -897,7 +897,7 @@ export default function CreateBooking() {
 
         {partyMember ? (
           <Button
-            title={`Add to ${partyMember.name}'s party list`}
+            title={`Add to ${partyMember.name}'s group list`}
             onPress={addToParty}
             disabled={!selectedSlot || homeBlocked}
             fullWidth

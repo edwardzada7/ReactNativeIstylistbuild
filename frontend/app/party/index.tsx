@@ -74,8 +74,8 @@ export default function PartiesScreen() {
           </TouchableOpacity>
         ))}
 
-        <Text style={[styles.section, { color: colors.text }]}>Your parties</Text>
-        {parties.length === 0 ? <Text style={{ color: colors.textSecondary }}>No parties yet.</Text> : null}
+        <Text style={[styles.section, { color: colors.text }]}>Your groups</Text>
+        {parties.length === 0 ? <Text style={{ color: colors.textSecondary }}>No groups yet.</Text> : null}
         {parties.map((p) => (
           <TouchableOpacity key={p.id} style={card} onPress={() => router.push(`/party/${p.id}` as any)}>
             <Text style={[styles.name, { color: colors.text }]}>{p.title}</Text>

@@ -9,7 +9,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { formatCurrency } from '../../src/utils/currency';
-import { MAX_PARTY_MEMBERS, partyDraft, usePartyDraft } from '../../src/utils/partyDraft';
+import { GROUP_TYPES, MAX_PARTY_MEMBERS, partyDraft, usePartyDraft } from '../../src/utils/partyDraft';
 
 export default function NewParty() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export default function NewParty() {
     const finalName = (linked?.name || name).trim();
     if (!finalName) { Alert.alert('Name needed', 'Type the name of the person.'); return; }
     if (!partyDraft.addMember(finalName, linked?.auth_id)) {
-      Alert.alert('Party is full', `A party can have up to ${MAX_PARTY_MEMBERS} people.`);
+      Alert.alert('Group is full', `A group can have up to ${MAX_PARTY_MEMBERS} people.`);
       return;
     }
     setName(''); setQuery(''); setLinked(null); setResults([]);
@@ -50,7 +50,7 @@ export default function NewParty() {
 
   const addService = (key: string) => {
     partyDraft.patch({ addingFor: key });
-    Alert.alert('Pick a provider', 'Find a provider and service as usual. On the booking screen you will see "Add to party list" instead of paying.', [
+    Alert.alert('Pick a provider', 'Find a provider and service as usual. On the booking screen you will see "Add to group list" instead of paying.', [
       { text: 'Cancel', style: 'cancel', onPress: () => partyDraft.patch({ addingFor: null }) },
       { text: 'Find provider', onPress: () => router.push('/(tabs)/search' as any) },
     ]);
@@ -64,6 +64,7 @@ export default function NewParty() {
     try {
       const res: any = await apiService.post('/groups', {
         title: draft.title.trim(),
+        group_type: draft.groupType,
         members: draft.members.map((m) => ({
           name: m.name,
           member_auth_id: m.member_auth_id || undefined,
@@ -83,7 +84,7 @@ export default function NewParty() {
       partyDraft.reset();
       router.replace(`/party/${res.id}` as any);
     } catch (err: any) {
-      Alert.alert('Could not create the party', err?.friendlyMessage || err?.response?.data?.detail || err?.message || 'Please try again.');
+      Alert.alert('Could not create the group', err?.friendlyMessage || err?.response?.data?.detail || err?.message || 'Please try again.');
     } finally {
       setSaving(false);
     }
@@ -95,12 +96,23 @@ export default function NewParty() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]}>New party</Text>
+        <Text style={[styles.title, { color: colors.text }]}>New group</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.label, { color: colors.text }]}>Party name</Text>
-        <TextInput style={input} value={draft.title} onChangeText={(t) => partyDraft.patch({ title: t })} placeholder="e.g. Ada's bridal party" placeholderTextColor={colors.textSecondary} />
+        <Text style={[styles.label, { color: colors.text }]}>What kind of group is this?</Text>
+        <View style={styles.chips}>
+          {GROUP_TYPES.map((t) => {
+            const on = draft.groupType === t.value;
+            return (
+              <TouchableOpacity key={t.value} onPress={() => partyDraft.patch({ groupType: t.value })} style={[styles.chip, { borderColor: on ? Colors.primary : colors.border, backgroundColor: on ? Colors.primary : colors.surface }]}>
+                <Text style={{ color: on ? '#fff' : colors.text, fontWeight: '600' }}>{t.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <Text style={[styles.label, { color: colors.text }]}>Group name</Text>
+        <TextInput style={input} value={draft.title} onChangeText={(t) => partyDraft.patch({ title: t })} placeholder="e.g. Ada's family, Friday crew, Sales team" placeholderTextColor={colors.textSecondary} />
 
         <Text style={[styles.label, { color: colors.text }]}>Add a person ({draft.members.length}/{MAX_PARTY_MEMBERS})</Text>
         <TextInput style={input} value={name} onChangeText={(t) => { setName(t); setLinked(null); }} placeholder="Name (no account needed)" placeholderTextColor={colors.textSecondary} />
@@ -144,8 +156,8 @@ export default function NewParty() {
       </ScrollView>
       <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
         <Text style={[styles.total, { color: colors.text }]}>Total {formatCurrency(total)}</Text>
-        {saving ? <ActivityIndicator color={Colors.primary} /> : <Button title="Create party" onPress={create} disabled={!ready} fullWidth size="large" />}
-        {!ready ? <Text style={[styles.hint, { color: colors.textSecondary }]}>Give the party a name and add at least one service for every person.</Text> : null}
+        {saving ? <ActivityIndicator color={Colors.primary} /> : <Button title="Create group" onPress={create} disabled={!ready} fullWidth size="large" />}
+        {!ready ? <Text style={[styles.hint, { color: colors.textSecondary }]}>Give the group a name and add at least one service for every person.</Text> : null}
       </View>
     </SafeAreaView>
   );
@@ -156,6 +168,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.lg },
   title: { fontSize: FontSizes.xl, fontWeight: '700' },
   body: { padding: Spacing.lg, paddingBottom: 40, gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   label: { fontSize: FontSizes.sm, fontWeight: '600', marginTop: 8 },
   hint: { fontSize: FontSizes.sm },
   input: { borderWidth: 1, borderRadius: BorderRadius.md, padding: 12 },
