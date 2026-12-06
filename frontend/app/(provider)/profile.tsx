@@ -66,7 +66,7 @@ export default function ProviderProfile() {
     setRangeSaving(false);
     Alert.alert(failed ? 'Could not save' : 'Saved', failed ? 'Please try again.' : 'Your home service range has been updated.');
   };
-  const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
+  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator'>('individual');
   const [kycStatus, setKycStatus] = useState<'not_submitted' | 'pending' | 'verified' | 'rejected'>('not_submitted');
 
   const loadProfile = useCallback(async () => {
@@ -317,8 +317,8 @@ export default function ProviderProfile() {
   const loadAccountType = async () => {
     if (!user?.auth_id) return;
     try {
-      const res = await apiService.get<{ account_type?: string }>('/me/account-type');
-      setAccountType((res?.account_type as 'individual' | 'business') || 'individual');
+      const res = await apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type');
+      setAccountType(res?.provider_type === 'creator' ? 'creator' : res?.account_type === 'business' ? 'business' : 'individual');
     } catch (err) {
       console.error('[provider-profile] failed to load account type', err);
     }
@@ -331,35 +331,6 @@ export default function ProviderProfile() {
       setKycStatus((res?.status as 'not_submitted' | 'pending' | 'verified' | 'rejected') || 'not_submitted');
     } catch (err) {
       console.error('[provider-profile] failed to load KYC status', err);
-    }
-  };
-
-  const handleAccountTypeChange = async (newType: 'individual' | 'business') => {
-    if (!user?.auth_id) return;
-
-    const token = await apiService.getAccessToken();
-    console.log('[provider-profile] updating account type', {
-      authId: user.auth_id,
-      payload: { account_type: newType },
-      hasAccessToken: Boolean(token),
-    });
-
-    try {
-      await apiService.put('/me/account-type', { account_type: newType });
-      setAccountType(newType);
-      // Refresh user data to ensure persistence
-      await refreshUser();
-      // Reload account type from server to confirm persistence
-      await loadAccountType();
-      Alert.alert('Success', `Account type updated to ${newType}`);
-    } catch (err: any) {
-      console.error('[provider-profile] failed to update account type', {
-        message: err?.message,
-        status: err?.response?.status,
-        data: err?.response?.data,
-        friendlyMessage: err?.friendlyMessage,
-      });
-      Alert.alert('Error', err?.friendlyMessage || 'Failed to update account type');
     }
   };
 
@@ -497,30 +468,7 @@ export default function ProviderProfile() {
               <Ionicons name="business-outline" size={22} color={colors.text} />
               <Text style={[styles.menuItemLabel, { color: colors.text }]}>Account Type</Text>
             </View>
-            <View style={styles.accountTypeRow}>
-              <TouchableOpacity
-                style={[
-                  styles.accountTypeButton,
-                  { backgroundColor: accountType === 'individual' ? colors.primary : colors.background, borderColor: colors.border },
-                ]}
-                onPress={() => handleAccountTypeChange('individual')}
-              >
-                <Text style={[styles.accountTypeText, { color: accountType === 'individual' ? '#fff' : colors.text }]}>
-                  Individual
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.accountTypeButton,
-                  { backgroundColor: accountType === 'business' ? colors.primary : colors.background, borderColor: colors.border },
-                ]}
-                onPress={() => handleAccountTypeChange('business')}
-              >
-                <Text style={[styles.accountTypeText, { color: accountType === 'business' ? '#fff' : colors.text }]}>
-                  Business
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>{accountType === 'creator' ? 'Content Creator' : accountType === 'business' ? 'Business' : 'Individual'}</Text>
           </View>
           <View style={[styles.menuItem, { borderBottomColor: colors.border }]}>
             <View style={styles.menuItemLeft}>

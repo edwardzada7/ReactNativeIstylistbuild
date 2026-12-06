@@ -28,8 +28,17 @@ const PROVIDER_STEPS: Step[] = [
   { icon: 'lock-closed-outline', title: 'Stay safe', body: 'Keep chats and payments inside iStylist so you are protected. Use Report if anything feels wrong.' },
 ];
 
+const CREATOR_STEPS: Step[] = [
+  { icon: 'camera-outline', title: 'Build your media kit', body: 'Add your Instagram, TikTok and YouTube links, follower counts and portfolio. Clients see it on your profile before they book.' },
+  { icon: 'pricetags-outline', title: 'Sell your packages', body: 'Add services from the Content Creators category: videos, photography, event coverage, brand promotion, editing or monthly content. You set the price.' },
+  { icon: 'checkmark-done-outline', title: 'Deliver and get approved', body: 'Clients send a brief when they book. Submit links to your finished work. When the client approves, your payment is released. Two revisions are included.' },
+  { icon: 'cash-outline', title: 'Get paid', body: 'Approved work is paid into your wallet and you can withdraw to your bank. Complete KYC first to unlock withdrawals.' },
+  { icon: 'bag-handle-outline', title: 'Shop and events', body: 'You can sell products in your shop. Events are a great place to be seen and to find coverage work.' },
+  { icon: 'lock-closed-outline', title: 'Stay safe', body: 'Keep chats and payments inside iStylist so you are protected. Use Report if anything feels wrong.' },
+];
+
 interface Props {
-  role: 'customer' | 'provider';
+  role: 'customer' | 'provider' | 'creator';
   /** Set to true to open it on demand (Settings). Otherwise it opens once, the first time. */
   open?: boolean;
   onClose?: () => void;
@@ -41,7 +50,7 @@ export function AppTour({ role, open, onClose }: Props) {
   const [visible, setVisible] = useState(false);
   const [i, setI] = useState(0);
   const [never, setNever] = useState(false);
-  const steps = role === 'provider' ? PROVIDER_STEPS : CUSTOMER_STEPS;
+  const steps = role === 'creator' ? CREATOR_STEPS : role === 'provider' ? PROVIDER_STEPS : CUSTOMER_STEPS;
   const id = `tour_${role}`;
 
   useEffect(() => {

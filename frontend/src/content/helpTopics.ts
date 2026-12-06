@@ -1,6 +1,6 @@
 export interface HelpTopic {
   id: string;
-  audience: 'customer' | 'provider' | 'both';
+  audience: 'customer' | 'provider' | 'creator' | 'both';
   title: string;
   steps: string[];
 }
@@ -68,6 +68,23 @@ export const HELP_TOPICS: HelpTopic[] = [
     'A banner appears on the order with the buyer\'s reason.',
     'If you agree, pay the buyer back yourself, then tap Refunded. Refunds are manual.',
     'If you do not agree, tap Decline refund and give a short reason. The buyer is told and can contact support.',
+  ] },
+  { id: 'creator-start', audience: 'creator', title: 'How do I set up as a Content Creator?', steps: [
+    'Open My media kit from your dashboard and add your niche, Instagram, TikTok and YouTube links, follower counts and portfolio links.',
+    'Go to Services and add the packages you sell from the Content Creators category: videos, product photography, event coverage, brand promotion, video editing or monthly social content. You set your own prices.',
+    'Add photos of your best work under Portfolio so clients can judge your style.',
+    'Complete identity verification (KYC) from the dashboard to get the Verified badge and withdraw your earnings.',
+  ] },
+  { id: 'creator-project', audience: 'creator', title: 'How does a content project work?', steps: [
+    'A client books one of your packages and writes a brief: what they need, a reference link and the date they need it by.',
+    'Accept the booking, then create the work.',
+    'Paste links to the finished files (Google Drive, Dropbox, WeTransfer) in the project panel on the booking and submit for review.',
+    'The client approves, or asks for changes. Two revisions are included.',
+    'When the client approves, the payment held for the project is released to your wallet.',
+  ] },
+  { id: 'creator-shop', audience: 'creator', title: 'Can I sell products as a creator?', steps: [
+    'Yes. Open Shop to list products such as presets, props or merchandise.',
+    'Orders, refunds and payouts work the same as for any other provider. The shop commission applies to each sale.',
   ] },
   { id: 'events', audience: 'customer', title: 'How do I find and buy event tickets?', steps: [
     'Open Events from the home page to see upcoming beauty and lifestyle events.',
