@@ -25,6 +25,7 @@ import { formatCurrency } from '../../src/utils/currency';
 import { formatStatusLabel } from '../../src/utils/walletHelpers';
 import { parseServerDate } from '../../src/utils/date';
 import { Booking } from '../../src/types';
+import { CreatorProject } from '../../src/components/creator/CreatorProject';
 import { SafetyPanel, inSafetyWindow } from '../../src/components/safety/SafetyPanel';
 
 // Matches web's formatDate exactly (booking_date is "YYYY-MM-DD").
@@ -347,6 +348,7 @@ export default function BookingDetails() {
 
       <ScrollView contentContainerStyle={styles.content}>
         {inSafetyWindow(booking) && <SafetyPanel booking={booking} isProvider={isProvider} />}
+        <CreatorProject bookingId={booking.id} />
         {booking.is_group ? (
           <TouchableOpacity
             onPress={() => router.push((forGroupMember ? '/party' : `/party/${booking.group_id}`) as any)}

@@ -1,3 +1,4 @@
+import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
 import {
@@ -232,6 +233,7 @@ export default function ProviderDashboard() {
       case 'queue':
         return (
           <>
+        {accountType === 'creator' ? <CreatorDashboardCard /> : null}
         <ProviderQueue />
           </>
         );

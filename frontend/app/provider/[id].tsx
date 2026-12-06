@@ -400,6 +400,8 @@ export default function ProviderProfile() {
             </View>
           )}
 
+          {(provider as any).provider_type === 'creator' ? <CreatorKitCard authId={(provider as any).user_id} /> : null}
+
           {(((provider as any).provider_type === 'business') || (provider as any).account_type === 'business' || staff.length > 0) && (
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Staff</Text>
