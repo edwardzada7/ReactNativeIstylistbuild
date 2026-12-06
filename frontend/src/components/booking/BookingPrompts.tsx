@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,6 +23,7 @@ export function BookingPrompts() {
   const role: 'customer' | 'provider' = user?.role === 'provider' ? 'provider' : 'customer';
 
   const [item, setItem] = useState<Item | null>(null);
+  const [batch, setBatch] = useState<Item[]>([]);
   const [mode, setMode] = useState<'main' | 'reason'>('main');
   const [answer, setAnswer] = useState<'no' | 'noshow' | null>(null);
   const [reason, setReason] = useState('');
@@ -33,11 +34,16 @@ export function BookingPrompts() {
   const busyRef = useRef(false);
   const itemRef = useRef<Item | null>(null);
   itemRef.current = item;
+  const batchRef = useRef<Item[]>([]);
+  batchRef.current = batch;
 
   const load = useCallback(async () => {
-    if (!authId || busyRef.current || itemRef.current) return;
+    if (!authId || busyRef.current || itemRef.current || batchRef.current.length) return;
     try {
       const items = await bookingService.pendingActions(authId, role);
+      // Several sessions waiting for the customer to confirm: show them as one list with "Confirm all".
+      const confirms = items.filter((i: Item) => i.type === 'customer_confirm' && !dismissed.current.has(`${i.type}_${i.booking_id}`));
+      if (confirms.length >= 2) { setBatch(confirms); return; }
       let next: Item | null = null;
       for (const i of items) {
         if (dismissed.current.has(`${i.type}_${i.booking_id}`)) continue;
@@ -52,7 +58,7 @@ export function BookingPrompts() {
   }, [authId, role]);
 
   useEffect(() => {
-    if (!isAuthenticated || !authId) { setItem(null); return undefined; }
+    if (!isAuthenticated || !authId) { setItem(null); setBatch([]); return undefined; }
     void load();
     const t = setInterval(() => void load(), POLL_MS);
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void load(); });
@@ -76,6 +82,64 @@ export function BookingPrompts() {
     catch (e: any) { Alert.alert('Error', e?.friendlyMessage || e?.message || 'Something went wrong. Please try again.'); }
     finally { setBusy(false); busyRef.current = false; }
   };
+
+  const Btn = ({ label, onPress, kind = 'primary' }: { label: string; onPress: () => void; kind?: 'primary' | 'outline' | 'ghost' }) => (
+    <TouchableOpacity
+      style={[styles.btn, kind === 'outline' && styles.btnOutline, kind === 'ghost' && styles.btnGhost]}
+      onPress={onPress}
+      disabled={busy}
+      activeOpacity={0.8}
+    >
+      {busy && kind === 'primary' ? <ActivityIndicator color="#fff" /> : (
+        <Text style={[styles.btnText, kind !== 'primary' && { color: Colors.primary }]}>{label}</Text>
+      )}
+    </TouchableOpacity>
+  );
+
+  const confirmOne = (b: Item) => run(async () => {
+    await bookingService.customerConfirm(b.booking_id, authId, true);
+    setBatch((cur) => cur.filter((x) => x.booking_id !== b.booking_id));
+  });
+  const confirmAll = () => run(async () => {
+    const todo = [...batch];
+    let ok = 0;
+    for (const b of todo) {
+      try { await bookingService.customerConfirm(b.booking_id, authId, true); ok += 1; setBatch((cur) => cur.filter((x) => x.booking_id !== b.booking_id)); }
+      catch { /* keep the failed one in the list */ }
+    }
+    Alert.alert(ok === todo.length ? 'Thank you' : 'Some could not be confirmed', `${ok} of ${todo.length} confirmed. Payment is released to those providers.`);
+  });
+  const laterAll = () => { batch.forEach((b) => dismissed.current.add(`${b.type}_${b.booking_id}`)); setBatch([]); };
+  const notHappened = (b: Item) => { setBatch([]); setItem(b); setMode('reason'); setAnswer('no'); };
+
+  if (batch.length > 0 && !item) {
+    return (
+      <Modal visible transparent animationType="fade" onRequestClose={() => !busy && laterAll()}>
+        <View style={styles.backdrop}>
+          <View style={[styles.card, { maxHeight: '85%' }]}>
+            <Text style={styles.title}>Were these sessions completed?</Text>
+            <Text style={styles.message}>Confirming releases the payment to the provider.</Text>
+            <ScrollView style={{ marginTop: Spacing.md }}>
+              {batch.map((b) => (
+                <View key={b.booking_id} style={styles.row}>
+                  <Text style={styles.rowTitle}>{b.title}</Text>
+                  <Text style={styles.rowMsg}>{b.message}</Text>
+                  <View style={styles.rowBtns}>
+                    <TouchableOpacity style={[styles.btn, styles.rowBtn]} disabled={busy} onPress={() => void confirmOne(b)}><Text style={styles.btnText}>Yes</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, styles.btnOutline, styles.rowBtn]} disabled={busy} onPress={() => notHappened(b)}><Text style={[styles.btnText, { color: Colors.primary }]}>No</Text></TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+            <View style={styles.col}>
+              <Btn label={`Confirm all (${batch.length})`} onPress={() => void confirmAll()} />
+              <Btn label="Answer later" kind="ghost" onPress={laterAll} />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  }
 
   if (!item) return null;
   const id = item.booking_id;
@@ -105,19 +169,6 @@ export function BookingPrompts() {
     close(false);
     Alert.alert('Thank you', 'Your review was submitted.');
   });
-
-  const Btn = ({ label, onPress, kind = 'primary' }: { label: string; onPress: () => void; kind?: 'primary' | 'outline' | 'ghost' }) => (
-    <TouchableOpacity
-      style={[styles.btn, kind === 'outline' && styles.btnOutline, kind === 'ghost' && styles.btnGhost]}
-      onPress={onPress}
-      disabled={busy}
-      activeOpacity={0.8}
-    >
-      {busy && kind === 'primary' ? <ActivityIndicator color="#fff" /> : (
-        <Text style={[styles.btnText, kind !== 'primary' && { color: Colors.primary }]}>{label}</Text>
-      )}
-    </TouchableOpacity>
-  );
 
   const reasonBox = (placeholder: string) => (
     <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder={placeholder} multiline maxLength={300} />
@@ -205,5 +256,10 @@ const styles = StyleSheet.create({
   btnGhost: { backgroundColor: 'transparent' },
   btnText: { color: '#fff', fontWeight: '700', fontSize: FontSizes.md },
   input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: BorderRadius.md, padding: 10, minHeight: 70, textAlignVertical: 'top' },
+  row: { borderTopWidth: 1, borderTopColor: '#E5E7EB', paddingVertical: 10 },
+  rowTitle: { fontWeight: '700', color: '#111', fontSize: FontSizes.md },
+  rowMsg: { color: '#6B7280', fontSize: FontSizes.sm, marginTop: 2 },
+  rowBtns: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  rowBtn: { flex: 1, paddingVertical: 8 },
   stars: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
 });

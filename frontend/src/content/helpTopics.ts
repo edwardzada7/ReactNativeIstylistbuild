@@ -69,6 +69,21 @@ export const HELP_TOPICS: HelpTopic[] = [
     'If you agree, pay the buyer back yourself, then tap Refunded. Refunds are manual.',
     'If you do not agree, tap Decline refund and give a short reason. The buyer is told and can contact support.',
   ] },
+  { id: 'events', audience: 'customer', title: 'How do I find and buy event tickets?', steps: [
+    'Open Events from the home page to see upcoming beauty and lifestyle events.',
+    'Tap an event to see the date, venue and ticket types, then choose how many tickets you want.',
+    'Pay with your card or wallet. Your ticket appears under My Tickets.',
+    'Show the ticket QR code at the entrance. Report an event from its page if something looks wrong.',
+  ] },
+  { id: 'provider-events', audience: 'provider', title: 'How do I use Events?', steps: [
+    'Open Events to see what is coming up and where you can get seen.',
+    'Keep your profile and photos fresh so people attending events can find and book you.',
+  ] },
+  { id: 'tour', audience: 'both', title: 'What does the app tour show me?', steps: [
+    'The welcome tour covers your profile, booking, getting paid, group bookings, the shop and events.',
+    'It shows once when you first sign in. Everything it mentions is explained in these Help topics too.',
+    'Need a refresher? Come back to this page any time.',
+  ] },
   { id: 'safety', audience: 'both', title: 'How do I stay safe?', steps: [
     'Keep chats and payments inside iStylist so you are protected.',
     'Do not share phone numbers or bank details in chat.',
