@@ -63,7 +63,7 @@ export default function Search() {
       try {
         setError(null);
         const [providerList, categoryList] = await Promise.all([
-          providerService.getProvidersWithServices(hasCoords ? { lat: Number(user?.latitude), lng: Number(user?.longitude) } : null),
+          providerService.getProvidersWithServices(hasCoords ? { lat: Number(user?.latitude), lng: Number(user?.longitude) } : null, true),
           providerService.getCategories(),
         ]);
         setAllProviders(providerList);
@@ -121,7 +121,7 @@ export default function Search() {
   const pickCountry = async (code: string) => {
     await countriesService.setChoice(code);
     setCountry(code);
-    try { setAllProviders(await providerService.getProvidersWithServices()); } catch { /* keep list */ }
+    try { setAllProviders(await providerService.getProvidersWithServices(null, true)); } catch { /* keep list */ }
   };
   const [aiText, setAiText] = useState('');
   const [aiBusy, setAiBusy] = useState(false);

@@ -1,3 +1,4 @@
+import { PasswordTextInput } from '../../src/components/common/PasswordTextInput';
 import React, { useEffect, useState } from 'react';
 import { clearAccountStorage } from '../../src/utils/clearStorage';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, ActivityIndicator, Switch, TextInput } from 'react-native';
@@ -281,14 +282,11 @@ export default function Settings() {
             <Text style={[styles.modalText, { color: colors.textSecondary }]}>
               This action permanently removes your account and connected profile data. Enter your password to confirm.
             </Text>
-            <TextInput
+            <PasswordTextInput
               value={deletePassword}
               onChangeText={setDeletePassword}
               placeholder="Your password"
               placeholderTextColor={colors.textMuted}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
               style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, color: colors.text }}
             />
             <View style={styles.modalActions}>
