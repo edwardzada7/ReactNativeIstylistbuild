@@ -107,7 +107,7 @@ export default function Search() {
     return map;
   }, [categories]);
 
-  const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business' | 'creator'>('all');
   const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
   const [countryList, setCountryList] = useState<Country[]>([]);
   const [country, setCountry] = useState<string | undefined>();
@@ -163,8 +163,10 @@ export default function Search() {
     const query = searchQuery.trim().toLowerCase();
     return allProviders.filter((p: any) => {
       const biz = p.provider_type === 'business' || p.account_type === 'business';
+      const creator = p.provider_type === 'creator';
       if (typeFilter === 'business' && !biz) return false;
-      if (typeFilter === 'individual' && biz) return false;
+      if (typeFilter === 'creator' && !creator) return false;
+      if (typeFilter === 'individual' && (biz || creator)) return false;
       if (genderFilter !== 'all' && !(p.available_genders || []).includes(genderFilter)) return false;
       if (aiMaxPrice) {
         const nums = String(p.price_range ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/g);
@@ -368,7 +370,7 @@ export default function Search() {
             <Text style={[styles.filterText, { color: colors.text }]}>Nearest</Text>
           </TouchableOpacity>
         )}
-        {(['individual', 'business'] as const).map((k) => (
+        {(['individual', 'business', 'creator'] as const).map((k) => (
           <TouchableOpacity
             key={k}
             style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, typeFilter === k && { backgroundColor: colors.primary, borderColor: colors.primary }]}
@@ -376,7 +378,7 @@ export default function Search() {
             accessibilityRole="button"
             accessibilityLabel={k === 'business' ? 'Business providers' : 'Individual providers'}
           >
-            <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : 'Individual'}</Text>
+            <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : k === 'creator' ? 'Creator' : 'Individual'}</Text>
           </TouchableOpacity>
         ))}
         {(['male', 'female'] as const).map((g) => (

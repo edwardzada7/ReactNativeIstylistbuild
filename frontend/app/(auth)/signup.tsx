@@ -29,7 +29,7 @@ export default function Signup() {
     confirmPassword: '',
   });
   const [role, setRole] = useState<'customer' | 'provider'>('customer');
-  const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
+  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator'>('individual');
   const [businessName, setBusinessName] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
@@ -83,7 +83,8 @@ export default function Signup() {
         full_name: formData.full_name,
         phone: formData.phone,
         role,
-        account_type: role === 'provider' ? accountType : 'individual',
+        account_type: role === 'provider' && accountType === 'business' ? 'business' : 'individual',
+        provider_type: role === 'provider' && accountType === 'creator' ? 'creator' : undefined,
         business_name: role === 'provider' && accountType === 'business' ? businessName.trim() : undefined,
       });
 
@@ -179,20 +180,20 @@ export default function Signup() {
             <View style={{ marginBottom: 16 }}>
               <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>What kind of provider are you?</Text>
               <View style={styles.roleSelector}>
-                {(['individual', 'business'] as const).map((t) => (
+                {(['individual', 'business', 'creator'] as const).map((t) => (
                   <TouchableOpacity
                     key={t}
                     style={[styles.roleButton, accountType === t && styles.roleButtonActive]}
                     onPress={() => setAccountType(t)}
                     accessibilityRole="button"
-                    accessibilityLabel={t === 'individual' ? 'Individual provider' : 'Business provider'}
+                    accessibilityLabel={t === 'individual' ? 'Individual provider' : t === 'business' ? 'Business provider' : 'Content creator'}
                   >
-                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : 'Business'}</Text>
+                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : 'Creator'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
               <Text style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
+                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : accountType === 'creator' ? 'Videographers, photographers, editors and social media creators. Your address stays private.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
               </Text>
             </View>
           )}

@@ -71,7 +71,7 @@ export default function ProviderDashboard() {
   const layout = useDashboardLayout();
   useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
   const [certLine, setCertLine] = useState<string | null>(null);
-  const [accountType, setAccountType] = useState<'individual' | 'business' | null>(null);
+  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator' | null>(null);
   useEffect(() => {
     if (!user?.auth_id) return;
     providerService.getCertification(user.auth_id).then((r) => {
@@ -113,7 +113,7 @@ export default function ProviderDashboard() {
       setProfile(providerProfile);
       screenCache.set('provider-dashboard', { bookingList, providerProfile, providerOrders });
       refreshUnreadCount();
-      apiService.get<{ account_type?: string }>('/me/account-type').then((r) => setAccountType(r?.account_type === 'business' ? 'business' : 'individual')).catch(() => undefined);
+      apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type').then((r) => setAccountType(r?.provider_type === 'creator' ? 'creator' : r?.account_type === 'business' ? 'business' : 'individual')).catch(() => undefined);
       // Read-only plan/boost status. Plans and boosts are bought on the website, never in the app.
       apiService.get<any>('/promo/me').then((r) => {
         const sub = r?.subscription;
@@ -603,8 +603,8 @@ export default function ProviderDashboard() {
                 {promo?.plan ? <ProBadge pro size="md" /> : null}
                 {accountType ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}18` }}>
-                    <Ionicons name={accountType === 'business' ? 'business-outline' : 'person-outline'} size={12} color={colors.primary} />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : 'Individual'}</Text>
+                    <Ionicons name={accountType === 'business' ? 'business-outline' : accountType === 'creator' ? 'camera-outline' : 'person-outline'} size={12} color={colors.primary} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : accountType === 'creator' ? 'Creator' : 'Individual'}</Text>
                   </View>
                 ) : null}
               </View>
