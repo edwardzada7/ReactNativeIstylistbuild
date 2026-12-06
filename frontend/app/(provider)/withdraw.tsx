@@ -1,3 +1,4 @@
+import { PasswordTextInput } from '../../src/components/common/PasswordTextInput';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -159,13 +160,10 @@ export default function ProviderWithdraw() {
           />
 
           <Text style={[styles.label, { color: colors.text }]}>Account password</Text>
-          <TextInput
+          <PasswordTextInput
             style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border }]}
             placeholder="Enter your password to confirm"
             placeholderTextColor={colors.textMuted}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
             value={password}
             onChangeText={setPassword}
           />
