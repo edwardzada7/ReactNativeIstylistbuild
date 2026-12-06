@@ -228,6 +228,9 @@ export interface Booking {
   staff_name?: string | null;
   staff_gender?: string | null;
   provider_gender?: string | null;
+  provider_confirmed_at?: string | null;
+  awaiting_customer_confirmation?: boolean;
+  confirmer_name?: string | null;
   is_group?: boolean;
   group_id?: number | null;
   group_title?: string | null;

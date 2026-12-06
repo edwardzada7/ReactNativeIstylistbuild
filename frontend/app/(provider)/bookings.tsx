@@ -135,6 +135,15 @@ export default function ProviderBookings() {
     }
   }, [bookings, filter]);
 
+  const remind = async (booking: Booking) => {
+    try {
+      await bookingService.remindConfirmation(booking.id, String(user?.auth_id ?? ''));
+      Alert.alert('Reminder sent', 'We reminded them to confirm the service.');
+    } catch (err: any) {
+      Alert.alert('Could not send reminder', err?.response?.data?.detail || err?.friendlyMessage || 'Please try again later.');
+    }
+  };
+
   const handleAction = async (booking: Booking, next: string, destructive?: boolean) => {
     const proceed = async () => {
       const authId = String(user?.auth_id ?? '').trim();
@@ -160,6 +169,9 @@ export default function ProviderBookings() {
         } else {
           const updated = await bookingService.updateBookingStatus(booking.id, status, 'provider', authId);
           setBookings((prev) => prev.map((b) => (b.id === booking.id ? updated : b)));
+          if (status === 'completed' && updated.awaiting_customer_confirmation) {
+            Alert.alert('Sent for confirmation', `${updated.confirmer_name || 'The customer'} has been asked to confirm. Payment is released when they confirm, or automatically 24 hours after the session ends.`);
+          }
         }
       } catch (err: any) {
         Alert.alert('Error', err?.friendlyMessage || 'Could not update this booking.');
@@ -227,7 +239,8 @@ export default function ProviderBookings() {
             </View>
           ) : (
             filtered.map((booking) => {
-              const actions = ACTIONS_FOR_STATUS[booking.status] || [];
+              const awaiting = booking.status === 'confirmed' && !!booking.awaiting_customer_confirmation;
+              const actions = (ACTIONS_FOR_STATUS[booking.status] || []).filter((a) => !(awaiting && a.next === 'completed'));
               return (
                 <TouchableOpacity
                   key={booking.id}
@@ -298,6 +311,23 @@ export default function ProviderBookings() {
                       </View>
                     );
                   })()}
+
+                  {awaiting && (
+                    <View style={{ padding: 10, borderRadius: 10, marginTop: 8, backgroundColor: `${Colors.warning}20` }}>
+                      <Text style={{ color: colors.text, fontWeight: '700' }}>Awaiting {booking.confirmer_name || 'customer'} to confirm</Text>
+                      <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+                        Payment is released when they confirm, or automatically 24 hours after the session ends.
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => remind(booking)}
+                        style={{ alignSelf: 'flex-start', marginTop: 8, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: Colors.primary }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Remind customer"
+                      >
+                        <Text style={{ color: Colors.primary, fontWeight: '700' }}>Remind customer</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
 
                   {actions.length > 0 && (
                     <View style={styles.actionsRow}>
