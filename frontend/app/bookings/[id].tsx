@@ -240,7 +240,10 @@ export default function BookingDetails() {
         await apiService.post(`/bookings/${booking.id}/no-show/report`, { auth_id: authId });
         Alert.alert('No-show reported', 'The customer has been notified and can respond before the booking is finalised.');
       } else {
-        await bookingService.updateBookingStatus(booking.id, status, role, authId);
+        const updated = await bookingService.updateBookingStatus(booking.id, status, role, authId);
+        if (status === 'completed' && updated.awaiting_customer_confirmation) {
+          Alert.alert('Sent for confirmation', `${updated.confirmer_name || 'The customer'} has been asked to confirm. Payment is released when they confirm, or automatically 24 hours after the session ends.`);
+        }
       }
       await fetchBooking();
     } catch (err: any) {
@@ -313,7 +316,8 @@ export default function BookingDetails() {
     return Number.isFinite(t) ? t : null;
   })();
   const completeOpensAt = startMs != null ? startMs + 15 * 60 * 1000 : null;
-  const canProviderComplete = isProvider && booking.status === 'confirmed' && (completeOpensAt == null || Date.now() >= completeOpensAt);
+  const awaitingConfirmation = isProvider && booking.status === 'confirmed' && !!booking.awaiting_customer_confirmation;
+  const canProviderComplete = isProvider && booking.status === 'confirmed' && !awaitingConfirmation && (completeOpensAt == null || Date.now() >= completeOpensAt);
   const canProviderCancel = isProvider && ['pending', 'confirmed'].includes(booking.status) && booking.status !== 'pending';
   const canProviderMarkNoShow = isProvider && booking.status === 'confirmed';
   const noShowPending = booking.status === 'no_show_pending';
@@ -630,6 +634,23 @@ export default function BookingDetails() {
             <Text style={[styles.rowText, { color: colors.textSecondary }]}>
               You can mark this session completed 15 minutes after it starts ({new Date(completeOpensAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}).
             </Text>
+          )}
+
+          {awaitingConfirmation && (
+            <View style={{ padding: 12, borderRadius: 12, backgroundColor: `${Colors.warning}20`, marginBottom: 8 }}>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>Awaiting {booking.confirmer_name || 'customer'} to confirm</Text>
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>Payment is released when they confirm, or automatically 24 hours after the session ends.</Text>
+              <Button
+                title="Remind customer"
+                variant="outline"
+                onPress={async () => {
+                  try { await bookingService.remindConfirmation(booking.id, String(user?.auth_id ?? '')); Alert.alert('Reminder sent', 'We reminded them to confirm the service.'); }
+                  catch (err: any) { Alert.alert('Could not send reminder', err?.response?.data?.detail || err?.friendlyMessage || 'Please try again later.'); }
+                }}
+                fullWidth
+                style={{ marginTop: 8 }}
+              />
+            </View>
           )}
 
           {canProviderComplete && (

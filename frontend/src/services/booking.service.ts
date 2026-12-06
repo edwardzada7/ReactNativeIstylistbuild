@@ -137,6 +137,10 @@ export const bookingService = {
     return apiService.get<any>(`/bookings/${id}/cancel-policy`, { params: { auth_id: authId } });
   },
 
+  async remindConfirmation(id: string | number, authId: string): Promise<any> {
+    return apiService.post<any>(`/bookings/${id}/remind-confirmation`, { auth_id: authId });
+  },
+
   async customerConfirm(id: string | number, authId: string, completed: boolean, reason?: string): Promise<any> {
     return apiService.post<any>(`/bookings/${id}/customer-confirm`, { auth_id: authId, completed, reason: reason || null });
   },
