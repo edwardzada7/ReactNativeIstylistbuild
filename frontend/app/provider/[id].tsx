@@ -34,6 +34,7 @@ import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
 import { growthService } from '../../src/services/growth.service';
 import { ProfileExtrasSection } from '../../src/components/profile/ProfileExtrasSection';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
+import { CreatorKitCard } from '../../src/components/creator/CreatorKitCard';
 
 export default function ProviderProfile() {
   const proIds = useProIds();
