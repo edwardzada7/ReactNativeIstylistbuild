@@ -14,10 +14,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
-import { BrandColors } from '../../src/constants/brand';
 import { BrandLogo } from '../../src/components/branding';
+import { HomeBanners } from '../../src/components/home/HomeBanners';
 import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { LocationChip } from '../../src/components/common/LocationChip';
@@ -341,29 +340,8 @@ export default function Home() {
           />
         </View>
 
-        {/* Banner */}
-        <LinearGradient
-          colors={[BrandColors.primaryPink, BrandColors.primaryPurple]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.banner}
-        >
-          <View style={styles.bannerContent}>
-            <Text style={[styles.bannerTitle, { color: '#fff' }]}>Book with confidence</Text>
-            <Text style={[styles.bannerSubtitle, { color: '#fff', opacity: 0.9 }]}>
-              Verified stylists and secure wallet payments
-            </Text>
-            <TouchableOpacity
-              style={[styles.bannerButton, { backgroundColor: colors.surfaceLight }]}
-              onPress={() => router.push('/(tabs)/search')}
-              accessibilityRole="button"
-              accessibilityLabel="Find a stylist"
-            >
-              <Text style={[styles.bannerButtonText, { color: colors.primary }]}>Find a stylist</Text>
-            </TouchableOpacity>
-          </View>
-          <BrandLogo size={56} />
-        </LinearGradient>
+        {/* Sliding banners: Book with confidence / Lifestyle / Events (theme colours) */}
+        <HomeBanners />
 
         <GuestPromptBar />
 
