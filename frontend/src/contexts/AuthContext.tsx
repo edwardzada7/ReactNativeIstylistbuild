@@ -25,6 +25,7 @@ interface AuthContextType {
     role: string;
     account_type?: 'individual' | 'business';
     business_name?: string;
+    provider_type?: 'creator';
   }) => Promise<{ needsVerification: boolean; user: User | null }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<User | null>;
@@ -246,6 +247,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     role: string;
     account_type?: 'individual' | 'business';
     business_name?: string;
+    provider_type?: 'creator';
   }) => {
     const result = await authService.signup(data);
     if (result.session) {

@@ -269,6 +269,12 @@ export default function ProviderProfile() {
               <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>{provider.business_name}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
                 <VerifiedBadge verified={isVerifiedProfile(provider)} size={18} />
+                {(provider as any).provider_type === 'creator' ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}18` }}>
+                    <Ionicons name="camera-outline" size={13} color={colors.primary} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>Content Creator</Text>
+                  </View>
+                ) : null}
                 {isCertified ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${Colors.success}20` }}>
                     <Ionicons name="ribbon" size={13} color={Colors.success} />
