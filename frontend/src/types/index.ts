@@ -163,6 +163,8 @@ export interface Service {
   duration: number; // in minutes
   duration_minutes?: number; // alternative field name
   category?: string;
+  category_id?: string;
+  service_group?: string; // parent service id, e.g. 'event-coverage'
   is_active: boolean;
   in_store?: boolean;
   home_service?: boolean;

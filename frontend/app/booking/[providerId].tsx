@@ -29,11 +29,11 @@ import { partyDraft, usePartyDraft } from '../../src/utils/partyDraft';
 
 const NEXT_DAYS = 14;
 
-function buildNextDays(count: number) {
+function buildNextDays(count: number, startOffset = 0) {
   const days = [];
   for (let i = 0; i < count; i++) {
     const d = new Date();
-    d.setDate(d.getDate() + i);
+    d.setDate(d.getDate() + startOffset + i);
     days.push(d);
   }
   return days;
@@ -88,7 +88,8 @@ export default function CreateBooking() {
   // the customer to restart the booking".
   const awaitingTopUpRef = useRef(false);
 
-  const days = useMemo(() => buildNextDays(NEXT_DAYS), []);
+  // Content Creator packages (not event coverage) take days, not a calendar slot
+  const [creatorLimits, setCreatorLimits] = useState<{ turnaround_days: number; accepting_projects: boolean } | null>(null);
   // Staff who can't take this booking are shown greyed out and can't be picked
   const staffUnavailableReason = (member: StaffMember): string | null => {
     if (member.is_active === false) return 'Not available right now';
@@ -141,6 +142,11 @@ export default function CreateBooking() {
   const payableTotal = (selectedService?.price || 0) + travelFee;
   const homeBlocked = atHome && (!quote?.available || !homeAddress.trim() || !pin);
   const hasSufficientBalance = selectedService ? walletBalance >= payableTotal : true;
+  const isProject = provider?.provider_type === 'creator' && !!selectedService && selectedService.category_id === 'content-creators' && selectedService.service_group !== 'event-coverage';
+  const turnaround = creatorLimits?.turnaround_days || 7;
+  const projectsFull = isProject && creatorLimits?.accepting_projects === false;
+  const days = useMemo(() => (isProject ? buildNextDays(60, turnaround) : buildNextDays(NEXT_DAYS)), [isProject, turnaround]);
+  const timeReady = isProject ? !projectsFull : !!selectedSlot;
   const isOwnProvider = Boolean(user && provider && (user.id === provider.id || user.auth_id === provider.user_id));
 
   useEffect(() => {
@@ -160,6 +166,17 @@ export default function CreateBooking() {
   }, [providerId, serviceId]);
 
   useEffect(() => {
+    if (provider?.provider_type !== 'creator' || !provider.user_id) return;
+    apiService.get<any>(`/creator/limits/${provider.user_id}`).then((r) => setCreatorLimits(r)).catch(() => setCreatorLimits(null));
+  }, [provider?.provider_type, provider?.user_id]);
+
+  // A package needs a "needed by" date at least the turnaround away
+  useEffect(() => {
+    if (isProject && days.length && selectedDate < days[0] && selectedDate.toDateString() !== days[0].toDateString()) setSelectedDate(days[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isProject, days]);
+
+  useEffect(() => {
     (async () => {
       if (!providerId) return;
       try {
@@ -175,7 +192,7 @@ export default function CreateBooking() {
   // the selected date + service. Uses the LOCAL calendar date - toISOString()
   // is UTC and picked the wrong day for users east of UTC right after midnight.
   useEffect(() => {
-    if (!providerId || !selectedService) return;
+    if (!providerId || !selectedService || isProject) return;
     let cancelled = false;
     (async () => {
       setSlotsLoading(true);
@@ -208,7 +225,7 @@ export default function CreateBooking() {
     return () => {
       cancelled = true;
     };
-  }, [providerId, selectedDate, selectedService, selectedStaffId, slotsReloadKey]);
+  }, [providerId, selectedDate, selectedService, selectedStaffId, slotsReloadKey, isProject]);
 
   useEffect(() => {
     let cancelled = false;
@@ -338,8 +355,8 @@ export default function CreateBooking() {
   }, [homeAddress, pinSource, pin, atHome, checkTypedAddress]);
 
   const handleConfirm = async () => {
-    if (!provider || !selectedService || !selectedSlot) {
-      Alert.alert('Incomplete', 'Please select a service and time slot.');
+    if (!provider || !selectedService || !timeReady) {
+      Alert.alert('Incomplete', isProject ? 'This creator is fully booked with projects right now.' : 'Please select a service and time slot.');
       return;
     }
     const providerIdText = String((provider as any).id || (provider as any)._id || '').trim();
@@ -347,9 +364,9 @@ export default function CreateBooking() {
     const providerIdValue = Number(providerIdText);
     const serviceIdValue = Number(serviceIdText);
     const selectedDateValue = toLocalDateString(selectedDate);
-    const selectedTimeSlot = String(selectedSlot).trim();
+    const selectedTimeSlot = isProject ? '' : String(selectedSlot).trim();
     const servicePrice = Number(selectedService.price);
-    if (!Number.isFinite(providerIdValue) || !Number.isFinite(serviceIdValue) || !selectedDateValue || !selectedTimeSlot || !Number.isFinite(servicePrice) || servicePrice <= 0) {
+    if (!Number.isFinite(providerIdValue) || !Number.isFinite(serviceIdValue) || !selectedDateValue || (!isProject && !selectedTimeSlot) || !Number.isFinite(servicePrice) || servicePrice <= 0) {
       Alert.alert('Incomplete', 'Please select a valid provider, service, date, and time slot.');
       return;
     }
@@ -365,7 +382,7 @@ export default function CreateBooking() {
     setAutoCompleting(false);
     try {
       const bookingDate = selectedDateValue;
-      const scheduledAt = new Date(`${bookingDate}T${selectedTimeSlot}:00`).toISOString();
+      const scheduledAt = new Date(`${bookingDate}T${selectedTimeSlot || '09:00'}:00`).toISOString();
       const selectedStaff = staffOptions.find((staff) => String(staff.id) === String(selectedStaffId));
       const bookingPayload = {
         providerId: providerIdText,
@@ -382,7 +399,7 @@ export default function CreateBooking() {
         customer_id: user?.id,
         customer_auth_id: user?.auth_id,
         booking_date: bookingDate,
-        booking_time: selectedTimeSlot,
+        ...(isProject ? {} : { booking_time: selectedTimeSlot }),
         service_ids: [serviceIdValue],
         service_duration_minutes: selectedService.duration || 30,
         status: 'pending_payment',
@@ -494,8 +511,8 @@ export default function CreateBooking() {
 
   const handlePrimaryPress = () => {
     if (isOwnProvider) return;
-    if (!selectedService || !selectedSlot) {
-      Alert.alert('Incomplete', 'Please select a service and time slot.');
+    if (!selectedService || !timeReady) {
+      Alert.alert('Incomplete', isProject ? 'This creator is fully booked with projects right now.' : 'Please select a service and time slot.');
       return;
     }
     if (walletBalance >= payableTotal) {
@@ -656,7 +673,15 @@ export default function CreateBooking() {
         </ScrollView>
 
         {/* Date selection */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Date</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{isProject ? 'Needed by' : 'Select Date'}</Text>
+        {isProject ? (
+          <Text style={{ color: colors.textSecondary, marginBottom: Spacing.sm }}>
+            Delivered in about {turnaround} days. No time slot is needed. Pick the date you need it by.
+          </Text>
+        ) : null}
+        {projectsFull ? (
+          <Text style={{ color: Colors.error, marginBottom: Spacing.sm }}>This creator is fully booked with projects right now. Please check back soon.</Text>
+        ) : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.lg }}>
           {days.map((d) => {
             const isSelected = d.toDateString() === selectedDate.toDateString();
@@ -679,9 +704,9 @@ export default function CreateBooking() {
           })}
         </ScrollView>
 
-        {/* Time slots */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Time</Text>
-        {slotsLoading ? (
+        {/* Time slots (not needed for creator packages) */}
+        {!isProject ? <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Time</Text> : null}
+        {isProject ? null : slotsLoading ? (
           <ActivityIndicator color={Colors.primary} style={{ marginBottom: Spacing.lg }} />
         ) : slotsError ? (
           <View style={{ marginBottom: Spacing.lg }}>
@@ -737,7 +762,7 @@ export default function CreateBooking() {
           </Text>
         )}
 
-        {staffOptions.length > 0 && (
+        {!isProject && staffOptions.length > 0 && (
           <>
             <Text style={[styles.sectionTitle, { color: colors.text, marginTop: Spacing.lg }]}>Choose Staff (optional)</Text>
             <View style={[styles.staffPicker, { backgroundColor: colors.surface, borderColor: colors.border }]}> 
@@ -892,8 +917,8 @@ export default function CreateBooking() {
               <Text style={[styles.summaryValue, { color: colors.text }]}>{selectedDate.toDateString()}</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>Time</Text>
-              <Text style={[styles.summaryValue, { color: colors.text }]}>{selectedSlot || '-'}</Text>
+              <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{isProject ? 'Delivery' : 'Time'}</Text>
+              <Text style={[styles.summaryValue, { color: colors.text }]}>{isProject ? `About ${turnaround} days` : (selectedSlot || '-')}</Text>
             </View>
             {travelFee > 0 && (
               <View style={styles.summaryRow}>
@@ -941,7 +966,7 @@ export default function CreateBooking() {
           <Button
             title={`Add to ${partyMember.name}'s group list`}
             onPress={addToParty}
-            disabled={!selectedSlot || homeBlocked}
+            disabled={!timeReady || homeBlocked}
             fullWidth
             size="large"
           />
@@ -950,7 +975,7 @@ export default function CreateBooking() {
             title="Confirm Booking"
             onPress={handlePrimaryPress}
             loading={submitting || autoCompleting}
-            disabled={!selectedSlot || homeBlocked}
+            disabled={!timeReady || homeBlocked}
             fullWidth
             size="large"
           />
@@ -977,7 +1002,7 @@ export default function CreateBooking() {
             <Button
               title="Top Up Wallet"
               onPress={handlePrimaryPress}
-              disabled={!selectedSlot}
+              disabled={!timeReady}
               fullWidth
               size="large"
               style={styles.topUpFromSummaryButton}
