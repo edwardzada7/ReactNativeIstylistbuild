@@ -30,6 +30,8 @@ export function normalizeService(raw: any): Service {
     ),
     category: pick(raw, ['category', 'category_name', 'category_id', 'service_category']),
     is_active: pick(raw, ['is_active', 'active'], true),
+    category_id: pick(raw, ['category_id'], undefined),
+    service_group: pick(raw, ['service_id'], undefined),
     in_store: pick(raw, ['in_store'], undefined),
     home_service: pick(raw, ['home_service'], undefined),
   } as Service;

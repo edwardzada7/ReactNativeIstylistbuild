@@ -1,3 +1,4 @@
+import { CreatorCalendar } from '../../src/components/creator/CreatorCalendar';
 import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
@@ -234,6 +235,7 @@ export default function ProviderDashboard() {
         return (
           <>
         {accountType === 'creator' ? <CreatorDashboardCard /> : null}
+        {accountType === 'creator' ? <CreatorCalendar /> : null}
         <ProviderQueue />
           </>
         );
