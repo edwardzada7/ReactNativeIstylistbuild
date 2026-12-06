@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import apiService from '../../services/api';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -12,7 +12,14 @@ export function CreatorDashboardCard() {
   const router = useRouter();
   const { colors } = useTheme();
   const [s, setS] = useState<Summary | null>(null);
-  useEffect(() => { apiService.get<Summary>('/creator/summary').then(setS).catch(() => setS(null)); }, []);
+  const [failed, setFailed] = useState(false);
+  const [kit, setKit] = useState<any>(null);
+  useEffect(() => {
+    apiService.get<Summary>('/creator/summary').then(setS).catch(() => setFailed(true));
+    apiService.get<any>('/creator/profile').then((r) => setKit(r?.profile || null)).catch(() => setKit(null));
+  }, []);
+  const url = (v: string) => (/^https?:\/\//.test(v) ? v : `https://${v}`);
+  const socials: [string, string][] = kit ? ([['Instagram', kit.instagram], ['TikTok', kit.tiktok], ['YouTube', kit.youtube], ['Website', kit.website]] as [string, string][]).filter((x) => x[1]) : [];
 
   const tile = (label: string, value: string | number) => (
     <TouchableOpacity key={label} style={[styles.tile, { backgroundColor: colors.background }]} onPress={() => router.push('/(provider)/bookings' as any)} accessibilityRole="button">
@@ -35,7 +42,21 @@ export function CreatorDashboardCard() {
           {tile('In client review', s.in_review)}
           {tile('Earned', `₦${Number(s.earned || 0).toLocaleString()}`)}
         </View>
+      ) : failed ? (
+        <Text style={{ color: colors.textSecondary }}>Your request numbers could not load right now. They appear here once you receive content requests.</Text>
       ) : <Text style={{ color: colors.textSecondary }}>Loading...</Text>}
+      <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs, fontWeight: '700', marginBottom: 6 }}>YOUR LINKS</Text>
+        {socials.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {socials.map(([name, v]) => (
+              <Text key={name} onPress={() => void Linking.openURL(url(v))} style={{ color: colors.primary, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: FontSizes.sm }}>{name}</Text>
+            ))}
+          </View>
+        ) : (
+          <Text onPress={() => router.push('/(provider)/media-kit' as any)} style={{ color: colors.primary }}>Add your Instagram, YouTube or TikTok so clients can see your work</Text>
+        )}
+      </View>
     </View>
   );
 }

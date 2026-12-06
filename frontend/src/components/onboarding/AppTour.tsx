@@ -7,6 +7,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { markTipSeen, tipSeen } from '../../utils/tips';
 
+// Skipped without "Don't show again": hidden until the app is next opened.
+const snoozed = new Set<string>();
+
 type Step = { icon: keyof typeof Ionicons.glyphMap; title: string; body: string };
 
 const CUSTOMER_STEPS: Step[] = [
@@ -46,27 +49,30 @@ export function AppTour({ role, open, onClose }: Props) {
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
   const [i, setI] = useState(0);
+  const [never, setNever] = useState(false);
   const steps = role === 'creator' ? CREATOR_STEPS : role === 'provider' ? PROVIDER_STEPS : CUSTOMER_STEPS;
   const id = `tour_${role}`;
 
   useEffect(() => {
     if (open === undefined && user?.auth_id) {
-      tipSeen(user.auth_id, id).then((seen) => { if (!seen) setVisible(true); });
+      tipSeen(user.auth_id, id).then((seen) => { if (!seen && !snoozed.has(`${user.auth_id}_${id}`)) setVisible(true); });
     }
   }, [user?.auth_id, id, open]);
 
   useEffect(() => { if (open) { setI(0); setVisible(true); } }, [open]);
 
-  const close = () => {
+  // Finishing the tour or ticking "Don't show again" hides it for good. Skip alone hides it until the app is reopened.
+  const close = (forever = false) => {
     setVisible(false);
-    markTipSeen(user?.auth_id, id);
+    if (forever || never || open) markTipSeen(user?.auth_id, id);
+    else snoozed.add(`${user?.auth_id}_${id}`);
     onClose?.();
   };
 
   const s = steps[i];
   const last = i === steps.length - 1;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => close()}>
       <View style={styles.backdrop}>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={[styles.iconWrap, { backgroundColor: `${Colors.primary}18` }]}>
@@ -77,9 +83,13 @@ export function AppTour({ role, open, onClose }: Props) {
           <View style={styles.dots}>
             {steps.map((_, n) => <View key={n} style={[styles.dot, { backgroundColor: n === i ? Colors.primary : colors.border }]} />)}
           </View>
-          <Button title={last ? 'Got it' : 'Next'} onPress={() => (last ? close() : setI(i + 1))} fullWidth size="large" />
+          <TouchableOpacity onPress={() => setNever((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: never }} style={styles.neverRow}>
+            <Ionicons name={never ? 'checkbox' : 'square-outline'} size={22} color={never ? Colors.primary : colors.textSecondary} />
+            <Text style={{ color: colors.textSecondary }}>Don't show this again</Text>
+          </TouchableOpacity>
+          <Button title={last ? 'Got it' : 'Next'} onPress={() => (last ? close(true) : setI(i + 1))} fullWidth size="large" />
           {!last ? (
-            <TouchableOpacity onPress={close} style={{ marginTop: 10 }} accessibilityRole="button">
+            <TouchableOpacity onPress={() => close()} style={{ marginTop: 10 }} accessibilityRole="button">
               <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>Skip</Text>
             </TouchableOpacity>
           ) : null}
@@ -95,6 +105,7 @@ const styles = StyleSheet.create({
   iconWrap: { alignSelf: 'center', width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   title: { fontSize: FontSizes.xl, fontWeight: '700', textAlign: 'center' },
   body: { fontSize: FontSizes.md, textAlign: 'center', marginTop: 8, marginBottom: Spacing.md, lineHeight: 22 },
+  neverRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: Spacing.md },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: Spacing.md },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

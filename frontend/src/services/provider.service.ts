@@ -73,11 +73,12 @@ async function toNumericProviderId(providerId: string): Promise<string> {
 
 export const providerService = {
   // Browse providers with their services embedded (Home + Search use this).
-  async getProvidersWithServices(coords?: { lat: number; lng: number } | null): Promise<Provider[]> {
+  async getProvidersWithServices(coords?: { lat: number; lng: number } | null, includeNew = false): Promise<Provider[]> {
     const country = await countriesService.viewerFilter().catch(() => undefined);
     const qs: string[] = [];
     if (coords) qs.push(`lat=${coords.lat}`, `lng=${coords.lng}`);
     if (country) qs.push(`country=${encodeURIComponent(country)}`);
+    if (includeNew) qs.push('include_new=true'); // list providers who have not added a service yet too
     const query = qs.length ? `?${qs.join('&')}` : '';
     const [raw] = await Promise.all([
       apiService.get<any>(`/providers/with-services${query}`),
