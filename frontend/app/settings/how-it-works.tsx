@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { HELP_TOPICS } from '../../src/content/helpTopics';
 import { Button } from '../../src/components/common';
+import { apiService } from '../../src/services/api';
 
 export default function HowItWorks() {
   const router = useRouter();
@@ -15,8 +16,19 @@ export default function HowItWorks() {
   const { colors } = useTheme();
   const { topic } = useLocalSearchParams<{ topic?: string }>();
   const [open, setOpen] = useState<string | null>(typeof topic === 'string' ? topic : null);
-  const role = user?.role === 'provider' || (user as any)?.role_raw === 'stylist' ? 'provider' : 'customer';
-  const topics = HELP_TOPICS.filter((t) => t.audience === 'both' || t.audience === role);
+  const isProvider = user?.role === 'provider' || (user as any)?.role_raw === 'stylist';
+  const [tab, setTab] = useState<'customer' | 'provider' | 'creator'>(isProvider ? 'provider' : 'customer');
+  useEffect(() => {
+    if (!isProvider) return;
+    apiService.get<{ provider_type?: string }>('/me/account-type').then((r) => { if (r?.provider_type === 'creator') setTab('creator'); }).catch(() => undefined);
+  }, [isProvider]);
+  // A creator also sees the general provider topics (payouts, shop), except the staff one.
+  const topics = HELP_TOPICS.filter((t) => t.audience === 'both' || t.audience === tab || (tab === 'creator' && t.audience === 'provider' && t.id !== 'staff'));
+  const tabs: { key: 'customer' | 'provider' | 'creator'; label: string }[] = [
+    { key: 'customer', label: 'I book' },
+    { key: 'provider', label: 'I offer services' },
+    { key: 'creator', label: 'Content creator' },
+  ];
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -26,6 +38,13 @@ export default function HowItWorks() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {tabs.map((tb) => (
+            <TouchableOpacity key={tb.key} onPress={() => setTab(tb.key)} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: tab === tb.key ? colors.primary : colors.surface }}>
+              <Text style={{ color: tab === tb.key ? '#fff' : colors.text, fontWeight: '600' }}>{tb.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
         {topics.map((t) => {
           const isOpen = open === t.id;
           return (

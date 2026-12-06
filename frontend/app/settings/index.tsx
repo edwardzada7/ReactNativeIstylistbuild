@@ -27,6 +27,7 @@ import { formatCurrency } from '../../src/utils/currency';
 export default function Settings() {
   const router = useRouter();
   const [tourOpen, setTourOpen] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
   const { logout, user } = useAuth();
   const { colors } = useTheme();
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -51,6 +52,11 @@ export default function Settings() {
   const [certificationStatus, setCertificationStatus] = useState('not_submitted');
   const [certName, setCertName] = useState<string | null>(null);
   const [certificationReason, setCertificationReason] = useState('');
+
+  useEffect(() => {
+    if (!isProvider) return;
+    apiService.get<{ provider_type?: string }>('/me/account-type').then((r) => setIsCreator(r?.provider_type === 'creator')).catch(() => undefined);
+  }, [isProvider]);
 
   useEffect(() => {
     if (!isProvider || !user?.auth_id) return;
@@ -185,7 +191,7 @@ export default function Settings() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <AppTour role={isProvider ? 'provider' : 'customer'} open={tourOpen} onClose={() => setTourOpen(false)} />
+      <AppTour role={isProvider ? (isCreator ? 'creator' : 'provider') : 'customer'} open={tourOpen} onClose={() => setTourOpen(false)} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="arrow-back" size={24} color={colors.text} />

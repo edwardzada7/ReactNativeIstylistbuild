@@ -588,7 +588,7 @@ export default function ProviderDashboard() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <AppTour role="provider" />
+      {accountType ? <AppTour role={accountType === 'creator' ? 'creator' : 'provider'} /> : null}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
