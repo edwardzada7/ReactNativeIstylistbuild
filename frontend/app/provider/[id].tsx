@@ -34,6 +34,7 @@ import { useProIds, providerAuthIdOf } from '../../src/hooks/useProIds';
 import { growthService } from '../../src/services/growth.service';
 import { ProfileExtrasSection } from '../../src/components/profile/ProfileExtrasSection';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
+import { joinedLabel } from '../../src/utils/serverTime';
 import { CreatorKitCard } from '../../src/components/creator/CreatorKitCard';
 
 export default function ProviderProfile() {
@@ -350,6 +351,12 @@ export default function ProviderProfile() {
                 <Text style={[styles.metaText, { color: colors.text }]} numberOfLines={1}>
                   {provider.location_address || provider.location}
                 </Text>
+              </View>
+            ) : null}
+            {joinedLabel(provider.created_at) ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="calendar-outline" size={16} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.text }]}>{joinedLabel(provider.created_at)}</Text>
               </View>
             ) : null}
             {provider.gender === 'male' || provider.gender === 'female' ? (

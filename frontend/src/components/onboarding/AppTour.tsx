@@ -5,10 +5,15 @@ import { Button } from '../common';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markTipSeen, tipSeen } from '../../utils/tips';
 
 // Skipped without "Don't show again": hidden until the app is next opened.
 const snoozed = new Set<string>();
+// Ticked "Don't show again" (or finished): remembered at once in memory, so it can never reopen while the app is running,
+// and saved to the device as well as the account, so a changed account id can't bring it back.
+const dismissedNow = new Set<string>();
+const deviceKey = (group: string) => `@istylist_tour_never_${group}`;
 
 type Step = { icon: keyof typeof Ionicons.glyphMap; title: string; body: string };
 
@@ -51,21 +56,36 @@ export function AppTour({ role, open, onClose }: Props) {
   const [i, setI] = useState(0);
   const [never, setNever] = useState(false);
   const steps = role === 'creator' ? CREATOR_STEPS : role === 'provider' ? PROVIDER_STEPS : CUSTOMER_STEPS;
-  const id = `tour_${role}`;
+  // Providers and creators share one flag, so a changed provider type can't bring the tour back
+  const group = role === 'customer' ? 'customer' : 'provider';
+  const id = `tour_${group}`;
 
   useEffect(() => {
     if (open === undefined && user?.auth_id) {
-      tipSeen(user.auth_id, id).then((seen) => { if (!seen && !snoozed.has(`${user.auth_id}_${id}`)) setVisible(true); });
+      if (dismissedNow.has(group) || snoozed.has(`${user.auth_id}_${id}`)) return;
+      let alive = true;
+      Promise.all([
+        tipSeen(user.auth_id, id),
+        tipSeen(user.auth_id, `tour_${role}`), // older builds saved it under the exact role
+        AsyncStorage.getItem(deviceKey(group)).then((v) => v === '1').catch(() => false),
+      ]).then(([a, b, c]) => { if (alive && !a && !b && !c && !dismissedNow.has(group)) setVisible(true); });
+      return () => { alive = false; };
     }
-  }, [user?.auth_id, id, open]);
+    return undefined;
+  }, [user?.auth_id, id, group, role, open]);
 
   useEffect(() => { if (open) { setI(0); setVisible(true); } }, [open]);
 
   // Finishing the tour or ticking "Don't show again" hides it for good. Skip alone hides it until the app is reopened.
   const close = (forever = false) => {
     setVisible(false);
-    if (forever || never || open) markTipSeen(user?.auth_id, id);
-    else snoozed.add(`${user?.auth_id}_${id}`);
+    if (forever || never || open) {
+      dismissedNow.add(group);
+      void markTipSeen(user?.auth_id, id);
+      void AsyncStorage.setItem(deviceKey(group), '1').catch(() => undefined);
+    } else {
+      snoozed.add(`${user?.auth_id}_${id}`);
+    }
     onClose?.();
   };
 

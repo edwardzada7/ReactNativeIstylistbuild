@@ -35,7 +35,10 @@ function ChatList() {
   const [refreshing, setRefreshing] = useState(false);
   const { isBlocked } = useBlockedUsers();
   // Conversations with people the user has blocked are hidden.
-  const visibleConversations = conversations.filter((item) => !isBlocked(item.counterpart_auth_id));
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const notBlocked = conversations.filter((item) => !isBlocked(item.counterpart_auth_id));
+  const unreadTotal = notBlocked.filter((item) => item.unread_count > 0).length;
+  const visibleConversations = onlyUnread ? notBlocked.filter((item) => item.unread_count > 0) : notBlocked;
 
   const loadConversations = useCallback(async (isPullToRefresh = false) => {
     if (isPullToRefresh) setRefreshing(true);
@@ -83,6 +86,20 @@ function ChatList() {
         <View style={{ width: 24 }} />
       </View>
 
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+        {([['All', false], [`Unread${unreadTotal ? ` (${unreadTotal})` : ''}`, true]] as [string, boolean][]).map(([label, flag]) => (
+          <TouchableOpacity
+            key={label}
+            onPress={() => setOnlyUnread(flag)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: onlyUnread === flag }}
+            style={{ paddingVertical: 7, paddingHorizontal: 16, borderRadius: 20, backgroundColor: onlyUnread === flag ? colors.primary : colors.surface }}
+          >
+            <Text style={{ color: onlyUnread === flag ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {loading ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -90,8 +107,8 @@ function ChatList() {
       ) : visibleConversations.length === 0 ? (
         <View style={styles.centerState}>
           <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No conversations yet</Text>
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Chat with providers after booking</Text>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{onlyUnread ? 'No unread messages' : 'No conversations yet'}</Text>
+          {onlyUnread ? null : <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Chat with providers after booking</Text>}
         </View>
       ) : (
         <FlatList

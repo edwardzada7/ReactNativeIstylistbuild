@@ -1,4 +1,5 @@
 import { CreatorCalendar } from '../../src/components/creator/CreatorCalendar';
+import { LiveClock } from '../../src/components/common/LiveClock';
 import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
@@ -612,7 +613,7 @@ export default function ProviderDashboard() {
                   </View>
                 ) : null}
               </View>
-              <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
+              <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
             </View>
           </View>
           <View style={styles.headerActions}>

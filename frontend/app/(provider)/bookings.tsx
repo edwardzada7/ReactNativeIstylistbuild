@@ -28,6 +28,7 @@ import { Booking, Transaction } from '../../src/types';
 import { ProfileAvatar } from '../../src/components/common';
 import { CANCELLED_STATUSES, isNoShowStatus, noShowResolution } from '../../src/utils/noShow';
 import { BookingSupportButton } from '../../src/components/booking/BookingSupportButton';
+import { PlacedAt } from '../../src/components/common/LiveClock';
 
 const FILTERS = ['Pending', 'Upcoming', 'Completed', 'Cancelled', 'No-Show'] as const;
 
@@ -271,6 +272,7 @@ export default function ProviderBookings() {
                   <Text style={[styles.meta, { color: colors.textSecondary }]}>
                     {booking.date} {booking.time ? `· ${booking.time}` : ''}
                   </Text>
+                  <PlacedAt iso={booking.created_at} label="Requested" style={[styles.meta, { color: colors.textSecondary }]} />
                   {isNoShowStatus(booking.status) && (() => {
                     const res = noShowResolution(booking, 'provider');
                     return (

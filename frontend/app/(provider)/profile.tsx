@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { joinedLabel } from '../../src/utils/serverTime';
 import { SeasonPicker } from '../../src/components/season/SeasonPicker';
 import { useFocusEffect } from 'expo-router';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList, Image as RNImage, ActivityIndicator, Switch, TextInput } from 'react-native';
@@ -392,6 +393,7 @@ export default function ProviderProfile() {
             {isKycVerified && <Ionicons name="checkmark-circle" size={18} color={colors.info} />}
           </View>
           <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{user?.email}</Text>
+          {joinedLabel((user as any)?.created_at) ? <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{joinedLabel((user as any)?.created_at)}</Text> : null}
           <View style={[styles.badge, { backgroundColor: `${colors.primary}20` }]}>
             <Ionicons name="briefcase" size={14} color={colors.primary} />
             <Text style={[styles.badgeText, { color: colors.primary }]}>Service Provider</Text>

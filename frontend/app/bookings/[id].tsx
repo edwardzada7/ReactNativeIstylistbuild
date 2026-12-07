@@ -27,6 +27,7 @@ import { parseServerDate } from '../../src/utils/date';
 import { Booking } from '../../src/types';
 import { CreatorProject } from '../../src/components/creator/CreatorProject';
 import { SafetyPanel, inSafetyWindow } from '../../src/components/safety/SafetyPanel';
+import { PlacedAt } from '../../src/components/common/LiveClock';
 
 // Matches web's formatDate exactly (booking_date is "YYYY-MM-DD").
 function formatDate(dateStr?: string) {
@@ -485,6 +486,7 @@ export default function BookingDetails() {
             <Ionicons name="time-outline" size={18} color={Colors.primary} />
             <Text style={[styles.rowText, { color: colors.text }]}>{formatTime(booking.time)}</Text>
           </View>
+          <PlacedAt iso={booking.created_at} label="Booking placed" style={{ color: colors.textSecondary, fontSize: 13, marginTop: 8 }} />
         </View>
 
         {/* Services Card */}

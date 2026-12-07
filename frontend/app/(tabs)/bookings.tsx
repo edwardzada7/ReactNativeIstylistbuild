@@ -31,6 +31,7 @@ import { derivePaymentStatus, getPaymentStatusMeta, formatStatusLabel } from '..
 import { Booking, Transaction, Wallet } from '../../src/types';
 import { CANCELLED_STATUSES, isNoShowStatus, noShowResolution } from '../../src/utils/noShow';
 import { BookingSupportButton } from '../../src/components/booking/BookingSupportButton';
+import { PlacedAt } from '../../src/components/common/LiveClock';
 
 const tabs = ['Upcoming', 'Completed', 'Cancelled', 'No-Show'];
 
@@ -312,6 +313,7 @@ function Bookings() {
                   </View>
                 </View>
 
+                <PlacedAt iso={item.created_at} style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 6 }} />
                 <View style={styles.bookingDetails}>
                   <View style={styles.detailItem}>
                     <Ionicons name="calendar-outline" size={16} color={colors.textSecondary} />

@@ -176,12 +176,12 @@ export default function EventDetail() {
     return (
       <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
         <Text style={{ color: colors.text }}>This event isn't available.</Text>
-        <TouchableOpacity onPress={() => router.replace('/events' as any)}><Text style={{ color: Colors.primary, marginTop: 12, fontWeight: '700' }}>Back to events</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.replace('/events' as any)}><Text style={{ color: colors.primary, marginTop: 12, fontWeight: '700' }}>Back to events</Text></TouchableOpacity>
       </SafeAreaView>
     );
   }
   if (!event) {
-    return <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}><ActivityIndicator color={Colors.primary} /></SafeAreaView>;
+    return <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}><ActivityIndicator color={colors.primary} /></SafeAreaView>;
   }
 
   const canceled = event.status === 'canceled';
@@ -207,7 +207,7 @@ export default function EventDetail() {
               const { width, height } = e.nativeEvent.source || ({} as any);
               if (width && height) setBannerRatio(width / height);
             }}
-          /> : <View style={[styles.banner, { backgroundColor: Colors.primary }]} />}
+          /> : <View style={[styles.banner, { backgroundColor: colors.primary }]} />}
         <View style={styles.body}>
           <View style={styles.orgRow}>
             {event.is_official && <><Text style={[styles.org, { color: colors.textSecondary }]}>{event.organizer_name}</Text><VerifiedBadge verified size={15} /></>}
@@ -219,9 +219,9 @@ export default function EventDetail() {
             {(event.my_ticket_count || 0) > 0 && <Text style={styles.have}>You have {event.my_ticket_count} ticket{event.my_ticket_count === 1 ? '' : 's'}</Text>}
           </View>
           <Text style={[styles.title, { color: colors.text }]}>{event.title}</Text>
-          <View style={styles.line}><Ionicons name="calendar-outline" size={18} color={Colors.primary} /><Text style={[styles.lineText, { color: colors.text }]}>{formatEventDate(event.starts_at)}{event.ends_at ? ` – ${formatEventDate(event.ends_at)}` : ''}</Text></View>
+          <View style={styles.line}><Ionicons name="calendar-outline" size={18} color={colors.primary} /><Text style={[styles.lineText, { color: colors.text }]}>{formatEventDate(event.starts_at)}{event.ends_at ? ` – ${formatEventDate(event.ends_at)}` : ''}</Text></View>
           {(event.venue || event.address) ? (
-            <View style={styles.line}><Ionicons name="location-outline" size={18} color={Colors.primary} /><Text style={[styles.lineText, { color: colors.text }]}>{[event.venue, event.address].filter(Boolean).join(', ')}</Text></View>
+            <View style={styles.line}><Ionicons name="location-outline" size={18} color={colors.primary} /><Text style={[styles.lineText, { color: colors.text }]}>{[event.venue, event.address].filter(Boolean).join(', ')}</Text></View>
           ) : null}
           <EventCountdown startsAt={event.starts_at} endsAt={event.ends_at} />
           <EventActions event={event as any} />
@@ -235,7 +235,7 @@ export default function EventDetail() {
                   key={t.id}
                   disabled={!t.on_sale}
                   onPress={() => { setTypeId(t.id); setQty(1); }}
-                  style={[styles.type, { borderColor: typeId === t.id ? Colors.primary : colors.border, opacity: t.on_sale ? 1 : 0.5 }]}
+                  style={[styles.type, { borderColor: typeId === t.id ? colors.primary : colors.border, opacity: t.on_sale ? 1 : 0.5 }]}
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.typeName, { color: colors.text }]}>{t.name}</Text>
@@ -270,7 +270,7 @@ export default function EventDetail() {
       </ScrollView>
       {!canceled && (
         <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-          <TouchableOpacity style={[styles.cta, { backgroundColor: Colors.primary, opacity: busy || !selected?.on_sale ? 0.6 : 1 }]} disabled={busy || !selected?.on_sale} onPress={buy} testID="event-buy-btn">
+          <TouchableOpacity style={[styles.cta, { backgroundColor: colors.primary, opacity: busy || !selected?.on_sale ? 0.6 : 1 }]} disabled={busy || !selected?.on_sale} onPress={buy} testID="event-buy-btn">
             {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{cta}</Text>}
           </TouchableOpacity>
         </View>
@@ -296,14 +296,14 @@ export default function EventDetail() {
               />
             ))}
             {quote && !free ? <Text style={{ color: colors.text }}>Total to pay: <Text style={{ fontWeight: '800' }}>{formatCurrency(quote.total)}</Text> via Paystack</Text> : null}
-            <TouchableOpacity style={[styles.cta, { backgroundColor: Colors.primary, opacity: busy ? 0.6 : 1 }]} disabled={busy} onPress={guestBuy}>
+            <TouchableOpacity style={[styles.cta, { backgroundColor: colors.primary, opacity: busy ? 0.6 : 1 }]} disabled={busy} onPress={guestBuy}>
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{free ? 'Get my ticket' : 'Continue to payment'}</Text>}
             </TouchableOpacity>
             <View style={styles.authRow}>
               <Text style={{ color: colors.textSecondary }}>Want more? </Text>
-              <TouchableOpacity onPress={() => { setGuestOpen(false); router.push('/(auth)/signup'); }}><Text style={styles.link}>Sign up</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => { setGuestOpen(false); router.push('/(auth)/signup'); }}><Text style={[styles.link, { color: colors.primary }]}>Sign up</Text></TouchableOpacity>
               <Text style={{ color: colors.textSecondary }}> or </Text>
-              <TouchableOpacity onPress={() => { setGuestOpen(false); router.push('/(auth)/login'); }}><Text style={styles.link}>sign in</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => { setGuestOpen(false); router.push('/(auth)/login'); }}><Text style={[styles.link, { color: colors.primary }]}>sign in</Text></TouchableOpacity>
             </View>
             <TouchableOpacity onPress={() => setGuestOpen(false)} style={{ alignSelf: 'center', padding: 8 }}><Text style={{ color: colors.textSecondary }}>Cancel</Text></TouchableOpacity>
           </View>
