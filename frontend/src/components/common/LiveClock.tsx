@@ -21,7 +21,7 @@ export function LiveClock({ style, suffix }: { style?: TextStyle | TextStyle[]; 
   } catch {
     text = d.toLocaleString('en-GB');
   }
-  return <Text style={style} numberOfLines={1} accessibilityLabel={`Current time ${text}`}>{text}{suffix || ''}</Text>;
+  return <Text style={style} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityLabel={`Current time ${text}`}>{text}{suffix || ''}</Text>;
 }
 
 /** "Placed just now · 7 Dec 2026, 21:40" - the relative part keeps updating. */

@@ -206,6 +206,16 @@ export function BookingPrompts() {
             </View>
           )}
 
+          {(item.type === 'project_submit' || item.type === 'project_waiting' || item.type === 'project_review') && (
+            <View style={styles.col}>
+              <Btn
+                label={item.type === 'project_submit' ? 'Submit finished work' : item.type === 'project_review' ? 'Review the work' : 'Open project'}
+                onPress={() => { close(true); router.push(`/bookings/${id}` as any); }}
+              />
+              <Btn label="Later" kind="ghost" onPress={() => close(true)} />
+            </View>
+          )}
+
           {item.type === 'file_no_show' && mode === 'main' && (
             <View style={styles.col}>
               <Btn label="File a no-show" onPress={() => { setMode('reason'); setAnswer('noshow'); }} />

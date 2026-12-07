@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { joinedLabel } from '../../src/utils/serverTime';
+import { UsernameCard } from '../../src/components/profile/UsernameCard';
 import { SeasonPicker } from '../../src/components/season/SeasonPicker';
 import { useFocusEffect } from 'expo-router';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, FlatList, Image as RNImage, ActivityIndicator, Switch, TextInput } from 'react-native';
@@ -590,6 +591,7 @@ export default function ProviderProfile() {
 
         <SeasonPicker />
 
+        <UsernameCard />
         {joinedLabel((user as any)?.created_at) ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginBottom: 12 }}>{joinedLabel((user as any)?.created_at)}</Text> : null}
         <TouchableOpacity
           style={[styles.logoutButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
