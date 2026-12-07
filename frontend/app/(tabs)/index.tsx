@@ -275,6 +275,7 @@ export default function Home() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
               <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
+              <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Book Beauty, Lifestyle & Event Services</Text>
             </View>
           </View>
           <View style={styles.headerActions}>

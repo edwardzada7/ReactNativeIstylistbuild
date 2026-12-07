@@ -72,7 +72,7 @@ export default function EventsList() {
     <View>
       {!isAuthenticated && (
         <View style={[styles.join, { backgroundColor: colors.primary }]} testID="events-join-banner">
-          <Text style={styles.joinTitle}>Beauty, fashion & style events</Text>
+          <Text style={styles.joinTitle}>Beauty, lifestyle & style events</Text>
           <Text style={styles.joinText}>Create a free iStylist account to get tickets and book trusted stylists, makeup artists and more.</Text>
           <TouchableOpacity style={styles.joinBtn} onPress={() => router.push('/(auth)/signup')}>
             <Text style={[styles.joinBtnText, { color: colors.primary }]}>Join iStylist free</Text>

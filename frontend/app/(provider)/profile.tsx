@@ -393,7 +393,6 @@ export default function ProviderProfile() {
             {isKycVerified && <Ionicons name="checkmark-circle" size={18} color={colors.info} />}
           </View>
           <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{user?.email}</Text>
-          {joinedLabel((user as any)?.created_at) ? <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{joinedLabel((user as any)?.created_at)}</Text> : null}
           <View style={[styles.badge, { backgroundColor: `${colors.primary}20` }]}>
             <Ionicons name="briefcase" size={14} color={colors.primary} />
             <Text style={[styles.badgeText, { color: colors.primary }]}>Service Provider</Text>
@@ -591,6 +590,7 @@ export default function ProviderProfile() {
 
         <SeasonPicker />
 
+        {joinedLabel((user as any)?.created_at) ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginBottom: 12 }}>{joinedLabel((user as any)?.created_at)}</Text> : null}
         <TouchableOpacity
           style={[styles.logoutButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
           onPress={handleLogout}

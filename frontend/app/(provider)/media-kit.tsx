@@ -66,7 +66,7 @@ export default function MediaKitScreen() {
       </View>
       <ScrollView contentContainerStyle={{ padding: Spacing.lg }} keyboardShouldPersistTaps="handled">
         <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>This shows on your public profile so clients can judge your work before booking.</Text>
-        {field('Niche', 'niche', 'e.g. Beauty and fashion videos')}
+        {field('Niche', 'niche', 'e.g. Beauty and lifestyle videos')}
         {field('Instagram link', 'instagram', 'https://instagram.com/yourname')}
         {field('Instagram followers', 'fi', '0', { numeric: true })}
         {field('TikTok link', 'tiktok', 'https://tiktok.com/@yourname')}
