@@ -21,6 +21,26 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Step 2: the emailed code and the new password
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+
+  const handleReset = async () => {
+    if (code.trim().length < 6) { setError('Enter the code from your email'); return; }
+    if (newPassword.length < 8) { setError('Password must be at least 8 characters'); return; }
+    if (newPassword !== confirm) { setError('Passwords do not match'); return; }
+    setLoading(true);
+    try {
+      await authService.resetPassword(email.trim(), code.trim(), newPassword);
+      Alert.alert('Password changed', 'Your password has been updated.', [{ text: 'OK', onPress: () => router.replace('/(auth)/login') }]);
+    } catch (e: any) {
+      setError(e?.message || 'That code is wrong or has expired');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!email) {
@@ -35,17 +55,9 @@ export default function ForgotPassword() {
 
     setLoading(true);
     try {
-      await authService.forgotPassword(email);
-      Alert.alert(
-        'Success',
-        'Password reset instructions have been sent to your email',
-        [
-          {
-            text: 'OK',
-            onPress: () => router.back(),
-          },
-        ]
-      );
+      await authService.forgotPassword(email.trim());
+      setSent(true);
+      setError('');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Something went wrong');
     } finally {
@@ -73,9 +85,11 @@ export default function ForgotPassword() {
             <View style={styles.iconContainer}>
               <BrandLogo size={72} />
             </View>
-            <Text style={styles.title}>Forgot Password?</Text>
+            <Text style={styles.title}>{sent ? 'Check your email' : 'Forgot Password?'}</Text>
             <Text style={styles.subtitle}>
-              Enter your email and we'll send you instructions to reset your password
+              {sent
+                ? `We sent a code to ${email.trim()}. Enter it below with your new password.`
+                : "Enter your email and we'll send you a code to reset your password"}
             </Text>
           </View>
 
@@ -91,16 +105,29 @@ export default function ForgotPassword() {
               keyboardType="email-address"
               autoCapitalize="none"
               icon="mail-outline"
-              error={error}
+              error={sent ? undefined : error}
+              editable={!sent}
             />
 
-            <Button
-              title="Send Instructions"
-              onPress={handleSubmit}
-              loading={loading}
-              fullWidth
-              size="large"
-            />
+            {sent ? (
+              <>
+                <Input label="Code" placeholder="Code from your email" value={code} onChangeText={(t) => { setCode(t.replace(/\s/g, '')); setError(''); }} keyboardType="number-pad" maxLength={10} icon="key-outline" />
+                <Input label="New password" placeholder="At least 8 characters" value={newPassword} onChangeText={(t) => { setNewPassword(t); setError(''); }} secureTextEntry autoCapitalize="none" icon="lock-closed-outline" />
+                <Input label="Confirm new password" placeholder="Type it again" value={confirm} onChangeText={(t) => { setConfirm(t); setError(''); }} secureTextEntry autoCapitalize="none" icon="lock-closed-outline" error={error} />
+                <Button title="Change password" onPress={handleReset} loading={loading} fullWidth size="large" />
+                <TouchableOpacity onPress={handleSubmit} disabled={loading} style={{ marginTop: Spacing.md, alignItems: 'center' }} accessibilityRole="button">
+                  <Text style={{ color: Colors.primary, fontWeight: '600' }}>Send a new code</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <Button
+                title="Send Code"
+                onPress={handleSubmit}
+                loading={loading}
+                fullWidth
+                size="large"
+              />
+            )}
           </View>
         </View>
       </KeyboardAvoidingView>
