@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { joinedLabel } from '../../src/utils/serverTime';
 import { SeasonPicker } from '../../src/components/season/SeasonPicker';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -341,6 +342,7 @@ function Profile() {
           </TouchableOpacity>
           <Text style={[styles.userName, { color: colors.text }]}>{user?.full_name || 'Guest User'}</Text>
           <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{user?.email || 'guest@example.com'}</Text>
+          {joinedLabel((user as any)?.created_at) ? <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{joinedLabel((user as any)?.created_at)}</Text> : null}
         </View>
 
         <View style={[styles.locationCard, { backgroundColor: colors.surface }]}>

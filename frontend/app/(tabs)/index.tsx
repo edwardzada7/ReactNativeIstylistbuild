@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { LiveClock } from '../../src/components/common/LiveClock';
 import {
   View,
   Text,
@@ -273,7 +274,7 @@ export default function Home() {
             <BrandLogo size={40} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
-              <Text style={[styles.subGreeting, { color: colors.textSecondary }]}>{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · Find your perfect style</Text>
+              <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
             </View>
           </View>
           <View style={styles.headerActions}>

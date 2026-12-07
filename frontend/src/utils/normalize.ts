@@ -137,7 +137,7 @@ export function normalizeReview(raw: any): Review {
     rating: Number(pick(raw, ['rating', 'stars'], 0)),
     comment: pick(raw, ['comment', 'review', 'text', 'feedback'], ''),
     images: pick(raw, ['images'], []),
-    created_at: pick(raw, ['created_at'], ''),
+    created_at: pick(raw, ['created_at', 'member_since'], ''),
   } as Review;
 }
 

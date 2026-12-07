@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Share, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -92,8 +92,30 @@ export default function PartyDetail() {
         {party.members.map((m: any) => (
           <View key={m.id} style={[styles.card, { backgroundColor: colors.surface }]}>
             <Text style={[styles.name, { color: colors.text }]}>
-              {m.name}{m.invite_status === 'invited' ? (m.member_auth_id ? '  (invited)' : '  (invite emailed)') : m.invite_status === 'declined' ? '  (declined invite)' : m.invite_status === 'accepted' && !m.member_auth_id ? '  (guest accepted)' : ''}
+              {m.name}{m.invite_status === 'invited' ? (m.member_auth_id ? '  (invited)' : '  (waiting for reply)') : m.invite_status === 'declined' ? '  (declined invite)' : m.invite_status === 'accepted' && !m.member_auth_id ? '  (guest accepted)' : ''}
             </Text>
+            {!m.member_auth_id && m.invite_link && m.invite_status === 'invited' ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+                {[
+                  ['Resend email', async () => {
+                    try {
+                      const r: any = await apiService.post(`/groups/${id}/members/${m.id}/resend-invite`);
+                      Alert.alert(r?.email_sent ? 'Email sent' : 'Email not sent', r?.email_sent ? `Invitation emailed to ${m.email}.` : 'The email could not be sent. Use Share link or WhatsApp instead.');
+                    } catch (err: any) { Alert.alert('Could not resend', errText(err) || 'Please try again.'); }
+                  }],
+                  ['Share link', () => { void Share.share({ message: `Hi ${m.name}, you have been invited to "${party.title || 'a group booking'}" on iStylist. Accept or decline here: ${m.invite_link}` }); }],
+                  ['WhatsApp', () => {
+                    const num = String(m.whatsapp || '').replace(/\D/g, '');
+                    const msg = encodeURIComponent(`Hi ${m.name}, you have been invited to "${party.title || 'a group booking'}" on iStylist. Accept or decline here: ${m.invite_link}`);
+                    void Linking.openURL(`https://wa.me/${num}?text=${msg}`).catch(() => Alert.alert('WhatsApp', 'Could not open WhatsApp. Use Share link instead.'));
+                  }],
+                ].map(([label, fn]: any) => (
+                  <TouchableOpacity key={label} onPress={fn} accessibilityRole="button" style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.primary }}>
+                    <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 12 }}>{label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
             {m.lines.filter((l: any) => l.status !== 'canceled').map((l: any) => (
               <View key={l.booking_id}>
               <TouchableOpacity onPress={() => router.push(`/bookings/${l.booking_id}` as any)} style={styles.line}>
