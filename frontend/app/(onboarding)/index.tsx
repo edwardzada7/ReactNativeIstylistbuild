@@ -22,8 +22,8 @@ const slides = [
   {
     id: '1',
     icon: 'search-outline' as const,
-    title: 'Find Top Stylists',
-    description: 'Discover verified beauty and style professionals near you with top ratings',
+    title: 'Beauty, Lifestyle & Events',
+    description: 'Book beauty, lifestyle and event services from verified professionals near you',
   },
   {
     id: '2',
@@ -46,8 +46,14 @@ const slides = [
   {
     id: '5',
     icon: 'storefront-outline' as const,
-    title: 'Grow Your Business',
-    description: 'Are you a stylist or beauty professional? List your services, get booked and get paid securely',
+    title: 'Individuals & Businesses',
+    description: 'Independent professionals and registered businesses: list your services, get booked and get paid securely',
+  },
+  {
+    id: '6',
+    icon: 'videocam-outline' as const,
+    title: 'Content Creators',
+    description: 'Build a media kit, sell video, photo and social content packages, and get paid when the client approves',
   },
 ];
 
