@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -21,14 +20,14 @@ export function EventCountdown({ startsAt, endsAt, compact = false }: { startsAt
   if (now >= start) return <Text style={{ color: '#15803d', fontWeight: '700' }} testID="event-countdown">Happening now</Text>;
   const s = Math.floor((start - now) / 1000);
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  if (compact) return <Text style={{ color: Colors.primary, fontWeight: '700', fontSize: 12 }} testID="event-countdown">Starts in {d > 0 ? `${d}d ${h}h` : `${h}h ${m}m`}</Text>;
+  if (compact) return <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }} testID="event-countdown">Starts in {d > 0 ? `${d}d ${h}h` : `${h}h ${m}m`}</Text>;
   return (
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="event-countdown">
-      <Text style={{ color: Colors.primary, fontWeight: '600', marginBottom: 8 }}>Starts in</Text>
+      <Text style={{ color: colors.primary, fontWeight: '600', marginBottom: 8 }}>Starts in</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {([['Days', d], ['Hours', h], ['Mins', m], ['Secs', sec]] as const).map(([label, v]) => (
           <View key={label} style={[styles.cell, { backgroundColor: colors.background }]}>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: Colors.primary }}>{pad(v)}</Text>
+            <Text style={{ fontSize: 22, fontWeight: '800', color: colors.primary }}>{pad(v)}</Text>
             <Text style={{ fontSize: 10, color: colors.textSecondary, textTransform: 'uppercase' }}>{label}</Text>
           </View>
         ))}
@@ -49,7 +48,7 @@ export function EventActions({ event }: { event: { id: number | string; title: s
   const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${icsDate(event.starts_at)}/${icsDate(end)}&details=${encodeURIComponent(details)}&location=${enc}`;
   const btn = (icon: any, label: string, url: string) => (
     <TouchableOpacity style={[styles.btn, { borderColor: colors.border, backgroundColor: colors.surface }]} onPress={() => Linking.openURL(url).catch(() => undefined)} accessibilityRole="button">
-      <Ionicons name={icon} size={18} color={Colors.primary} />
+      <Ionicons name={icon} size={18} color={colors.primary} />
       <Text style={{ color: colors.text, fontWeight: '600' }}>{label}</Text>
     </TouchableOpacity>
   );

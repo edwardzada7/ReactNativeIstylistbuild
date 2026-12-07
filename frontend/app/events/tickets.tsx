@@ -3,7 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, Toucha
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
-import { BorderRadius, Colors, FontSizes, Spacing } from '../../src/constants/theme';
+import { BorderRadius, FontSizes, Spacing } from '../../src/constants/theme';
 import { TicketCard } from '../../src/components/events';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -47,24 +47,24 @@ function MyTickets() {
         <View style={{ width: 24 }} />
       </View>
       {tickets === null ? (
-        <View style={styles.center}><ActivityIndicator color={Colors.primary} /></View>
+        <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={{ padding: Spacing.md, gap: Spacing.lg }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={Colors.primary} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.primary} />}
         >
           {!tickets.length && (
             <View style={styles.center}>
               <Ionicons name="ticket-outline" size={48} color={colors.textMuted} />
               <Text style={{ color: colors.textSecondary }}>You have no tickets yet.</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: Colors.primary }]} onPress={() => router.push('/events' as any)}><Text style={styles.btnText}>Browse events</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={() => router.push('/events' as any)}><Text style={styles.btnText}>Browse events</Text></TouchableOpacity>
             </View>
           )}
           {groups.map((g) => (
             <View key={g.event_id} style={{ gap: Spacing.sm }}>
               <TouchableOpacity onPress={() => router.push(`/events/${g.event_id}` as any)}>
                 <Text style={[styles.eventTitle, { color: colors.text }]}>{g.info.event_title}</Text>
-                <Text style={{ color: Colors.primary, fontWeight: '600' }}>{formatEventDate(g.info.event_starts_at)}</Text>
+                <Text style={{ color: colors.primary, fontWeight: '600' }}>{formatEventDate(g.info.event_starts_at)}</Text>
                 {g.info.event_venue ? <Text style={{ color: colors.textSecondary }}>{g.info.event_venue}</Text> : null}
               </TouchableOpacity>
               {g.items.map((t) => <TicketCard key={t.id} t={t} />)}

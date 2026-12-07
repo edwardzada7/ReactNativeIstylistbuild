@@ -69,7 +69,7 @@ export default function GuestTickets() {
       </View>
       {state === 'loading' ? (
         <View style={styles.center}>
-          <ActivityIndicator color={Colors.primary} />
+          <ActivityIndicator color={colors.primary} />
           <Text style={{ color: colors.textSecondary }}>Confirming your payment...</Text>
         </View>
       ) : (
@@ -78,7 +78,7 @@ export default function GuestTickets() {
             <View style={styles.center}>
               <Ionicons name="close-circle" size={48} color={Colors.error} />
               <Text style={{ color: colors.text, textAlign: 'center' }}>{message}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: Colors.primary }]} onPress={() => router.replace('/events' as any)}><Text style={styles.btnText}>Back to events</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/events' as any)}><Text style={styles.btnText}>Back to events</Text></TouchableOpacity>
             </View>
           )}
           {state === 'ready' && (
@@ -92,7 +92,7 @@ export default function GuestTickets() {
               {g.tickets[0] ? (
                 <View>
                   <Text style={[styles.eventTitle, { color: colors.text }]}>{g.tickets[0].event_title}</Text>
-                  <Text style={{ color: Colors.primary, fontWeight: '600' }}>{formatEventDate(g.tickets[0].event_starts_at)}</Text>
+                  <Text style={{ color: colors.primary, fontWeight: '600' }}>{formatEventDate(g.tickets[0].event_starts_at)}</Text>
                   {g.tickets[0].event_venue ? <Text style={{ color: colors.textSecondary }}>{g.tickets[0].event_venue}</Text> : null}
                 </View>
               ) : null}
@@ -103,15 +103,15 @@ export default function GuestTickets() {
             <View style={styles.center}>
               <Ionicons name="ticket-outline" size={48} color={colors.textMuted} />
               <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>No tickets saved on this phone. Bought as a guest? Open the link we emailed you.</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: Colors.primary }]} onPress={() => router.push('/events' as any)}><Text style={styles.btnText}>Browse events</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={() => router.push('/events' as any)}><Text style={styles.btnText}>Browse events</Text></TouchableOpacity>
             </View>
           )}
           {state !== 'failed' && (
-            <View style={[styles.join, { backgroundColor: Colors.primary }]}>
+            <View style={[styles.join, { backgroundColor: colors.primary }]}>
               <Text style={styles.joinTitle}>Sign up or sign in for more</Text>
               <Text style={styles.joinText}>Create a free account with the same email to keep your tickets in the app, and to book trusted stylists and more.</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <TouchableOpacity style={styles.joinBtn} onPress={() => router.push('/(auth)/signup')}><Text style={[styles.joinBtnText, { color: Colors.primary }]}>Sign up</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.joinBtn} onPress={() => router.push('/(auth)/signup')}><Text style={[styles.joinBtnText, { color: colors.primary }]}>Sign up</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.joinBtn, styles.joinOutline]} onPress={() => router.push('/(auth)/login')}><Text style={[styles.joinBtnText, { color: '#fff' }]}>Sign in</Text></TouchableOpacity>
               </View>
             </View>

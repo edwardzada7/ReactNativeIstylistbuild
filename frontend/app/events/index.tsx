@@ -71,18 +71,18 @@ export default function EventsList() {
   const header = (
     <View>
       {!isAuthenticated && (
-        <View style={[styles.join, { backgroundColor: Colors.primary }]} testID="events-join-banner">
+        <View style={[styles.join, { backgroundColor: colors.primary }]} testID="events-join-banner">
           <Text style={styles.joinTitle}>Beauty, fashion & style events</Text>
           <Text style={styles.joinText}>Create a free iStylist account to get tickets and book trusted stylists, makeup artists and more.</Text>
           <TouchableOpacity style={styles.joinBtn} onPress={() => router.push('/(auth)/signup')}>
-            <Text style={[styles.joinBtnText, { color: Colors.primary }]}>Join iStylist free</Text>
+            <Text style={[styles.joinBtnText, { color: colors.primary }]}>Join iStylist free</Text>
           </TouchableOpacity>
         </View>
       )}
       {(events || []).length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }} testID="event-category-chips">
           {[{ key: 'all', label: 'All' }, { key: 'free', label: 'Free' }, ...categories].map((c) => (
-            <TouchableOpacity key={c.key} onPress={() => setFilter(c.key)} style={[styles.chip, { borderColor: colors.border, backgroundColor: filter === c.key ? Colors.primary : colors.surface }]}>
+            <TouchableOpacity key={c.key} onPress={() => setFilter(c.key)} style={[styles.chip, { borderColor: colors.border, backgroundColor: filter === c.key ? colors.primary : colors.surface }]}>
               <Text style={{ color: filter === c.key ? '#fff' : colors.text, fontWeight: '600' }}>{c.label}</Text>
             </TouchableOpacity>
           ))}
@@ -100,18 +100,18 @@ export default function EventsList() {
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>Events</Text>
         <TouchableOpacity onPress={() => router.push('/events/tickets' as any)} accessibilityLabel="My tickets" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="ticket-outline" size={24} color={Colors.primary} />
+          <Ionicons name="ticket-outline" size={24} color={colors.primary} />
         </TouchableOpacity>
       </View>
       {events === null ? (
-        <View style={styles.center}><ActivityIndicator color={Colors.primary} /></View>
+        <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
       ) : (
         <FlatList
           data={rows}
           keyExtractor={(r) => r.key}
           ListHeaderComponent={header}
           contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.center}>
               <Ionicons name="calendar-outline" size={48} color={colors.textMuted} />
@@ -135,7 +135,7 @@ export default function EventsList() {
               style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
               testID={`event-card-${e.id}`}
             >
-              {e.banner_url ? <Image source={{ uri: e.banner_url }} style={styles.banner} /> : <View style={[styles.banner, { backgroundColor: Colors.primary }]} />}
+              {e.banner_url ? <Image source={{ uri: e.banner_url }} style={styles.banner} /> : <View style={[styles.banner, { backgroundColor: colors.primary }]} />}
               <View style={styles.body}>
                 <View style={styles.metaRow}>
                   {e.is_promoted && <Text style={styles.featured}>Promoted</Text>}
@@ -151,7 +151,7 @@ export default function EventsList() {
                   {(e.my_ticket_count || 0) > 0 && <Text style={styles.have}>{e.my_ticket_count} ticket{e.my_ticket_count === 1 ? '' : 's'}</Text>}
                 </View>
                 <Text style={[styles.eventTitle, { color: colors.text }]}>{e.title}</Text>
-                <Text style={[styles.date, { color: Colors.primary }]}>{formatEventDate(e.starts_at)}</Text>
+                <Text style={[styles.date, { color: colors.primary }]}>{formatEventDate(e.starts_at)}</Text>
                 {(e.is_promoted || e.is_featured) ? <EventCountdown startsAt={e.starts_at} endsAt={e.ends_at} compact /> : null}
                 {e.venue ? <Text style={[styles.venue, { color: colors.textSecondary }]}>{e.venue}</Text> : null}
                 <Text style={[styles.price, { color: colors.text }]}>

@@ -81,7 +81,7 @@ export default function EventScanner() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <KeyboardAvoidingView behavior="padding" style={styles.loginWrap}>
-          <Ionicons name="scan-outline" size={48} color={Colors.primary} />
+          <Ionicons name="scan-outline" size={48} color={colors.primary} />
           <Text style={[styles.loginTitle, { color: colors.text }]}>Ticket scanner</Text>
           <Text style={[styles.loginText, { color: colors.textSecondary }]}>Enter the scanner code you were given for this event.</Text>
           {/^\d{6}$/.test(codeInput.trim()) ? (
@@ -98,7 +98,7 @@ export default function EventScanner() {
             style={[styles.codeInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
             testID="scanner-code-input"
           />
-          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: Colors.primary, opacity: codeInput.trim().length < 4 || signingIn ? 0.6 : 1 }]} disabled={codeInput.trim().length < 4 || signingIn} onPress={signIn}>
+          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary, opacity: codeInput.trim().length < 4 || signingIn ? 0.6 : 1 }]} disabled={codeInput.trim().length < 4 || signingIn} onPress={signIn}>
             {signingIn ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Start scanning</Text>}
           </TouchableOpacity>
         </KeyboardAvoidingView>
@@ -116,7 +116,7 @@ export default function EventScanner() {
           <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs }}>Checked in {counts.checked_in} / {counts.total}</Text>
         </View>
         <TouchableOpacity onPress={() => Alert.alert('Sign out of scanner?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: () => { setSession(null); setAccessCode(null); setResult(null); setHistory([]); } }])}>
-          <Text style={{ color: Colors.primary, fontWeight: '700' }}>Sign out</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700' }}>Sign out</Text>
         </TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} keyboardShouldPersistTaps="handled">
@@ -130,7 +130,7 @@ export default function EventScanner() {
                 {permission.canAskAgain ? 'Allow the camera to scan QR codes.' : 'Camera is blocked. Enable it in Settings > Apps > iStylist > Permissions, or type the PIN below.'}
               </Text>
               {permission.canAskAgain && (
-                <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: Colors.primary, paddingHorizontal: 24 }]} onPress={requestPermission}><Text style={styles.primaryText}>Allow camera</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary, paddingHorizontal: 24 }]} onPress={requestPermission}><Text style={styles.primaryText}>Allow camera</Text></TouchableOpacity>
               )}
             </View>
           ) : cameraOn ? (
@@ -163,7 +163,7 @@ export default function EventScanner() {
             style={[styles.codeInput, { flex: 1, color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
             testID="scanner-pin-input"
           />
-          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: Colors.primary, paddingHorizontal: 20, opacity: pin.length === 6 ? 1 : 0.5 }]} disabled={pin.length !== 6} onPress={() => { check(pin); setPin(''); }}>
+          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary, paddingHorizontal: 20, opacity: pin.length === 6 ? 1 : 0.5 }]} disabled={pin.length !== 6} onPress={() => { check(pin); setPin(''); }}>
             <Text style={styles.primaryText}>Check</Text>
           </TouchableOpacity>
         </View>
