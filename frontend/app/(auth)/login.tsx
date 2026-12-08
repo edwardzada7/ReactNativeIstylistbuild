@@ -27,9 +27,10 @@ export default function Login() {
   const validate = () => {
     const newErrors: typeof errors = {};
 
-    if (!email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
+    const id = email.trim();
+    if (!id) {
+      newErrors.email = 'Email or @username is required';
+    } else if (id.includes('@') && !id.startsWith('@') && !/\S+@\S+\.\S+/.test(id)) {
       newErrors.email = 'Email is invalid';
     }
 
@@ -91,8 +92,8 @@ export default function Login() {
 
           <View style={styles.form}>
             <Input
-              label="Email"
-              placeholder="Enter your email"
+              label="Email or @username"
+              placeholder="Enter your email or @username"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"

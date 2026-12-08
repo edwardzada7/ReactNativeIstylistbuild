@@ -95,6 +95,7 @@ export const authService = {
         role: backendRole,
         account_type: meta.account_type === 'business' ? 'business' : 'individual',
       });
+      if (meta.username) await apiService.post('/username/claim', { username: meta.username }).catch(() => undefined);
       const mapped = mapProfile(created);
       if (mapped.role === 'provider') {
         await ensureStylistRow(mapped.id, authUser.id, meta.account_type, meta.business_name, meta.provider_type);
@@ -107,6 +108,13 @@ export const authService = {
 
   // Login
   async login({ email, password }: { email: string; password: string }) {
+    // @username sign-in: the server finds the account and returns a session
+    if (!email.includes('@') || email.startsWith('@')) {
+      const r: any = await apiService.post('/username/login', { identifier: email, password });
+      const { data: sess, error: sErr } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+      if (sErr) throw sErr;
+      return sess;
+    }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
@@ -124,6 +132,7 @@ export const authService = {
     account_type,
     business_name,
     provider_type,
+    username,
   }: {
     email: string;
     password: string;
@@ -133,11 +142,12 @@ export const authService = {
     account_type?: 'individual' | 'business';
     business_name?: string;
     provider_type?: 'creator';
+    username?: string;
   }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, phone, role, account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}), ...(role === 'provider' && provider_type === 'creator' ? { provider_type } : {}) } },
+      options: { data: { full_name, phone, role, ...(username ? { username: username.trim().replace(/^@/, '').toLowerCase() } : {}), account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}), ...(role === 'provider' && provider_type === 'creator' ? { provider_type } : {}) } },
     });
     if (error) throw error;
     return data; // data.session is null if email confirmation is required
