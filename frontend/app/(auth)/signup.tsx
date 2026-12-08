@@ -27,7 +27,9 @@ export default function Signup() {
     phone: '',
     password: '',
     confirmPassword: '',
+    username: '',
   });
+  const [uStatus, setUStatus] = useState<{ available: boolean; reason?: string | null } | null>(null);
   const [role, setRole] = useState<'customer' | 'provider'>('customer');
   const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator'>('individual');
   const [businessName, setBusinessName] = useState('');
@@ -37,6 +39,9 @@ export default function Signup() {
   const validate = () => {
     const newErrors: any = {};
 
+    if (formData.username.trim() && uStatus && !uStatus.available) {
+      newErrors.username = uStatus.reason || 'Choose another username';
+    }
     if (!formData.full_name) {
       newErrors.full_name = 'Full name is required';
     }
@@ -81,6 +86,7 @@ export default function Signup() {
         email: formData.email,
         password: formData.password,
         full_name: formData.full_name,
+        username: formData.username.trim() || undefined,
         phone: formData.phone,
         role,
         account_type: role === 'provider' && accountType === 'business' ? 'business' : 'individual',
@@ -217,6 +223,22 @@ export default function Signup() {
               icon="person-outline"
               error={errors.full_name}
             />
+
+            <Input
+              label="@username (optional)"
+              placeholder="@yourname"
+              value={formData.username}
+              onChangeText={(text) => {
+                setFormData((prev) => ({ ...prev, username: text }));
+                const n = text.trim().replace(/^@/, '').toLowerCase();
+                if (!n) { setUStatus(null); return; }
+                apiService.get<any>(`/username/available?name=${encodeURIComponent(n)}`).then((r: any) => setUStatus(r)).catch(() => setUStatus(null));
+              }}
+              autoCapitalize="none"
+              icon="at-outline"
+              error={uStatus && !uStatus.available ? (uStatus.reason || 'Not available') : undefined}
+            />
+            {uStatus?.available ? <Text style={{ color: '#16A34A', fontSize: 12, marginTop: -8, marginBottom: 8 }}>Available</Text> : null}
 
             <Input
               label="Email"

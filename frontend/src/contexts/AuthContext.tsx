@@ -248,6 +248,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     account_type?: 'individual' | 'business';
     business_name?: string;
     provider_type?: 'creator';
+    username?: string;
   }) => {
     const result = await authService.signup(data);
     if (result.session) {
