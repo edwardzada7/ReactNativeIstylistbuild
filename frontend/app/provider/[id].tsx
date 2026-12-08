@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { UsernameTag } from '../../src/components/profile/UsernameTag';
 import {
   View,
   Text,
@@ -268,6 +269,7 @@ export default function ProviderProfile() {
           <View style={styles.titleRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>{provider.business_name}</Text>
+              <UsernameTag authId={provider.user_id} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
                 <VerifiedBadge verified={isVerifiedProfile(provider)} size={18} />
                 {(provider as any).provider_type === 'creator' ? (

@@ -1,4 +1,5 @@
 import { CreatorCalendar } from '../../src/components/creator/CreatorCalendar';
+import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
 import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -648,6 +649,7 @@ export default function ProviderDashboard() {
             </TouchableOpacity>
           </View>
         </View>
+        <UsernamePrompt profilePath="/(provider)/profile" />
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
           <LocationChip wide target="/(provider)/profile" />
           {certLine ? (

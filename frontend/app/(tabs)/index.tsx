@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
 import {
   View,
@@ -310,6 +311,7 @@ export default function Home() {
             </TouchableOpacity>
           </View>
         </View>
+        <UsernamePrompt profilePath="/(tabs)/profile" />
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
           {isAuthenticated ? <LocationChip wide target="/(tabs)/profile" /> : null}
         </View>

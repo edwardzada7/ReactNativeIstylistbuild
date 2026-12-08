@@ -20,7 +20,7 @@ export default function NewParty() {
   const draft = usePartyDraft();
   const [name, setName] = useState('');
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<{ auth_id: string; name: string }[]>([]);
+  const [results, setResults] = useState<{ auth_id: string; name: string; username?: string | null }[]>([]);
   const [linked, setLinked] = useState<{ auth_id: string; name: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [email, setEmail] = useState('');
@@ -134,11 +134,11 @@ export default function NewParty() {
           </>
         ) : null}
         <Text style={[styles.hint, { color: colors.textSecondary }]}>Or link an iStylist account so the session shows up for her, and clashes with her own bookings are caught:</Text>
-        <TextInput style={input} value={query} onChangeText={setQuery} placeholder="Search by name (3+ letters)" placeholderTextColor={colors.textSecondary} />
+        <TextInput style={input} value={query} onChangeText={setQuery} placeholder="Search by name or @username" placeholderTextColor={colors.textSecondary} />
         {results.map((r) => (
           <TouchableOpacity key={r.auth_id} onPress={() => { setLinked(r); setName(r.name); setQuery(r.name); setResults([]); }} style={[styles.result, { borderColor: colors.border }]}>
             <Ionicons name="person-circle-outline" size={20} color={colors.textSecondary} />
-            <Text style={{ color: colors.text, marginLeft: 8 }}>{r.name}</Text>
+            <Text style={{ color: colors.text, marginLeft: 8 }}>{r.name}{r.username ? `  @${r.username}` : ''}</Text>
           </TouchableOpacity>
         ))}
         {linked ? <Text style={{ color: Colors.success, marginBottom: 6 }}>Linked to {linked.name}. They will get an invitation to accept.</Text> : null}
