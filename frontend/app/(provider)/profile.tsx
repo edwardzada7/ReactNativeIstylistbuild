@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BuiltBy } from '../../src/components/branding';
 import { joinedLabel } from '../../src/utils/serverTime';
 import { UsernameCard } from '../../src/components/profile/UsernameCard';
 import { SeasonPicker } from '../../src/components/season/SeasonPicker';
@@ -602,6 +603,7 @@ export default function ProviderProfile() {
           <Ionicons name="log-out-outline" size={22} color={colors.error} />
           <Text style={[styles.logoutText, { color: colors.error }]}>Logout</Text>
         </TouchableOpacity>
+        <BuiltBy color={(colors as any).textSecondary} />
       </ScrollView>
     </SafeAreaView>
   );

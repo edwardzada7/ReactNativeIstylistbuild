@@ -1,4 +1,5 @@
 import { CreatorCalendar } from '../../src/components/creator/CreatorCalendar';
+import { UsernameShowcase } from '../../src/components/profile/UsernameShowcase';
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
 import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
@@ -650,6 +651,7 @@ export default function ProviderDashboard() {
           </View>
         </View>
         <UsernamePrompt profilePath="/(provider)/profile" />
+        <UsernameShowcase displayName={(user as any)?.business_name || user?.full_name || 'You'} profilePath="/(provider)/profile" />
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
           <LocationChip wide target="/(provider)/profile" />
           {certLine ? (
