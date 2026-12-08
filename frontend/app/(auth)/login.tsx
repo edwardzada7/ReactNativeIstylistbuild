@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AuthBanner, BuiltBy } from '../../src/components/branding';
 import {
   View,
   Text,
@@ -82,6 +83,7 @@ export default function Login() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <AuthBanner placement="login" />
           <View style={styles.header}>
             <View style={styles.logoWrap}>
               <BrandLogo size={96} />
@@ -149,6 +151,7 @@ export default function Login() {
           >
             <Text style={styles.footerText}>Continue as guest</Text>
           </TouchableOpacity>
+          <BuiltBy />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

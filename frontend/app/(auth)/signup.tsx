@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AuthBanner, BuiltBy } from '../../src/components/branding';
 import apiService from '../../src/services/api';
 import {
   View,
@@ -126,6 +127,7 @@ export default function Signup() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <AuthBanner placement="signup" />
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
@@ -321,6 +323,7 @@ export default function Signup() {
               <Text style={styles.footerLink}>Sign In</Text>
             </TouchableOpacity>
           </View>
+          <BuiltBy />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

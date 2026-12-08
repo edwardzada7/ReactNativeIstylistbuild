@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BuiltBy } from '../../src/components/branding';
 import { joinedLabel } from '../../src/utils/serverTime';
 import { UsernameCard } from '../../src/components/profile/UsernameCard';
 import { SeasonPicker } from '../../src/components/season/SeasonPicker';
@@ -445,6 +446,7 @@ function Profile() {
         </TouchableOpacity>
 
         <Text style={[styles.version, { color: colors.textMuted }]}>Version 1.0.0</Text>
+        <BuiltBy color={(colors as any).textSecondary} />
       </ScrollView>
     </SafeAreaView>
   );
