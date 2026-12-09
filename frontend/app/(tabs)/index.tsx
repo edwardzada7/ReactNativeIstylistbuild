@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { GroupBookingCard } from '../../src/components/home/GroupBookingCard';
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
 import {
@@ -334,7 +335,7 @@ export default function Home() {
           <Ionicons name="sparkles" size={20} color={colors.primary} />
           <TextInput
             style={{ flex: 1, color: colors.text, paddingVertical: 0 }}
-            placeholder='Ask AI: "barber in Lekki under 5000"'
+            placeholder='Ask AI: "barber in Lekki" or "how do I book?"'
             placeholderTextColor={colors.textMuted}
             value={aiQuery}
             onChangeText={setAiQuery}
@@ -343,6 +344,9 @@ export default function Home() {
             onSubmitEditing={() => { const q = aiQuery.trim(); if (q.length >= 2) router.push({ pathname: '/(tabs)/search', params: { ai: q } } as any); }}
           />
         </View>
+
+        {/* Group booking: a full card so it is easy to find */}
+        <GroupBookingCard />
 
         {/* Sliding banners: Book with confidence / Lifestyle / Events (theme colours) */}
         <HomeBanners />
