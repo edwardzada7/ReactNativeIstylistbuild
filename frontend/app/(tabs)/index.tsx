@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { TodayQueue } from '../../src/components/home/TodayQueue';
 import { GroupBookingCard } from '../../src/components/home/GroupBookingCard';
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
@@ -317,6 +318,8 @@ export default function Home() {
           {isAuthenticated ? <LocationChip wide target="/(tabs)/profile" /> : null}
         </View>
 
+        {isAuthenticated ? <TodayQueue bookings={bookings} /> : null}
+
         <StarterChecklist bookingCount={bookings.length} />
 
         {/* Search Bar */}
@@ -345,9 +348,6 @@ export default function Home() {
           />
         </View>
 
-        {/* Group booking: a full card so it is easy to find */}
-        <GroupBookingCard />
-
         {/* Sliding banners: Book with confidence / Lifestyle / Events (theme colours) */}
         <HomeBanners />
 
@@ -356,6 +356,7 @@ export default function Home() {
         <SponsoredStrip types="profile,service" title="Sponsored" />
 
         <SeasonBanner />
+        <GroupBookingCard />
         <EventsStrip />
 
         {upcoming && (
