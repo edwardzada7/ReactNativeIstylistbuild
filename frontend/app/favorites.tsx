@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { BorderRadius, FontSizes, Spacing } from '../src/constants/theme';
-import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../src/components/common';
+import { FavoriteButton, ProfileAvatar, ProviderBadges, RatingStars, VerifiedBadge, isVerifiedProfile } from '../src/components/common';
 import { useTheme } from '../src/contexts/ThemeContext';
 import { useFavorites } from '../src/hooks/useFavorites';
 import { providerService } from '../src/services/provider.service';
@@ -77,7 +77,8 @@ export default function Favorites() {
                   <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{item.business_name}</Text>
                   <VerifiedBadge verified={isVerifiedProfile(item)} size={14} />
                 </View>
-                <RatingStars rating={item.rating} count={(item as any).review_count ?? (item as any).ratingCount} size={12} />
+                <ProviderBadges provider={item as any} />
+                <RatingStars rating={item.rating} count={(item as any).review_count ?? (item as any).ratingCount} size={12} createdAt={(item as any).created_at} />
               </View>
               <FavoriteButton providerAuthId={item.user_id} />
             </TouchableOpacity>

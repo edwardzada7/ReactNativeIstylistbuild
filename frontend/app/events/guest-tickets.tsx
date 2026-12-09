@@ -1,3 +1,4 @@
+import { GuestBadge } from '../../src/components/common';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -65,6 +66,7 @@ export default function GuestTickets() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>My Tickets</Text>
+        <GuestBadge label="Guest tickets" />
         <View style={{ width: 24 }} />
       </View>
       {state === 'loading' ? (

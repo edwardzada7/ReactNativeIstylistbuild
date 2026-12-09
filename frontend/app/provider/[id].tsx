@@ -294,7 +294,7 @@ export default function ProviderProfile() {
               {!!categoryLabel && <Text style={[styles.category, { color: colors.textSecondary }]}>{categoryLabel}</Text>}
               <View style={{ marginTop: 4 }}><PresenceDot withLabel authId={providerAuthIdOf(provider)} /></View>
               <View style={{ marginTop: 6 }}>
-                <RatingStars rating={provider.rating || provider.avgRating} count={provider.ratingCount ?? provider.reviewsCount ?? provider.review_count ?? reviews.length} testID="provider-profile-rating" />
+                <RatingStars rating={provider.rating || provider.avgRating} count={provider.ratingCount ?? provider.reviewsCount ?? provider.review_count ?? reviews.length} createdAt={(provider as any).created_at} testID="provider-profile-rating" />
               </View>
             </View>
             <View style={[styles.titleActions, { marginLeft: 12 }]}>

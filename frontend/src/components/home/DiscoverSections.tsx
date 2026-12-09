@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { FontSizes, Spacing, BorderRadius } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../common';
+import { ProfileAvatar, ProviderBadges, RatingStars, VerifiedBadge, isVerifiedProfile } from '../common';
 import { apiService } from '../../services/api';
 import { Provider } from '../../types';
 
@@ -74,7 +74,8 @@ export function DiscoverSections({ providers }: { providers: Provider[] }) {
         <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{p.business_name}</Text>
         <VerifiedBadge verified={isVerifiedProfile(p)} size={13} />
       </View>
-      <RatingStars rating={p.rating || p.avgRating} count={p.ratingCount ?? p.reviewsCount ?? p.review_count} size={12} />
+      <ProviderBadges provider={p} size={10} />
+      <RatingStars rating={p.rating || p.avgRating} count={p.ratingCount ?? p.reviewsCount ?? p.review_count} size={12} createdAt={p.created_at} />
       {note ? <Text style={[styles.note, { color: colors.success }]} numberOfLines={1}>{note}</Text> : null}
     </TouchableOpacity>
   );
