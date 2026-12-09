@@ -7,6 +7,8 @@ import { chatService } from '../services/chat.service';
 interface UnreadMessagesContextValue {
   unreadCount: number;
   refreshUnreadCount: () => Promise<void>;
+  /** The Messages screen knows the exact visible total (it hides blocked people), so it sets it directly. */
+  setUnreadExact: (n: number) => void;
 }
 
 const UnreadMessagesContext = createContext<UnreadMessagesContextValue | undefined>(undefined);
@@ -46,7 +48,7 @@ export function UnreadMessagesProvider({ children }: { children: React.ReactNode
     };
   }, [isAuthenticated, user?.auth_id, refreshUnreadCount]);
 
-  return <UnreadMessagesContext.Provider value={{ unreadCount, refreshUnreadCount }}>{children}</UnreadMessagesContext.Provider>;
+  return <UnreadMessagesContext.Provider value={{ unreadCount, refreshUnreadCount, setUnreadExact: setUnreadCount }}>{children}</UnreadMessagesContext.Provider>;
 }
 
 export function useUnreadMessages() {

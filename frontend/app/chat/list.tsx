@@ -55,7 +55,12 @@ function ChatList() {
 
   const handleRefresh = () => loadConversations(true);
 
-  const { refreshUnreadCount } = useUnreadMessages();
+  const { refreshUnreadCount, setUnreadExact } = useUnreadMessages();
+
+  // Keep the header badge identical to what this list shows (blocked people are hidden here).
+  useEffect(() => {
+    if (!loading) setUnreadExact(notBlocked.reduce((n, item) => n + (item.unread_count || 0), 0));
+  }, [loading, notBlocked, setUnreadExact]);
 
   useEffect(() => {
     loadConversations();

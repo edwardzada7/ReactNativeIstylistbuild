@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import apiService from '../../services/api';
+import { useMyUsername } from '../../hooks/useMyUsername';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BorderRadius, FontSizes, Spacing } from '../../constants/theme';
 
@@ -12,20 +12,15 @@ const KEY = '@istylist_username_prompt_dismissed';
 export function UsernamePrompt({ profilePath }: { profilePath: string }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const [show, setShow] = useState(false);
+  const [dismissed, setDismissed] = useState(true);
+  const { username, loaded } = useMyUsername();
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        if ((await AsyncStorage.getItem(KEY)) === '1') return;
-        const r: any = await apiService.get<any>('/username/me');
-        if (alive) setShow(!r?.username);
-      } catch { /* best effort */ }
-    })();
-    return () => { alive = false; };
+    AsyncStorage.getItem(KEY).then((v) => setDismissed(v === '1')).catch(() => setDismissed(false));
   }, []);
+  // Gone the moment a username exists, back if it is ever cleared.
+  const show = loaded && !username && !dismissed;
   if (!show) return null;
-  const dismiss = () => { setShow(false); void AsyncStorage.setItem(KEY, '1').catch(() => undefined); };
+  const dismiss = () => { setDismissed(true); void AsyncStorage.setItem(KEY, '1').catch(() => undefined); };
   return (
     <View style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.lg, backgroundColor: `${colors.primary}14`, borderWidth: 1, borderColor: `${colors.primary}40` }}>
       <Text style={{ color: colors.text, fontSize: FontSizes.sm, marginBottom: 8 }}>Pick your @username so people can find you.</Text>
