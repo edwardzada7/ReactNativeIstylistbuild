@@ -68,35 +68,20 @@ export default function ProviderProfile() {
       setError(null);
       const profile = await providerService.getProviderFullProfile(id);
       const pid = /^\d+$/.test(String(id)) ? String(id) : String(profile.id || id);
-      // full-profile has no auth_id; inquiries/consultations/own-profile checks need it.
-      if (!profile.user_id || /^\d+$/.test(String(profile.user_id))) {
-        profile.user_id = (await peopleService.getProviderAuthId(pid)) || '';
-      }
-      setProvider(screenCache.set(`provider-${id}`, profile));
-      if (profile.user_id) {
-        void providerService.getConsultationEligibility(profile.user_id)
-          .then((eligibility) => {
-            setConsultation(eligibility?.eligible ? eligibility : null);
-            setCertInfo(eligibility?.certified ? { name: eligibility.certification_name, specialty: eligibility.specialty } : null);
-          })
-          .catch(() => setConsultation(null));
-      }
       const today = new Date().toISOString().slice(0, 10);
       const defaultDuration = profile.services[0]?.duration || 30;
-      const [reviewList, slotList, staffList, feedResponse] = await Promise.all([
+      // Start everything that only needs the provider id at once, instead of one after another.
+      const secondary = Promise.all([
         providerService.getProviderReviews(pid).catch(() => []),
         providerService.getAvailableSlots(pid, today, defaultDuration).catch(() => []),
         providerService.getProviderStaff(pid).catch(() => []),
         feedService.getProviderPosts(pid).catch(() => [] as Post[]),
       ]);
-      setCoverImageError(false);
-      setReviews(reviewList);
-      setSlots(slotList);
-      setStaff(staffList);
-      providerService.getWorkspaceImages(String(id)).then(setWorkspace).catch(() => undefined);
-      growthService.getPublic(String(id)).then(setGrowthPub).catch(() => undefined);
-      const providerPosts = feedResponse as Post[];
-      setPosts(providerPosts);
+      // full-profile has no auth_id; inquiries/consultations/own-profile checks need it.
+      if (!profile.user_id || /^\d+$/.test(String(profile.user_id))) {
+        profile.user_id = (await peopleService.getProviderAuthId(pid)) || '';
+      }
+      setProvider(screenCache.set(`provider-${id}`, profile));
       if (profile.services.length > 0) {
         setSelectedServiceId((prev) => {
           const isCurrentSelectionValid = profile.services.some((service) => String(service.id) === String(prev));
@@ -105,6 +90,24 @@ export default function ProviderProfile() {
       } else {
         setSelectedServiceId(null);
       }
+      // The profile is usable now; reviews, slots, staff and posts fill in as they arrive.
+      setLoading(false);
+      if (profile.user_id) {
+        void providerService.getConsultationEligibility(profile.user_id)
+          .then((eligibility) => {
+            setConsultation(eligibility?.eligible ? eligibility : null);
+            setCertInfo(eligibility?.certified ? { name: eligibility.certification_name, specialty: eligibility.specialty } : null);
+          })
+          .catch(() => setConsultation(null));
+      }
+      providerService.getWorkspaceImages(String(id)).then(setWorkspace).catch(() => undefined);
+      growthService.getPublic(String(id)).then(setGrowthPub).catch(() => undefined);
+      const [reviewList, slotList, staffList, feedResponse] = await secondary;
+      setCoverImageError(false);
+      setReviews(reviewList);
+      setSlots(slotList);
+      setStaff(staffList);
+      setPosts(feedResponse as Post[]);
     } catch (err: any) {
       console.error('[provider-profile] failed to load', err);
       setError(err?.friendlyMessage || 'Could not load this provider. Pull down to retry.');
