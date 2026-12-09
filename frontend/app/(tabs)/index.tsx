@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { TodayQueue } from '../../src/components/home/TodayQueue';
+import { CustomiseHome } from '../../src/components/home/CustomiseHome';
+import { useMyUsername } from '../../src/hooks/useMyUsername';
+import { useDashboardPrefs } from '../../src/hooks/useDashboardPrefs';
 import { GroupBookingCard } from '../../src/components/home/GroupBookingCard';
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
@@ -49,6 +52,8 @@ export default function Home() {
   const proIds = useProIds();
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
+  const { username: myUsername } = useMyUsername();
+  const { hidden: homeHidden, order: homeOrder, save: saveHomePrefs } = useDashboardPrefs();
   const { colors } = useTheme();
 
   const [categories, setCategories] = useState<Category[]>(() => screenCache.get<Category[]>('home-categories') || []);
@@ -258,6 +263,202 @@ export default function Home() {
     );
   }
 
+  // Home sections: shown, hidden and ordered by the customer's own choice (Customise home).
+  const homeSections: Record<string, React.ReactNode> = {
+    group: (
+      <>
+        <GroupBookingCard />
+      </>
+    ),
+    events: (
+      <>
+        <EventsStrip />
+      </>
+    ),
+    upcoming: (
+      <>
+        {upcoming && (
+          <TouchableOpacity
+            style={[styles.lastBookedCard, { backgroundColor: colors.surface }]}
+            onPress={() => router.push('/(tabs)/bookings')}
+            accessibilityRole="button"
+            accessibilityLabel="Upcoming appointment"
+          >
+            <View style={[styles.lastBookedIcon, { backgroundColor: `${colors.primary}20` }]}>
+              <Ionicons name="calendar-outline" size={24} color={colors.primary} />
+            </View>
+            <View style={styles.lastBookedInfo}>
+              <Text style={[styles.cardEyebrow, { color: colors.textSecondary }]}>Your next appointment</Text>
+              <Text style={[styles.lastBookedName, { color: colors.text }]} numberOfLines={1}>{upcoming.provider_name}</Text>
+              <Text style={[styles.lastBookedService, { color: colors.textSecondary }]} numberOfLines={1}>
+                {[upcoming.service_name && upcoming.service_name !== 'Service' ? upcoming.service_name : '', upcoming.date, upcoming.time].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
+      </>
+    ),
+    rebook: (
+      <>
+        {isAuthenticated && <RebookReminder bookings={bookings} />}
+
+        {/* One-tap rebook: stylists the customer has completed bookings with */}
+        {rebookProviders.length > 0 && (
+          <View style={styles.section} testID="home-book-again-section">
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Book Again</Text>
+            </View>
+            <FlatList
+              data={rebookProviders}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item.provider_id)}
+              contentContainerStyle={styles.categoriesList}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  testID={`home-book-again-${item.provider_id}`}
+                  style={[styles.recentProviderCard, { backgroundColor: colors.surface }]}
+                  onPress={() => router.push({
+                    pathname: '/booking/[providerId]',
+                    params: item.service_id
+                      ? { providerId: String(item.provider_id), serviceId: String(item.service_id) }
+                      : { providerId: String(item.provider_id) },
+                  })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Book ${item.provider_name} again`}
+                >
+                  <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={52} type="provider" authId={item.provider_auth_id} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
+                    <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.provider_name}</Text>
+                    <VerifiedBadge verified={item.provider_verified} size={14} />
+                  </View>
+                  <Text style={[styles.recentProviderLocation, { color: colors.primary }]} numberOfLines={1}>Rebook {item.service_name || ''}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        )}
+      </>
+    ),
+    discover: (
+      <>
+        <DiscoverSections providers={providers} />
+      </>
+    ),
+    categories: (
+      <>
+        {/* Categories */}
+        {categories.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Categories</Text>
+              <TouchableOpacity
+                onPress={() => router.push('/(tabs)/search')}
+                accessibilityRole="button"
+                accessibilityLabel="See all categories"
+              >
+                <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={categories}
+              renderItem={renderCategoryCard}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoriesList}
+            />
+          </View>
+        )}
+      </>
+    ),
+    new: (
+      <>
+        {recentlyJoinedProviders.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Recently Joined Providers</Text>
+            </View>
+            <FlatList
+              data={recentlyJoinedProviders}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.categoriesList}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[styles.recentProviderCard, { backgroundColor: colors.surface }]}
+                  onPress={() => goToProvider(item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.business_name}
+                >
+                  <ProfileAvatar uri={item.avatarUrl || item.user?.avatarUrl || item.profileImage || item.user?.profileImage || item.profile_image_url || item.avatar} name={item.business_name} size={52} type="provider" authId={item.user_id} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
+                    <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.business_name}</Text>
+                    <VerifiedBadge verified={isVerifiedProfile(item)} size={14} />
+                    <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
+                  </View>
+                  <Text style={[styles.recentProviderLocation, { color: colors.textSecondary }]} numberOfLines={1}>{item.location}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        )}
+      </>
+    ),
+    featured: (
+      <>
+        {/* Featured Providers */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Featured Providers</Text>
+            <TouchableOpacity
+              onPress={() => router.push('/(tabs)/search')}
+              accessibilityRole="button"
+              accessibilityLabel="See all featured providers"
+            >
+              <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
+            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business'], ['creator', 'Creators']] as const).map(([k, label]) => (
+              <TouchableOpacity key={k} onPress={() => setProviderTab(k)} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: providerTab === k ? colors.primary : colors.surface }}>
+                <Text style={{ color: providerTab === k ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          {featuredProviders.length > 0 ? (
+            featuredProviders.map(renderProviderCard)
+          ) : (
+            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No providers available right now.</Text>
+          )}
+        </View>
+      </>
+    ),
+    popular: (
+      <>
+        {/* Popular Providers */}
+        {topRatedProviders.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
+              <TouchableOpacity
+                onPress={() => router.push('/(tabs)/search')}
+                accessibilityRole="button"
+                accessibilityLabel="See all top rated providers"
+              >
+                <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
+              </TouchableOpacity>
+            </View>
+            {topRatedProviders.map(renderProviderCard)}
+          </View>
+        )}
+      </>
+    ),
+  };
+
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <AppTour role="customer" />
@@ -279,7 +480,13 @@ export default function Home() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
               <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
-              <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Book Beauty, Lifestyle & Event Services</Text>
+              {myUsername ? (
+                <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button" accessibilityLabel={`Your username is ${myUsername}. Open profile`}>
+                  <Text style={[styles.subGreeting, { color: colors.primary, fontWeight: '700' }]} numberOfLines={1}>@{myUsername}</Text>
+                </TouchableOpacity>
+              ) : (
+                <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Book Beauty, Lifestyle & Event Services</Text>
+              )}
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -319,7 +526,7 @@ export default function Home() {
           {isAuthenticated ? <LocationChip wide target="/(tabs)/profile" /> : null}
         </View>
 
-        {isAuthenticated ? <TodayQueue bookings={bookings} /> : null}
+        {isAuthenticated && !homeHidden.has('today') ? <TodayQueue bookings={bookings} /> : null}
 
         <StarterChecklist bookingCount={bookings.length} />
 
@@ -357,30 +564,6 @@ export default function Home() {
         <SponsoredStrip types="profile,service" title="Sponsored" />
 
         <SeasonBanner />
-        <GroupBookingCard />
-        <EventsStrip />
-
-        {upcoming && (
-          <TouchableOpacity
-            style={[styles.lastBookedCard, { backgroundColor: colors.surface }]}
-            onPress={() => router.push('/(tabs)/bookings')}
-            accessibilityRole="button"
-            accessibilityLabel="Upcoming appointment"
-          >
-            <View style={[styles.lastBookedIcon, { backgroundColor: `${colors.primary}20` }]}>
-              <Ionicons name="calendar-outline" size={24} color={colors.primary} />
-            </View>
-            <View style={styles.lastBookedInfo}>
-              <Text style={[styles.cardEyebrow, { color: colors.textSecondary }]}>Your next appointment</Text>
-              <Text style={[styles.lastBookedName, { color: colors.text }]} numberOfLines={1}>{upcoming.provider_name}</Text>
-              <Text style={[styles.lastBookedService, { color: colors.textSecondary }]} numberOfLines={1}>
-                {[upcoming.service_name && upcoming.service_name !== 'Service' ? upcoming.service_name : '', upcoming.date, upcoming.time].filter(Boolean).join(' · ')}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
-
         {error && (
           <View style={[styles.errorBanner, { backgroundColor: colors.surface }]}>
             <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
@@ -388,144 +571,9 @@ export default function Home() {
           </View>
         )}
 
-        {isAuthenticated && <RebookReminder bookings={bookings} />}
+        {isAuthenticated ? <CustomiseHome hidden={homeHidden} order={homeOrder} onSave={saveHomePrefs} /> : null}
+        {homeOrder.map((k) => (homeHidden.has(k) ? null : <React.Fragment key={k}>{homeSections[k]}</React.Fragment>))}
 
-        {/* One-tap rebook: stylists the customer has completed bookings with */}
-        {rebookProviders.length > 0 && (
-          <View style={styles.section} testID="home-book-again-section">
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Book Again</Text>
-            </View>
-            <FlatList
-              data={rebookProviders}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item) => String(item.provider_id)}
-              contentContainerStyle={styles.categoriesList}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  testID={`home-book-again-${item.provider_id}`}
-                  style={[styles.recentProviderCard, { backgroundColor: colors.surface }]}
-                  onPress={() => router.push({
-                    pathname: '/booking/[providerId]',
-                    params: item.service_id
-                      ? { providerId: String(item.provider_id), serviceId: String(item.service_id) }
-                      : { providerId: String(item.provider_id) },
-                  })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Book ${item.provider_name} again`}
-                >
-                  <ProfileAvatar uri={item.provider_avatar} name={item.provider_name} size={52} type="provider" authId={item.provider_auth_id} />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
-                    <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.provider_name}</Text>
-                    <VerifiedBadge verified={item.provider_verified} size={14} />
-                  </View>
-                  <Text style={[styles.recentProviderLocation, { color: colors.primary }]} numberOfLines={1}>Rebook {item.service_name || ''}</Text>
-                </TouchableOpacity>
-              )}
-            />
-          </View>
-        )}
-
-        <DiscoverSections providers={providers} />
-
-        {/* Categories */}
-        {categories.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Categories</Text>
-              <TouchableOpacity
-                onPress={() => router.push('/(tabs)/search')}
-                accessibilityRole="button"
-                accessibilityLabel="See all categories"
-              >
-                <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-              </TouchableOpacity>
-            </View>
-            <FlatList
-              data={categories}
-              renderItem={renderCategoryCard}
-              keyExtractor={(item) => item.id}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoriesList}
-            />
-          </View>
-        )}
-
-        {recentlyJoinedProviders.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Recently Joined Providers</Text>
-            </View>
-            <FlatList
-              data={recentlyJoinedProviders}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={styles.categoriesList}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[styles.recentProviderCard, { backgroundColor: colors.surface }]}
-                  onPress={() => goToProvider(item.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.business_name}
-                >
-                  <ProfileAvatar uri={item.avatarUrl || item.user?.avatarUrl || item.profileImage || item.user?.profileImage || item.profile_image_url || item.avatar} name={item.business_name} size={52} type="provider" authId={item.user_id} />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Spacing.sm, maxWidth: '100%' }}>
-                    <Text style={[styles.recentProviderName, { color: colors.text, marginTop: 0, flexShrink: 1 }]} numberOfLines={1}>{item.business_name}</Text>
-                    <VerifiedBadge verified={isVerifiedProfile(item)} size={14} />
-                    <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
-                  </View>
-                  <Text style={[styles.recentProviderLocation, { color: colors.textSecondary }]} numberOfLines={1}>{item.location}</Text>
-                </TouchableOpacity>
-              )}
-            />
-          </View>
-        )}
-
-        {/* Featured Providers */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Featured Providers</Text>
-            <TouchableOpacity
-              onPress={() => router.push('/(tabs)/search')}
-              accessibilityRole="button"
-              accessibilityLabel="See all featured providers"
-            >
-              <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
-            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business'], ['creator', 'Creators']] as const).map(([k, label]) => (
-              <TouchableOpacity key={k} onPress={() => setProviderTab(k)} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: providerTab === k ? colors.primary : colors.surface }}>
-                <Text style={{ color: providerTab === k ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {featuredProviders.length > 0 ? (
-            featuredProviders.map(renderProviderCard)
-          ) : (
-            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No providers available right now.</Text>
-          )}
-        </View>
-
-        {/* Popular Providers */}
-        {topRatedProviders.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated</Text>
-              <TouchableOpacity
-                onPress={() => router.push('/(tabs)/search')}
-                accessibilityRole="button"
-                accessibilityLabel="See all top rated providers"
-              >
-                <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
-              </TouchableOpacity>
-            </View>
-            {topRatedProviders.map(renderProviderCard)}
-          </View>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
