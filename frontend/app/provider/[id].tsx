@@ -419,12 +419,25 @@ export default function ProviderProfile() {
                   <ProfileAvatar uri={member.photo_url} name={member.name} size={64} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.staffName, { color: colors.text }]}>{member.name}</Text>
-                    {(!!member.role || !!member.gender) && <Text style={[styles.staffRole, { color: colors.textSecondary }]}>{[member.role, member.gender ? String(member.gender).charAt(0).toUpperCase() + String(member.gender).slice(1) : null].filter(Boolean).join(' · ')}</Text>}
+                    {!!member.role && <Text style={[styles.staffRole, { color: colors.textSecondary }]}>{member.role}</Text>}
+                    {!!member.gender && ['male', 'female'].includes(String(member.gender).toLowerCase()) && (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: `${colors.primary}18` }}>
+                        <Ionicons name="people-outline" size={12} color={colors.primary} />
+                        <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '700' }}>{String(member.gender).toLowerCase() === 'male' ? 'Male' : 'Female'}</Text>
+                      </View>
+                    )}
                   </View>
                 </View>
                 {!!member.bio && <Text style={[styles.staffBio, { color: colors.textSecondary }]}>{member.bio}</Text>}
-                <Text style={[styles.staffMeta, { color: colors.textSecondary }]}>Services: {(member.service_ids || []).map((serviceId) => serviceNames.get(serviceId) || String(serviceId)).join(', ') || 'All services'}</Text>
-                <Text style={[styles.staffMeta, { color: colors.textSecondary }]}>Schedule: {(member.weekly || []).filter((day) => day.is_available).map((day) => `${dayNames[day.day_of_week]} ${day.start_time || ''}-${day.end_time || ''}`).join(', ') || 'Unavailable'}</Text>
+                <Text style={[styles.staffMeta, { color: colors.textSecondary }]}>Services: {
+                  // Only services this provider still offers; an unknown id (a deleted service) is never shown as a number.
+                  (member.service_ids || []).map((serviceId) => serviceNames.get(serviceId)).filter(Boolean).join(', ') || 'All services'
+                }</Text>
+                <Text style={[styles.staffMeta, { color: colors.textSecondary }]}>Schedule: {
+                  (member.weekly || []).length === 0
+                    ? 'Same as business hours'
+                    : (member.weekly || []).filter((day) => day.is_available).map((day) => `${dayNames[day.day_of_week]} ${day.start_time || ''}-${day.end_time || ''}`).join(', ') || 'Not working at the moment'
+                }</Text>
               </View>
             ))}
           </View>
