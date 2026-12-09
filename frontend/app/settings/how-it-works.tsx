@@ -17,9 +17,12 @@ export default function HowItWorks() {
   const { topic } = useLocalSearchParams<{ topic?: string }>();
   const [open, setOpen] = useState<string | null>(typeof topic === 'string' ? topic : null);
   const isProvider = user?.role === 'provider' || (user as any)?.role_raw === 'stylist';
-  const [tab, setTab] = useState<'customer' | 'provider' | 'creator'>(isProvider ? 'provider' : 'customer');
+  const linkedAudience = HELP_TOPICS.find((t) => t.id === topic)?.audience;
+  const [tab, setTab] = useState<'customer' | 'provider' | 'creator'>(
+    linkedAudience && linkedAudience !== 'both' ? (linkedAudience as 'customer' | 'provider' | 'creator') : isProvider ? 'provider' : 'customer'
+  );
   useEffect(() => {
-    if (!isProvider) return;
+    if (!isProvider || (linkedAudience && linkedAudience !== 'both')) return;
     apiService.get<{ provider_type?: string }>('/me/account-type').then((r) => { if (r?.provider_type === 'creator') setTab('creator'); }).catch(() => undefined);
   }, [isProvider]);
   // A creator also sees the general provider topics (payouts, shop), except the staff one.

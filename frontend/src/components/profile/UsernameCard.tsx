@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import apiService from '../../services/api';
+import { setMyUsername } from '../../hooks/useMyUsername';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BorderRadius, FontSizes, Spacing } from '../../constants/theme';
 
@@ -34,8 +35,13 @@ export function UsernameCard() {
     setSaving(true);
     try {
       const r: any = await apiService.post('/username/claim', { username: name });
-      setCurrent(r?.username || name);
-      setAfter(null);
+      const saved = r?.username || name;
+      setCurrent(saved);
+      setValue(saved);
+      setStatus(null);
+      setMyUsername(saved);              // prompt, dashboard showcase etc. update at once
+      // Re-read so the 30-day lock shows straight away and is exact.
+      apiService.get<any>('/username/me').then((m: any) => setAfter(m?.can_change_after || null)).catch(() => setAfter(null));
       Alert.alert('Done', `You are now @${r?.username || name}`);
     } catch (e: any) {
       Alert.alert('Could not save', e?.response?.data?.detail || e?.message || 'Please try again.');

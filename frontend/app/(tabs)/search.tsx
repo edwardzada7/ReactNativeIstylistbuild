@@ -16,6 +16,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { countriesService, Country } from '../../src/services/countries.service';
 import { aiService } from '../../src/services/ai.service';
+import { AiAnswerLinks, AiLink } from '../../src/components/common/AiAnswerLinks';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { providerService } from '../../src/services/provider.service';
 import { SERVICE_CATALOG } from '../../src/constants/serviceCatalog';
@@ -126,6 +127,7 @@ export default function Search() {
   const [aiText, setAiText] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSummary, setAiSummary] = useState('');
+  const [aiHelp, setAiHelp] = useState<{ reply: string; links: AiLink[] } | null>(null);
   const [aiMaxPrice, setAiMaxPrice] = useState<number | null>(null);
 
   const runAiSearch = async (q: string) => {
@@ -134,6 +136,13 @@ export default function Search() {
     setAiBusy(true);
     try {
       const r = await aiService.search(query);
+      if (r.intent === 'help') {
+        // A question, not a search: show the answer with buttons and leave the filters alone.
+        setAiHelp({ reply: r.reply || '', links: r.links || [] });
+        setAiSummary('');
+        return;
+      }
+      setAiHelp(null);
       const cat = r.category_id ? categories.find((c) => String(c.id) === String(r.category_id)) : undefined;
       setSelectedFilter(cat ? cat.name : 'All');
       setSearchQuery(r.location || '');
@@ -147,7 +156,7 @@ export default function Search() {
       setAiBusy(false);
     }
   };
-  const clearAi = () => { setSelectedFilter('All'); setSearchQuery(''); setTypeFilter('all'); setAiMaxPrice(null); setAiSummary(''); setAiText(''); };
+  const clearAi = () => { setSelectedFilter('All'); setSearchQuery(''); setTypeFilter('all'); setAiMaxPrice(null); setAiSummary(''); setAiHelp(null); setAiText(''); };
 
   const aiParamDone = React.useRef(false);
   useEffect(() => {
@@ -330,7 +339,7 @@ export default function Search() {
           <Ionicons name="sparkles" size={20} color={colors.primary} />
           <TextInput
             style={[styles.searchInput, { color: colors.text }]}
-            placeholder='Ask AI: "barber in Lekki under 5000"'
+            placeholder='Find a provider or ask "how do I book?"'
             placeholderTextColor={colors.textMuted}
             value={aiText}
             onChangeText={setAiText}
@@ -344,6 +353,15 @@ export default function Search() {
             </TouchableOpacity>
           )}
         </View>
+        {aiHelp ? (
+          <View style={{ marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: `${colors.primary}14`, borderWidth: 1, borderColor: `${colors.primary}40` }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+              <Text style={{ color: colors.text, flex: 1, lineHeight: 20 }}>{aiHelp.reply}</Text>
+              <TouchableOpacity onPress={() => setAiHelp(null)} accessibilityLabel="Dismiss"><Ionicons name="close" size={18} color={colors.textMuted} /></TouchableOpacity>
+            </View>
+            <AiAnswerLinks links={aiHelp.links} />
+          </View>
+        ) : null}
         {!!aiSummary && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, paddingHorizontal: 4 }}>
             <Text style={{ color: colors.primary, fontSize: 12, flex: 1 }}>{aiSummary}{aiMaxPrice ? ` · up to ${CURRENCY.symbol}${aiMaxPrice.toLocaleString()}` : ''}</Text>

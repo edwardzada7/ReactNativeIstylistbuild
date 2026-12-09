@@ -3,8 +3,9 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator,
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { aiService } from '../../services/ai.service';
+import { AiAnswerLinks, AiLink } from './AiAnswerLinks';
 
-type Msg = { role: 'user' | 'assistant'; content: string };
+type Msg = { role: 'user' | 'assistant'; content: string; links?: AiLink[] };
 const SUGGESTIONS = ['How do I reschedule a booking?', 'What fees does iStylist charge?', 'When do sellers get paid?'];
 
 /** Quick Q&A helper above the support form. Hands over to the ticket form when unsure. */
@@ -25,7 +26,7 @@ export function SupportAssistant({ onTicket }: { onTicket: () => void }) {
     setBusy(true);
     try {
       const r = await aiService.support(next.slice(-10));
-      setMsgs([...next, { role: 'assistant', content: r.reply || "Sorry, I couldn't answer that." }]);
+      setMsgs([...next, { role: 'assistant', content: r.reply || "Sorry, I couldn't answer that.", links: r.links || [] }]);
       if (r.suggest_ticket) setTicket(true);
     } catch (e: any) {
       setMsgs([...next, { role: 'assistant', content: e?.friendlyMessage || 'The assistant is unavailable right now. Please use the form below.' }]);
@@ -59,6 +60,7 @@ export function SupportAssistant({ onTicket }: { onTicket: () => void }) {
           {msgs.map((m, i) => (
             <View key={i} style={[styles.bubble, m.role === 'user' ? { backgroundColor: colors.primary, alignSelf: 'flex-end' } : { backgroundColor: colors.background, alignSelf: 'flex-start' }]}>
               <Text style={{ color: m.role === 'user' ? '#fff' : colors.text }}>{m.content}</Text>
+              {m.role === 'assistant' && m.links?.length ? <AiAnswerLinks links={m.links} hide={['support']} /> : null}
             </View>
           ))}
           {busy && <ActivityIndicator size="small" style={{ alignSelf: 'flex-start', margin: 6 }} />}

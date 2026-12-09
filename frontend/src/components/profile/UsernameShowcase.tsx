@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import apiService from '../../services/api';
+import { useMyUsername } from '../../hooks/useMyUsername';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BorderRadius, FontSizes, Spacing } from '../../constants/theme';
 
@@ -9,12 +9,7 @@ import { BorderRadius, FontSizes, Spacing } from '../../constants/theme';
 export function UsernameShowcase({ displayName, profilePath }: { displayName: string; profilePath: string }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const [name, setName] = useState<string | null>(null);
-  useEffect(() => {
-    let alive = true;
-    apiService.get<any>('/username/me').then((r: any) => { if (alive) setName(r?.username || null); }).catch(() => undefined);
-    return () => { alive = false; };
-  }, []);
+  const { username: name } = useMyUsername();
   if (!name) return null;
   return (
     <View style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
