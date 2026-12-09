@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { markFeedDirty } from '../../src/utils/feedEvents';
 import {
   View,
   Text,
@@ -83,6 +84,7 @@ export default function CreatePost() {
         const urls = await mediaService.uploadMany(images, user.auth_id, 'posts');
         await feedService.createPost(caption.trim(), urls[0], { type: 'photo', urls });
       }
+      markFeedDirty();
       Alert.alert('Success', 'Your post has been published!', [
         { text: 'OK', onPress: () => router.replace('/(provider)/feed') },
       ]);

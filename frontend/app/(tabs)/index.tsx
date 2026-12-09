@@ -21,7 +21,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { BrandLogo } from '../../src/components/branding';
 import { HomeBanners } from '../../src/components/home/HomeBanners';
-import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
+import { FavoriteButton, ProfileAvatar, ProviderBadges, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -222,11 +222,12 @@ export default function Home() {
           <LevelBadge level={(item as any).growth_level} />
           <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
         </View>
+        <ProviderBadges provider={item as any} />
         <Text style={[styles.providerCategory, { color: colors.textSecondary }]} numberOfLines={1}>
           {[typeof item.category === 'string' ? item.category : '', item.location && !/not set/i.test(item.location) ? item.location : ''].filter(Boolean).join(' · ') || 'Beauty professional'}
         </Text>
         <View style={styles.providerMeta}>
-          <RatingStars rating={item.rating || item.avgRating} count={item.ratingCount ?? item.reviewsCount ?? item.review_count} size={13} testID={`provider-rating-${item.id}`} />
+          <RatingStars rating={item.rating || item.avgRating} count={item.ratingCount ?? item.reviewsCount ?? item.review_count} size={13} createdAt={(item as any).created_at} testID={`provider-rating-${item.id}`} />
           {!!String(item.price_range ?? '').replace(/[₦$\s]/g, '') ? (
             <Text style={[styles.price, { color: colors.textSecondary }]}>{formatPriceRange(item.price_range)}</Text>
           ) : (() => {

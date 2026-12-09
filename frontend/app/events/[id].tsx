@@ -5,7 +5,7 @@ import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BorderRadius, Colors, FontSizes, Spacing } from '../../src/constants/theme';
-import { ReportModal, VerifiedBadge } from '../../src/components/common';
+import { GuestBadge, ReportModal, VerifiedBadge } from '../../src/components/common';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { EventActions, EventCountdown } from '../../src/components/events/EventExtras';
@@ -280,6 +280,7 @@ export default function EventDetail() {
       <Modal visible={guestOpen} animationType="slide" transparent onRequestClose={() => setGuestOpen(false)}>
         <KeyboardAvoidingView behavior="padding" style={styles.sheetBackdrop}>
           <View style={[styles.sheet, { backgroundColor: colors.background }]}>
+            <GuestBadge label="Guest checkout" />
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{free ? 'Get your free ticket' : 'Get your tickets'}</Text>
             <Text style={{ color: colors.textSecondary }}>No account needed. We'll email your tickets (QR code + PIN) to you.</Text>
             {(['name', 'email', 'phone'] as const).map((field) => (

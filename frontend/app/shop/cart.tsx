@@ -21,7 +21,7 @@ import {
   Spacing,
   BorderRadius,
 } from "../../src/constants/theme";
-import { Button } from "../../src/components/common";
+import { Button, GuestBadge } from "../../src/components/common";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { shopService } from "../../src/services/shop.service";
 import { getCartLineKey, useCartStore } from "../../src/store/cartStore";
@@ -506,6 +506,7 @@ export default function Cart() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>My Cart</Text>
+        {!isAuthenticated ? <GuestBadge label="Guest" /> : null}
         <TouchableOpacity
           onPress={() => router.push("/shop/orders")}
           accessibilityRole="button"
@@ -669,6 +670,7 @@ export default function Cart() {
             </Text>
             {!isAuthenticated ? (
               <>
+                <GuestBadge label="Guest checkout" />
                 <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs }}>
                   Checking out as a guest. Sign up later to track orders in your account.
                 </Text>

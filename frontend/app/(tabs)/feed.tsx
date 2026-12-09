@@ -1,5 +1,5 @@
 import { screenCache } from '../../src/utils/screenCache';
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,8 @@ import { Share } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { consumeFeedDirty } from '../../src/utils/feedEvents';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { feedService } from '../../src/services/feed.service';
 import { promoService } from '../../src/services/promo.service';
@@ -45,9 +46,12 @@ function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; on
           </TouchableOpacity>
         )}
       />
-      <View style={{ position: 'absolute', bottom: 8, alignSelf: 'center', flexDirection: 'row', gap: 5 }}>
+      <Text style={{ position: 'absolute', top: 10, right: 10, color: '#fff', fontSize: 12, fontWeight: '700', backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' }}>
+        {i + 1}/{urls.length}
+      </Text>
+      <View style={{ position: 'absolute', bottom: 8, alignSelf: 'center', flexDirection: 'row', gap: 5, backgroundColor: 'rgba(0,0,0,0.35)', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 10 }}>
         {urls.map((_, idx) => (
-          <View key={idx} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: idx === i ? '#fff' : 'rgba(255,255,255,0.5)' }} />
+          <View key={idx} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: idx === i ? '#fff' : 'rgba(255,255,255,0.45)' }} />
         ))}
       </View>
     </View>
@@ -99,7 +103,11 @@ export default function Feed() {
   }, [visiblePostsBase, sponsoredPosts]);
 
 
+  const listRef = useRef<FlatList<any>>(null);
+  const lastLoad = useRef(0);
+
   const loadFeed = useCallback(async () => {
+    lastLoad.current = Date.now();
     try {
       if (!screenCache.get('feed-posts')) setLoading(true);
       const response = await feedService.getFeed({ page: 1, per_page: 20 });
@@ -124,6 +132,16 @@ export default function Feed() {
   useEffect(() => {
     loadFeed();
   }, [loadFeed]);
+
+  // Tabs stay mounted, so reload when the feed comes back into view: always after a new post
+  // (and jump to the top to show it), otherwise if the list is more than 30 seconds old.
+  useFocusEffect(useCallback(() => {
+    if (consumeFeedDirty()) {
+      void loadFeed().then(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }));
+    } else if (lastLoad.current && Date.now() - lastLoad.current > 30000) {
+      void loadFeed();
+    }
+  }, [loadFeed]));
 
   const toggleLike = async (postId: string) => {
     if (!user?.auth_id) {
@@ -407,6 +425,7 @@ export default function Feed() {
         </View>
       ) : (
         <FlatList
+          ref={listRef}
           data={listData}
           renderItem={renderPost}
           keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}

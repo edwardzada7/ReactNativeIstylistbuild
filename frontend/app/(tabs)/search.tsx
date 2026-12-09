@@ -23,7 +23,7 @@ import { SERVICE_CATALOG } from '../../src/constants/serviceCatalog';
 import { formatPriceRange, CURRENCY } from '../../src/utils/currency';
 import { Provider, Category } from '../../src/types';
 import { useTheme } from '../../src/contexts/ThemeContext';
-import { FavoriteButton, ProfileAvatar, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
+import { FavoriteButton, ProfileAvatar, ProviderBadges, RatingStars, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { peopleService } from '../../src/services/people.service';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
@@ -268,12 +268,13 @@ export default function Search() {
           <LevelBadge level={(item as any).growth_level} />
           <ProBadge pro={proIds.has(String(providerAuthIdOf(item)))} />
         </View>
+        <ProviderBadges provider={item as any} />
         <Text style={[styles.resultCategory, { color: colors.textSecondary }]} numberOfLines={1}>
           {typeof item.category === 'string' ? item.category : item.location}
         </Text>
         <View style={styles.resultMeta}>
           <View style={styles.metaItem}>
-            <RatingStars rating={item.rating} count={item.ratingCount ?? item.review_count} size={12} testID={`search-rating-${item.id}`} />
+            <RatingStars rating={item.rating} count={item.ratingCount ?? item.review_count} size={12} createdAt={(item as any).created_at} testID={`search-rating-${item.id}`} />
           </View>
           <View style={styles.metaItem}>
             <Ionicons name="location" size={14} color={colors.textSecondary} />

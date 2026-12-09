@@ -7,9 +7,9 @@ type Slide = { source: ImageSourcePropType; focus?: number; ad?: { id: number; a
 const PHOTOS: Slide[] = [
   { source: require('../../../assets/bg/lagos-waterfront.jpg') },
   { source: require('../../../assets/bg/abuja-gate.jpg'), focus: 0.7 },
-  { source: require('../../../assets/bg/enugu-keke.jpg'), focus: 0.55 },
+  { source: require('../../../assets/bg/enugu-airport-roundabout.jpg') },
   { source: require('../../../assets/bg/lagos-danfo.jpg') },
-  { source: require('../../../assets/bg/enugu-market.jpg'), focus: 0.4 },
+  { source: require('../../../assets/bg/abuja-zuma.jpg'), focus: 0.5 },
   { source: require('../../../assets/bg/lagos-overpass.jpg'), focus: 0.6 },
 ];
 const SECONDS = 6;
