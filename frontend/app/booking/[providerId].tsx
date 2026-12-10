@@ -45,14 +45,36 @@ export default function CreateBooking() {
   const { colors } = useTheme();
   const party = usePartyDraft();
   const partyMember = party.addingFor ? party.members.find((m) => m.key === party.addingFor) : null;
-  const { providerId, serviceId } = useLocalSearchParams<{
+  const { providerId, serviceId, serviceIds } = useLocalSearchParams<{
     providerId: string;
     serviceId?: string;
+    serviceIds?: string;
   }>();
 
   const [provider, setProvider] = useState<Provider | null>(null);
   const [staffOptions, setStaffOptions] = useState<StaffMember[]>([]);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  // One or more services from this provider, booked together; a package fixes the price
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bundle, setBundle] = useState<any | null>(null);
+  const [bundles, setBundles] = useState<any[]>([]);
+  const selectedService = useMemo<Service | null>(() => {
+    const list = (provider?.services || []).filter((sv) => selectedIds.includes(String(sv.id)));
+    if (list.length === 0) return null;
+    if (list.length === 1 && !bundle) return list[0];
+    const full = list.reduce((n, sv) => n + Number(sv.price || 0), 0);
+    return {
+      ...list[0],
+      name: bundle ? bundle.name : list.map((sv) => sv.name).join(' + '),
+      price: bundle ? Math.min(Number(bundle.price), full) : full,
+      duration: list.reduce((n, sv) => n + Number(sv.duration || sv.duration_minutes || 30), 0),
+      home_service: list.every((sv) => sv.home_service),
+      in_store: list.every((sv) => sv.in_store),
+    } as Service;
+  }, [provider, selectedIds, bundle]);
+  const toggleService = (id: string) => {
+    setBundle(null);
+    setSelectedIds((cur) => (cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id]));
+  };
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [slots, setSlots] = useState<string[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -95,7 +117,7 @@ export default function CreateBooking() {
     if (member.is_active === false) return 'Not available right now';
     if ((member as any).has_schedule === false) return 'No working hours set';
     const ids = (member.service_ids || []).map(Number);
-    if (selectedService && ids.length > 0 && !ids.includes(Number(selectedService.id))) return "Doesn't offer this service";
+    if (selectedIds.length > 0 && ids.length > 0 && !selectedIds.every((x) => ids.includes(Number(x)))) return "Doesn't offer these services";
     return null;
   };
   useEffect(() => {
@@ -156,14 +178,17 @@ export default function CreateBooking() {
         const profile = await providerService.getProviderFullProfile(providerId);
         setProvider(profile);
         const preselected = profile.services.find((s) => s.id === serviceId);
-        setSelectedService(preselected || profile.services[0] || null);
+        const first = preselected || profile.services[0];
+        const wanted = String(serviceIds || '').split(',').filter((x) => profile.services.some((sv) => String(sv.id) === x));
+        setSelectedIds(wanted.length ? wanted : first ? [String(first.id)] : []);
+        apiService.get<any>(`/providers/${providerId}/bundles`).then((b) => setBundles(Array.isArray(b) ? b : [])).catch(() => setBundles([]));
       } catch (err: any) {
         setError(err?.friendlyMessage || 'Could not load this provider.');
       } finally {
         setLoading(false);
       }
     })();
-  }, [providerId, serviceId]);
+  }, [providerId, serviceId, serviceIds]);
 
   useEffect(() => {
     if (provider?.provider_type !== 'creator' || !provider.user_id) return;
@@ -363,6 +388,7 @@ export default function CreateBooking() {
     const serviceIdText = String((selectedService as any).id || (selectedService as any)._id || '').trim();
     const providerIdValue = Number(providerIdText);
     const serviceIdValue = Number(serviceIdText);
+    const serviceIdValues = selectedIds.map(Number).filter((n) => Number.isFinite(n));
     const selectedDateValue = toLocalDateString(selectedDate);
     const selectedTimeSlot = isProject ? '' : String(selectedSlot).trim();
     const servicePrice = Number(selectedService.price);
@@ -400,7 +426,8 @@ export default function CreateBooking() {
         customer_auth_id: user?.auth_id,
         booking_date: bookingDate,
         ...(isProject ? {} : { booking_time: selectedTimeSlot }),
-        service_ids: [serviceIdValue],
+        service_ids: serviceIdValues.length ? serviceIdValues : [serviceIdValue],
+        ...(bundle ? { bundle_id: bundle.id } : {}),
         service_duration_minutes: selectedService.duration || 30,
         status: 'pending_payment',
         ...(atHome && pin
@@ -484,6 +511,10 @@ export default function CreateBooking() {
   useEffect(() => () => { partyDraft.patch({ addingFor: null }); }, []);
 
   const addToParty = () => {
+    if (partyMember && selectedIds.length > 1) {
+      Alert.alert('One service per line', 'In a group, add each service as its own line. Pick a single service here.');
+      return;
+    }
     if (!partyMember || !provider || !selectedService || !selectedSlot) {
       Alert.alert('Incomplete', 'Please select a service and time slot.');
       return;
@@ -636,7 +667,33 @@ export default function CreateBooking() {
         ) : null}
 
         {/* Service selection */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Service</Text>
+        {bundles.length > 0 && (
+          <>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Packages</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.md }}>
+              {bundles.map((b) => (
+                <TouchableOpacity
+                  key={b.id}
+                  style={[styles.serviceChip, { backgroundColor: colors.surface, borderColor: colors.border }, bundle?.id === b.id && styles.serviceChipActive]}
+                  onPress={() => {
+                    if (bundle?.id === b.id) { setBundle(null); return; }
+                    setBundle(b);
+                    setSelectedIds((b.service_ids || []).map((x: any) => String(x)));
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Package ${b.name}`}
+                >
+                  <Text style={[styles.serviceChipText, { color: colors.text }, bundle?.id === b.id && styles.serviceChipTextActive]}>{b.name}</Text>
+                  <Text style={[styles.serviceChipPrice, { color: colors.textSecondary }, bundle?.id === b.id && styles.serviceChipTextActive]}>
+                    {formatCurrency(b.price)}{b.saving > 0 ? `  · save ${formatCurrency(b.saving)}` : ''}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </>
+        )}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Select Services</Text>
+        <Text style={{ color: colors.textSecondary, marginBottom: Spacing.sm, fontSize: FontSizes.sm }}>Tap to pick more than one. They are booked together, one after another.</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: Spacing.lg }}>
           {provider.services.map((service) => (
             <TouchableOpacity
@@ -644,9 +701,9 @@ export default function CreateBooking() {
               style={[
                 styles.serviceChip,
                 { backgroundColor: colors.surface, borderColor: colors.border },
-                selectedService?.id === service.id && styles.serviceChipActive,
+                selectedIds.includes(String(service.id)) && styles.serviceChipActive,
               ]}
-              onPress={() => setSelectedService(service)}
+              onPress={() => toggleService(String(service.id))}
               accessibilityRole="button"
               accessibilityLabel={service.name}
             >
@@ -654,7 +711,7 @@ export default function CreateBooking() {
                 style={[
                   styles.serviceChipText,
                   { color: colors.text },
-                  selectedService?.id === service.id && styles.serviceChipTextActive,
+                  selectedIds.includes(String(service.id)) && styles.serviceChipTextActive,
                 ]}
               >
                 {service.name}
@@ -663,7 +720,7 @@ export default function CreateBooking() {
                 style={[
                   styles.serviceChipPrice,
                   { color: colors.textSecondary },
-                  selectedService?.id === service.id && styles.serviceChipTextActive,
+                  selectedIds.includes(String(service.id)) && styles.serviceChipTextActive,
                 ]}
               >
                 {formatCurrency(service.price)}

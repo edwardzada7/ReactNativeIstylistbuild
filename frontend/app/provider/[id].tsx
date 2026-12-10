@@ -22,6 +22,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/th
 import { Button, FavoriteButton, PresenceDot, ProfileAvatar, RatingStars, VerifiedBadge, ProBadge, isVerifiedProfile } from '../../src/components/common';
 import { providerService } from '../../src/services/provider.service';
 import { peopleService } from '../../src/services/people.service';
+import apiService from '../../src/services/api';
 import { screenCache } from '../../src/utils/screenCache';
 import { feedService } from '../../src/services/feed.service';
 import { formatCurrency, formatPriceRange } from '../../src/utils/currency';
@@ -55,7 +56,8 @@ export default function ProviderProfile() {
   const [loading, setLoading] = useState(() => !screenCache.get(`provider-${id}`));
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  const [bundles, setBundles] = useState<any[]>([]);
   const [coverImageError, setCoverImageError] = useState(false);
   const [consultation, setConsultation] = useState<Provider['consultation'] | null>(null);
   const [certInfo, setCertInfo] = useState<{ name?: string | null; specialty?: string | null } | null>(null);
@@ -82,14 +84,11 @@ export default function ProviderProfile() {
         profile.user_id = (await peopleService.getProviderAuthId(pid)) || '';
       }
       setProvider(screenCache.set(`provider-${id}`, profile));
-      if (profile.services.length > 0) {
-        setSelectedServiceId((prev) => {
-          const isCurrentSelectionValid = profile.services.some((service) => String(service.id) === String(prev));
-          return isCurrentSelectionValid ? prev : String(profile.services[0].id);
-        });
-      } else {
-        setSelectedServiceId(null);
-      }
+      setSelectedServiceIds((prev) => {
+        const valid = prev.filter((x) => profile.services.some((service) => String(service.id) === String(x)));
+        return valid.length || profile.services.length === 0 ? valid : [String(profile.services[0].id)];
+      });
+      void apiService.get<any>(`/providers/${pid}/bundles`).then((b) => setBundles(Array.isArray(b) ? b : [])).catch(() => setBundles([]));
       // The profile is usable now; reviews, slots, staff and posts fill in as they arrive.
       setLoading(false);
       if (profile.user_id) {
@@ -133,13 +132,13 @@ export default function ProviderProfile() {
       router.push('/(auth)/login');
       return;
     }
-    if (!selectedServiceId) {
+    if (selectedServiceIds.length === 0) {
       Alert.alert('Choose a service', 'Please select a service before booking.');
       return;
     }
     router.push({
       pathname: '/booking/[providerId]',
-      params: { providerId: provider.id, serviceId: selectedServiceId },
+      params: { providerId: provider.id, serviceId: selectedServiceIds[0], serviceIds: selectedServiceIds.join(',') },
     });
   };
 
@@ -446,6 +445,26 @@ export default function ProviderProfile() {
           {/* Services */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Services</Text>
+            {provider.services.length > 1 && (
+              <Text style={[styles.emptyInline, { color: colors.textSecondary, marginBottom: 6 }]}>Tap more than one to book them together.</Text>
+            )}
+            {bundles.length > 0 && bundles.map((b) => (
+              <TouchableOpacity
+                key={`bundle-${b.id}`}
+                style={[styles.serviceRow, { borderColor: Colors.primary }]}
+                onPress={() => setSelectedServiceIds((b.service_ids || []).map((x: any) => String(x)))}
+                accessibilityRole="button"
+                accessibilityLabel={`Package ${b.name}`}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.serviceName, { color: colors.text }]}>Package: {b.name}</Text>
+                  <Text style={[styles.serviceMeta, { color: colors.textSecondary }]}>
+                    {(b.services || []).map((x: any) => x.name).join(' + ')} · {b.minutes} min{b.saving > 0 ? ` · save ${formatCurrency(b.saving)}` : ''}
+                  </Text>
+                </View>
+                <Text style={[styles.servicePrice, { color: colors.text }]}>{formatCurrency(b.price)}</Text>
+              </TouchableOpacity>
+            ))}
             {provider.services.length === 0 ? (
               <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>No services listed yet.</Text>
             ) : (
@@ -454,10 +473,10 @@ export default function ProviderProfile() {
                   key={service.id}
                   style={[
                     styles.serviceRow,
-                    selectedServiceId === service.id && styles.serviceRowSelected,
-                    { borderColor: selectedServiceId === service.id ? Colors.primary : colors.border },
+                    selectedServiceIds.includes(service.id) && styles.serviceRowSelected,
+                    { borderColor: selectedServiceIds.includes(service.id) ? Colors.primary : colors.border },
                   ]}
-                  onPress={() => setSelectedServiceId(service.id)}
+                  onPress={() => setSelectedServiceIds((cur) => (cur.includes(service.id) ? cur.filter((x) => x !== service.id) : [...cur, service.id]))}
                   accessibilityRole="button"
                   accessibilityLabel={`Select ${service.name}`}
                 >

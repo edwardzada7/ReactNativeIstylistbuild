@@ -229,6 +229,17 @@ export default function ProviderServices() {
       ) : (
         <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {error && <Text style={[styles.errorText, { color: colors.text }]}>{error}</Text>}
+          {services.length >= 2 && (
+            <TouchableOpacity
+              style={[styles.addButton, { backgroundColor: colors.surface, width: 'auto', paddingHorizontal: 14, alignSelf: 'flex-start', marginBottom: 12, flexDirection: 'row', gap: 6 }]}
+              onPress={() => router.push('/(provider)/packages' as any)}
+              accessibilityRole="button"
+              accessibilityLabel="Manage packages"
+            >
+              <Ionicons name="gift-outline" size={18} color={colors.text} />
+              <Text style={{ color: colors.text, fontWeight: '600' }}>Packages (bundle services)</Text>
+            </TouchableOpacity>
+          )}
           {services.length === 0 ? (
             <View style={styles.centerState}>
               <Ionicons name="cut-outline" size={32} color={colors.textSecondary} />
