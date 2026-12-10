@@ -1,3 +1,4 @@
+import ShopBundles from '../../src/components/shop/ShopBundles';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -171,6 +172,7 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
       <GuestPromptBar />
       <ShopGuestChoice />
       <SponsoredStrip types="product" title="Sponsored products" />
+      <ShopBundles />
 
       <View style={styles.categorySection}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Explore by category</Text>

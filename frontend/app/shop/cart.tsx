@@ -109,7 +109,8 @@ export default function Cart() {
       setCheckingOut(true);
       setError(null);
       try {
-        const gitems = lines.map((l) => ({
+        const gbundles = lines.filter((l) => l.bundleId).map((l) => ({ bundle_id: Number(l.bundleId), quantity: Number(l.quantity) }));
+        const gitems = lines.filter((l) => !l.bundleId).map((l) => ({
           product_id: Number(l.productId),
           quantity: Number(l.quantity),
           ...(l.sellerListingId ? { listing_id: Number(l.sellerListingId) } : {}),
@@ -120,6 +121,7 @@ export default function Cart() {
           guest_phone: address.phone.trim(),
           shipping_address: `${address.street}, ${address.city}, ${address.state}`,
           items: gitems,
+          bundles: gbundles,
           callback_url: GUEST_REDIRECT_URL,
         });
         if (!r?.authorization_url) throw new Error("Could not start checkout. Please try again.");
@@ -141,7 +143,9 @@ export default function Cart() {
       return;
     }
 
+    const bundles = lines.filter((l) => l.bundleId).map((l) => ({ bundle_id: Number(l.bundleId), quantity: Number(l.quantity) }));
     const items = lines
+      .filter((l) => !l.bundleId)
       .map((l) => ({
         product_id: Number(l.productId),
         quantity: Number(l.quantity),
@@ -201,6 +205,7 @@ export default function Cart() {
       const order = await shopService.createOrder({
         customer_auth_id: user.auth_id,
         items,
+        bundles,
         payment_status: "pending",
         order_status: "pending",
         subtotal: amount,
@@ -564,6 +569,11 @@ export default function Cart() {
                   <Text style={[styles.linePrice, { color: colors.primary }]}>
                     {formatCurrency(line.price)}
                   </Text>
+                  {line.bundleItems ? (
+                    <Text style={{ color: colors.textSecondary, fontSize: 12 }} numberOfLines={2}>
+                      Bundle: {line.bundleItems}
+                    </Text>
+                  ) : null}
                   {line.sellerName ? (
                     <Text
                       style={[
