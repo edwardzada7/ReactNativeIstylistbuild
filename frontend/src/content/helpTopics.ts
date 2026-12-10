@@ -3,6 +3,7 @@ export interface HelpTopic {
   audience: 'customer' | 'provider' | 'creator' | 'both';
   title: string;
   steps: string[];
+  link?: string; // path on the iStylist server with the full write-up
 }
 
 export const HELP_TOPICS: HelpTopic[] = [
@@ -105,5 +106,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     'Keep chats and payments inside iStylist so you are protected.',
     'Do not share phone numbers or bank details in chat.',
     'Use Report on a profile, event or message if something feels wrong, and set an emergency contact in Safety settings.',
+  ] },
+  { id: 'delete-account', audience: 'both', title: 'How do I delete my account?', link: '/delete-account', steps: [
+    'Open Settings and tap Delete Account. Enter your password to confirm.',
+    'First finish or cancel any open bookings, deliver or cancel shop orders, hold or cancel events with sold tickets, and withdraw your wallet balance. The delete screen lists anything still open and the button stays off until it is clear.',
+    'When you delete, your services, shop items, events and posts are removed and you no longer appear in search or anywhere on iStylist. Payment and dispute records we must keep stay on file.',
+    'Cannot sign in? Email support@istylist.online from your account email with the subject: Delete my account.',
   ] },
 ];
