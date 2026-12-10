@@ -32,6 +32,12 @@ export default function Settings() {
   const { logout, user } = useAuth();
   const { colors } = useTheme();
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleteBlockers, setDeleteBlockers] = useState<any[]>([]);
+  const openDeleteModal = () => {
+    setDeleteBlockers([]);
+    setDeleteModalVisible(true);
+    apiService.get<any>('/me/delete-check').then((r) => setDeleteBlockers(r?.blockers || [])).catch(() => {});
+  };
   const [deletingAccount, setDeletingAccount] = useState(false);
   const isProvider = user?.role === 'provider' || user?.role_raw === 'stylist';
   const [consultationLoading, setConsultationLoading] = useState(false);
@@ -159,6 +165,12 @@ export default function Settings() {
         message: err?.message,
         friendlyMessage: err?.friendlyMessage,
       });
+      const blockers = err?.response?.data?.detail?.blockers;
+      if (Array.isArray(blockers)) {
+        setDeleteBlockers(blockers);
+        Alert.alert('Finish these first', blockers.map((b: any) => `• ${b.label}${b.count > 1 ? ` (${b.count})` : ''}`).join('\n'));
+        return;
+      }
       Alert.alert('Delete failed', err?.friendlyMessage || 'We could not delete your account right now.');
     } finally {
       setDeletingAccount(false);
@@ -175,7 +187,7 @@ export default function Settings() {
         { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications') },
         { icon: 'heart-outline', label: 'Saved Providers', onPress: () => router.push('/favorites') },
         { icon: 'ban-outline', label: 'Blocked Users', onPress: () => router.push('/settings/blocked-users') },
-        { icon: 'trash-outline', label: 'Delete Account', onPress: () => setDeleteModalVisible(true), isDanger: true },
+        { icon: 'trash-outline', label: 'Delete Account', onPress: openDeleteModal, isDanger: true },
       ],
     },
     {
@@ -288,6 +300,19 @@ export default function Settings() {
             <Text style={[styles.modalText, { color: colors.textSecondary }]}>
               This action permanently removes your account and connected profile data. Enter your password to confirm.
             </Text>
+            {deleteBlockers.length > 0 && (
+              <View style={{ borderWidth: 1, borderColor: '#F59E0B', backgroundColor: '#FFFBEB', borderRadius: 10, padding: 10, marginBottom: 12 }}>
+                <Text style={{ fontWeight: '700', color: '#78350F', marginBottom: 4 }}>Finish these first:</Text>
+                {deleteBlockers.map((b: any) => (
+                  <Text key={b.key} style={{ color: '#78350F', marginBottom: 4 }}>
+                    • {b.label}{b.count > 1 ? ` (${b.count})` : ''}{'\n'}<Text style={{ fontSize: 12 }}>{b.hint}</Text>
+                  </Text>
+                ))}
+              </View>
+            )}
+            <Text style={{ color: colors.textSecondary, fontSize: 12, marginBottom: 8 }}>
+              Your services, shop items, events and posts are removed from iStylist when you delete.
+            </Text>
             <PasswordTextInput
               value={deletePassword}
               onChangeText={setDeletePassword}
@@ -306,7 +331,7 @@ export default function Settings() {
               <TouchableOpacity
                 style={[styles.modalButton, styles.modalDangerButton, { backgroundColor: colors.error }]}
                 onPress={handleDeleteAccount}
-                disabled={deletingAccount}
+                disabled={deletingAccount || deleteBlockers.length > 0}
               >
                 {deletingAccount ? (
                   <ActivityIndicator color="#fff" />
