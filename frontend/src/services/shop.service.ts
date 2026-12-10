@@ -529,6 +529,7 @@ export const shopService = {
   async createOrder(input: {
     customer_auth_id?: string;
     items: { product_id: number; quantity: number; listing_id?: number }[];
+    bundles?: { bundle_id: number; quantity: number }[];
     payment_reference?: string;
     payment_status?: string;
     subtotal?: number;
@@ -574,6 +575,7 @@ export const shopService = {
     guest_phone: string;
     shipping_address: string;
     items: { product_id: number; quantity: number; listing_id?: number }[];
+    bundles?: { bundle_id: number; quantity: number }[];
     callback_url: string;
   }): Promise<{ order_id: number; access_token: string; total_amount: number; authorization_url: string; reference: string }> {
     return apiService.post("/shop/guest-orders", input);

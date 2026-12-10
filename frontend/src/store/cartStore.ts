@@ -11,10 +11,12 @@ export interface CartLine {
   image: string | null;
   quantity: number;
   stylistAuthId: string;
+  bundleId?: number; // a bundle line: one price for several products from one seller
+  bundleItems?: string;
 }
 
-export const getCartLineKey = (line: Pick<CartLine, 'productId' | 'sellerId' | 'sellerListingId'>) =>
-  `${line.productId}:${line.sellerListingId ?? line.sellerId ?? 'legacy'}`;
+export const getCartLineKey = (line: Pick<CartLine, 'productId' | 'sellerId' | 'sellerListingId'> & { bundleId?: number }) =>
+  line.bundleId ? `bundle:${line.bundleId}` : `${line.productId}:${line.sellerListingId ?? line.sellerId ?? 'legacy'}`;
 
 interface CartState {
   lines: CartLine[];

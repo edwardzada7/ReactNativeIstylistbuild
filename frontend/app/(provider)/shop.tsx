@@ -626,6 +626,14 @@ export default function ProviderShop() {
               Payouts
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.secondaryAction, { borderColor: colors.border }]}
+            onPress={() => router.push("/(provider)/shop-bundles" as any)}
+          >
+            <Text style={[styles.secondaryActionText, { color: colors.text }]}>
+              Bundles
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
       <View style={styles.tabs}>
