@@ -1,0 +1,33 @@
+# One-off: installs expo-speech (the voice for the guided tour) with the right version for this Expo SDK,
+# and commits the updated package.json and yarn.lock back to this branch. Runs only for the install-expo-speech branch.
+name: Install expo-speech
+on:
+  push:
+    branches: [install-expo-speech]
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies and add expo-speech
+        working-directory: frontend
+        run: |
+          corepack enable
+          yarn install --frozen-lockfile
+          npx expo install expo-speech
+      - name: Commit the result
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git diff --quiet -- frontend/package.json frontend/yarn.lock; then
+            echo "Nothing changed (expo-speech may already be installed)."
+          else
+            git add frontend/package.json frontend/yarn.lock
+            git commit -m "Add expo-speech for the guided tour voice"
+            git push
+          fi
