@@ -484,9 +484,7 @@ export default function Home() {
                 <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button" accessibilityLabel={`Your username is ${myUsername}. Open profile`}>
                   <Text style={[styles.subGreeting, { color: colors.primary, fontWeight: '700' }]} numberOfLines={1}>@{myUsername}</Text>
                 </TouchableOpacity>
-              ) : (
-                <Text style={[styles.subGreeting, { color: colors.textSecondary }]} numberOfLines={1}>Book Beauty, Lifestyle & Event Services</Text>
-              )}
+              ) : null}
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -520,6 +518,16 @@ export default function Home() {
               <Ionicons name="person-circle-outline" size={26} color={colors.text} />
             </TouchableOpacity>
           </View>
+        </View>
+        {/* Full-width line so the tagline is never cut off by the icon buttons */}
+        <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          {isAuthenticated ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}1A` }} accessibilityLabel="Account type: Customer">
+              <Ionicons name="bag-handle-outline" size={12} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '700' }}>Customer</Text>
+            </View>
+          ) : null}
+          <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm, flexShrink: 1 }}>Book Beauty, Lifestyle & Event Services</Text>
         </View>
         <UsernamePrompt profilePath="/(tabs)/profile" />
         <View style={{ paddingHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
