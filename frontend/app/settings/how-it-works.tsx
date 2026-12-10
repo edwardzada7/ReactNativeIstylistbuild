@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -64,6 +64,14 @@ export default function HowItWorks() {
                       <Text style={{ color: colors.textSecondary, flex: 1, lineHeight: 21 }}>{s}</Text>
                     </View>
                   ))}
+                  {t.link ? (
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(`${String(process.env.EXPO_PUBLIC_API_BASE_URL || 'https://updatedistylistbeauty-marketplace-production.up.railway.app/api').replace(/\/api\/?$/, '')}${t.link}`)}
+                      accessibilityRole="link"
+                    >
+                      <Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Read the full account deletion process</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               ) : null}
             </View>
