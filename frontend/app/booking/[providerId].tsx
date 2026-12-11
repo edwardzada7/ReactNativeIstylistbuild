@@ -45,10 +45,11 @@ export default function CreateBooking() {
   const { colors } = useTheme();
   const party = usePartyDraft();
   const partyMember = party.addingFor ? party.members.find((m) => m.key === party.addingFor) : null;
-  const { providerId, serviceId, serviceIds } = useLocalSearchParams<{
+  const { providerId, serviceId, serviceIds, bundleId } = useLocalSearchParams<{
     providerId: string;
     serviceId?: string;
     serviceIds?: string;
+    bundleId?: string;
   }>();
 
   const [provider, setProvider] = useState<Provider | null>(null);
@@ -181,14 +182,19 @@ export default function CreateBooking() {
         const first = preselected || profile.services[0];
         const wanted = String(serviceIds || '').split(',').filter((x) => profile.services.some((sv) => String(sv.id) === x));
         setSelectedIds(wanted.length ? wanted : first ? [String(first.id)] : []);
-        apiService.get<any>(`/providers/${providerId}/bundles`).then((b) => setBundles(Array.isArray(b) ? b : [])).catch(() => setBundles([]));
+        apiService.get<any>(`/providers/${providerId}/bundles`).then((b) => {
+          const list = Array.isArray(b) ? b : [];
+          setBundles(list);
+          // arrived by tapping a package: keep the package price
+          if (bundleId) { const hit = list.find((x: any) => String(x.id) === String(bundleId)); if (hit) setBundle(hit); }
+        }).catch(() => setBundles([]));
       } catch (err: any) {
         setError(err?.friendlyMessage || 'Could not load this provider.');
       } finally {
         setLoading(false);
       }
     })();
-  }, [providerId, serviceId, serviceIds]);
+  }, [providerId, serviceId, serviceIds, bundleId]);
 
   useEffect(() => {
     if (provider?.provider_type !== 'creator' || !provider.user_id) return;

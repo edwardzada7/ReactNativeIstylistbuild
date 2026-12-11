@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { measureTourTarget, Rect } from './tourTargets';
 import { Ionicons } from '@expo/vector-icons';
@@ -149,6 +149,17 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   const insets = useSafeAreaInsets();
   const [rect, setRect] = useState<Rect | null>(null);
   const [hint, setHint] = useState('');
+  // The tour sits in its own window that starts at the very top of the screen, while the measured buttons are
+  // counted from below the status bar. oy is that difference, so rings land exactly on the buttons.
+  const [oy, setOy] = useState(Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0);
+  const [boxH, setBoxH] = useState(0);
+  const boxRef = React.useRef<View>(null);
+  const onBox = (e: any) => {
+    setBoxH(e.nativeEvent.layout.height);
+    boxRef.current?.measureInWindow((_x: number, y: number) => {
+      if (y < -1) setOy(Math.round(-y));
+    });
+  };
   useEffect(() => {
     setRect(null);
     if (!visible || role === 'creator') return undefined;
@@ -191,13 +202,13 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => close()}>
       {rect ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <View style={[styles.dim, { top: 0, left: 0, right: 0, height: Math.max(0, rect.y - 6) }]} />
-          <View style={[styles.dim, { top: rect.y + rect.h + 6, left: 0, right: 0, bottom: 0 }]} />
-          <View style={[styles.dim, { top: rect.y - 6, left: 0, width: Math.max(0, rect.x - 6), height: rect.h + 12 }]} />
-          <View style={[styles.dim, { top: rect.y - 6, left: rect.x + rect.w + 6, right: 0, height: rect.h + 12 }]} />
-          <View pointerEvents="none" style={[styles.ring, { top: rect.y - 6, left: rect.x - 6, width: rect.w + 12, height: rect.h + 12 }]} />
-          <View style={[styles.tip, { backgroundColor: colors.surface }, rect.y > H / 2 ? { bottom: H - rect.y + 22 } : { top: rect.y + rect.h + 22 }]}>
+        <View ref={boxRef} onLayout={onBox} style={StyleSheet.absoluteFill} pointerEvents="box-none" collapsable={false}>
+          <View style={[styles.dim, { top: 0, left: 0, right: 0, height: Math.max(0, rect.y + oy - 6) }]} />
+          <View style={[styles.dim, { top: rect.y + oy + rect.h + 6, left: 0, right: 0, bottom: 0 }]} />
+          <View style={[styles.dim, { top: rect.y + oy - 6, left: 0, width: Math.max(0, rect.x - 6), height: rect.h + 12 }]} />
+          <View style={[styles.dim, { top: rect.y + oy - 6, left: rect.x + rect.w + 6, right: 0, height: rect.h + 12 }]} />
+          <View pointerEvents="none" style={[styles.ring, { top: rect.y + oy - 6, left: rect.x - 6, width: rect.w + 12, height: rect.h + 12 }]} />
+          <View style={[styles.tip, { backgroundColor: colors.surface }, rect.y + oy > (boxH || H + oy) / 2 ? { bottom: (boxH || H + oy) - (rect.y + oy) + 22 } : { top: rect.y + oy + rect.h + 22 }]}>
             <Text style={[styles.hint, { color: Colors.primary }]}>{hint}</Text>
             <Text style={[styles.title, { color: colors.text, fontSize: FontSizes.lg }]}>{s.title}</Text>
             <Text style={[styles.body, { color: colors.textSecondary, marginBottom: Spacing.sm }]}>{s.body}</Text>
