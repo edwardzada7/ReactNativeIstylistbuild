@@ -480,7 +480,7 @@ export default function Home() {
             <BrandLogo size={40} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.greeting, { color: colors.text }]} numberOfLines={1}>Hi, {user?.full_name?.trim().split(/\s+/)[0] || 'there'} 👋</Text>
-              <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
+              <LiveClock style={[styles.subGreeting, { color: colors.text, fontWeight: '800' }] as any} />
               {myUsername ? (
                 <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button" accessibilityLabel={`Your username is ${myUsername}. Open profile`}>
                   <Text style={[styles.subGreeting, { color: colors.primary, fontWeight: '700' }]} numberOfLines={1}>@{myUsername}</Text>

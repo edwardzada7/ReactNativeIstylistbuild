@@ -1,5 +1,4 @@
 import { CreatorCalendar } from '../../src/components/creator/CreatorCalendar';
-import { LearnCard } from '../../src/components/onboarding/LearnCard';
 import { UsernameShowcase } from '../../src/components/profile/UsernameShowcase';
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
@@ -602,7 +601,6 @@ export default function ProviderDashboard() {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
         }
       >
-        <LearnCard role="provider" />
         <View style={styles.header}>
           <View style={styles.titleWrap}>
             <BrandLogo size={36} />
@@ -617,7 +615,7 @@ export default function ProviderDashboard() {
                   </View>
                 ) : null}
               </View>
-              <LiveClock style={[styles.subGreeting, { color: colors.textSecondary }] as any} />
+              <LiveClock style={[styles.subGreeting, { color: colors.text, fontWeight: '800' }] as any} />
             </View>
           </View>
           <View style={styles.headerActions}>

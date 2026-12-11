@@ -57,6 +57,8 @@ export default function ProviderProfile() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  // A package picked here keeps its own price (not the sum of its services)
+  const [selectedBundleId, setSelectedBundleId] = useState<string | null>(null);
   const [bundles, setBundles] = useState<any[]>([]);
   const [coverImageError, setCoverImageError] = useState(false);
   const [consultation, setConsultation] = useState<Provider['consultation'] | null>(null);
@@ -138,7 +140,7 @@ export default function ProviderProfile() {
     }
     router.push({
       pathname: '/booking/[providerId]',
-      params: { providerId: provider.id, serviceId: selectedServiceIds[0], serviceIds: selectedServiceIds.join(',') },
+      params: { providerId: provider.id, serviceId: selectedServiceIds[0], serviceIds: selectedServiceIds.join(','), ...(selectedBundleId ? { bundleId: selectedBundleId } : {}) },
     });
   };
 
@@ -451,8 +453,8 @@ export default function ProviderProfile() {
             {bundles.length > 0 && bundles.map((b) => (
               <TouchableOpacity
                 key={`bundle-${b.id}`}
-                style={[styles.serviceRow, { borderColor: Colors.primary }]}
-                onPress={() => setSelectedServiceIds((b.service_ids || []).map((x: any) => String(x)))}
+                style={[styles.serviceRow, { borderColor: Colors.primary }, selectedBundleId === String(b.id) && styles.serviceRowSelected]}
+                onPress={() => { setSelectedServiceIds((b.service_ids || []).map((x: any) => String(x))); setSelectedBundleId(String(b.id)); }}
                 accessibilityRole="button"
                 accessibilityLabel={`Package ${b.name}`}
               >
@@ -476,7 +478,7 @@ export default function ProviderProfile() {
                     selectedServiceIds.includes(service.id) && styles.serviceRowSelected,
                     { borderColor: selectedServiceIds.includes(service.id) ? Colors.primary : colors.border },
                   ]}
-                  onPress={() => setSelectedServiceIds((cur) => (cur.includes(service.id) ? cur.filter((x) => x !== service.id) : [...cur, service.id]))}
+                  onPress={() => { setSelectedBundleId(null); setSelectedServiceIds((cur) => (cur.includes(service.id) ? cur.filter((x) => x !== service.id) : [...cur, service.id])); }}
                   accessibilityRole="button"
                   accessibilityLabel={`Select ${service.name}`}
                 >
