@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markTipSeen, tipSeen } from '../../utils/tips';
 import { TOURS } from '../../content/tourContent';
 import TourScene from './TourScene';
+import { consumeTour, onTourRequest } from './tourBus';
 
 // Voice is optional: it needs the expo-speech package. Without it the speaker button is simply hidden.
 let Speech: any = null;
@@ -28,7 +29,8 @@ const snoozed = new Set<string>();
 const dismissedNow = new Set<string>();
 const deviceKey = (group: string) => `@istylist_tour_never_${group}`;
 
-type Step = { scene: string; title: string; body: string; say: string };
+type StepTarget = { tab?: number; key?: string; label: string };
+export type Step = { scene: string; title: string; body: string; say: string; target?: StepTarget };
 
 // Which real button each step points at: a bottom tab (0-4, left to right) or a registered on-screen target.
 // Steps with no entry show the picture card instead.
@@ -84,15 +86,17 @@ interface Props {
   /** Set to true to open it on demand (Settings). Otherwise it opens once, the first time. */
   open?: boolean;
   onClose?: () => void;
+  /** Custom steps (a guide for one screen). It never changes the main tour's "seen" state. */
+  steps?: Step[];
 }
 
-export function AppTour({ role, open, onClose }: Props) {
+export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   const { user } = useAuth();
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
   const [i, setI] = useState(0);
   const [never, setNever] = useState(false);
-  const steps: Step[] = role === 'creator' ? CREATOR_STEPS : TOURS[role === 'provider' ? 'provider' : 'customer'].map((t) => ({ scene: t.scene, title: t.title, body: t.text, say: t.say }));
+  const steps: Step[] = customSteps ? customSteps : role === 'creator' ? CREATOR_STEPS : TOURS[role === 'provider' ? 'provider' : 'customer'].map((t) => ({ scene: t.scene, title: t.title, body: t.text, say: t.say }));
   const [voice, setVoice] = useState(false);
   // Providers and creators share one flag, so a changed provider type can't bring the tour back
   const group = role === 'customer' ? 'customer' : 'provider';
@@ -113,6 +117,15 @@ export function AppTour({ role, open, onClose }: Props) {
   }, [user?.auth_id, id, group, role, open]);
 
   useEffect(() => { if (open) { setI(0); setVisible(true); } }, [open]);
+
+  // "App tour" pressed on another screen: it comes here (the home screen) and starts from the first step.
+  useEffect(() => {
+    if (customSteps || open !== undefined) return undefined;
+    const g = group === 'customer' ? 'customer' : 'provider';
+    const start = () => { if (consumeTour(g)) { setNever(false); setI(0); setVisible(true); } };
+    start();
+    return onTourRequest(() => setTimeout(start, 350));
+  }, [customSteps, open, role, group]);
 
   // Voice: stop, wait a moment (so the stop never cuts the new line), then read sentence by sentence.
   useEffect(() => {
@@ -139,7 +152,7 @@ export function AppTour({ role, open, onClose }: Props) {
   useEffect(() => {
     setRect(null);
     if (!visible || role === 'creator') return undefined;
-    const t = TARGETS[role === 'provider' ? 'provider' : 'customer'][steps[i]?.scene];
+    const t = steps[i]?.target || (customSteps ? undefined : TARGETS[role === 'provider' ? 'provider' : 'customer'][steps[i]?.scene]);
     if (!t) return undefined;
     let alive = true;
     if (t.tab !== undefined) {
@@ -161,7 +174,9 @@ export function AppTour({ role, open, onClose }: Props) {
   const close = (forever = false) => {
     setVisible(false);
     if (Speech) Speech.stop();
-    if (forever || never || open) {
+    if (customSteps) {
+      // a single-screen guide: nothing to remember
+    } else if (forever || never || open) {
       dismissedNow.add(group);
       void markTipSeen(user?.auth_id, id);
       void AsyncStorage.setItem(deviceKey(group), '1').catch(() => undefined);

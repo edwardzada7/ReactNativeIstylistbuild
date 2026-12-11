@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { setTourTarget } from '../../src/components/onboarding/tourTargets';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -139,7 +140,7 @@ export default function ProviderWallet() {
         <View style={[styles.balanceCard, { backgroundColor: colors.surface }]}>
           <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>Available Balance</Text>
           <Text style={[styles.balanceValue, { color: colors.text }]}>{formatCurrency(stats.availableBalance)}</Text>
-          <TouchableOpacity
+          <TouchableOpacity ref={setTourTarget('withdraw') as any} collapsable={false}
             style={[styles.withdrawButton, { backgroundColor: colors.surfaceLight }]}
             onPress={() => router.push('/(provider)/withdraw')}
             accessibilityRole="button"

@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
-import { AppTour } from './AppTour';
+import { requestTour } from './tourBus';
 
 // Always-visible shortcut to the guided tour and the "How to use iStylist" guide.
 export function LearnCard({ role }: { role: 'customer' | 'provider' }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [n, setN] = useState(0);
+  // The tour always plays on the home screen, where every highlighted button is on screen.
+  const startTour = () => {
+    requestTour(role);
+    router.replace((role === 'provider' ? '/(provider)/dashboard' : '/(tabs)') as any);
+  };
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: Colors.primary }]}>
       <Text style={[styles.title, { color: colors.text }]}>New to iStylist?</Text>
@@ -19,7 +22,7 @@ export function LearnCard({ role }: { role: 'customer' | 'provider' }) {
         {role === 'provider' ? 'Learn how to set up, get bookings and get paid.' : 'Learn how to find, book and pay with confidence.'}
       </Text>
       <View style={styles.row}>
-        <TouchableOpacity style={[styles.btn, { backgroundColor: Colors.primary }]} onPress={() => { setN((x) => x + 1); setOpen(true); }} accessibilityRole="button" accessibilityLabel="Start the app tour">
+        <TouchableOpacity style={[styles.btn, { backgroundColor: Colors.primary }]} onPress={startTour} accessibilityRole="button" accessibilityLabel="Start the app tour">
           <Ionicons name="play-circle" size={20} color="#fff" />
           <Text style={styles.btnText}>App tour</Text>
         </TouchableOpacity>
@@ -28,7 +31,6 @@ export function LearnCard({ role }: { role: 'customer' | 'provider' }) {
           <Text style={[styles.btnText, { color: Colors.primary }]}>How to use iStylist</Text>
         </TouchableOpacity>
       </View>
-      {open ? <AppTour key={n} role={role} open onClose={() => setOpen(false)} /> : null}
     </View>
   );
 }

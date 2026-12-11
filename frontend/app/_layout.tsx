@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlobalHelp } from '../src/components/onboarding/GlobalHelp';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -98,6 +99,7 @@ function AppShell() {
           <Stack.Screen name="(admin)" />
         </Stack>
         <BookingPrompts />
+        <GlobalHelp />
         <SeasonEffects />
         </ThemeProvider>
       </SeasonThemeProvider>
