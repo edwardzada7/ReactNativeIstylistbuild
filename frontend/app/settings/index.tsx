@@ -1,4 +1,5 @@
 import { PasswordTextInput } from '../../src/components/common/PasswordTextInput';
+import { requestTour } from '../../src/components/onboarding/tourBus';
 import React, { useEffect, useState } from 'react';
 import { clearAccountStorage } from '../../src/utils/clearStorage';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, ActivityIndicator, Switch, TextInput } from 'react-native';
@@ -10,7 +11,6 @@ import { useRouter } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { BrandLogo } from '../../src/components/branding';
 import { useAuth } from '../../src/contexts/AuthContext';
-import { AppTour } from '../../src/components/onboarding/AppTour';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { supabase } from '../../src/lib/supabase';
 import { apiService } from '../../src/services/api';
@@ -27,7 +27,6 @@ import { formatCurrency } from '../../src/utils/currency';
  */
 export default function Settings() {
   const router = useRouter();
-  const [tourOpen, setTourOpen] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
   const { logout, user } = useAuth();
   const { colors } = useTheme();
@@ -182,7 +181,7 @@ export default function Settings() {
       title: 'Account',
       items: [
         { icon: 'person-outline', label: 'Edit Profile', onPress: () => router.push('/settings/edit-profile') },
-        { icon: 'compass-outline', label: 'App tour', onPress: () => setTourOpen(true) },
+        { icon: 'compass-outline', label: 'App tour', onPress: () => { requestTour(isProvider ? 'provider' : 'customer'); router.replace((isProvider ? '/(provider)/dashboard' : '/(tabs)') as any); } },
         { icon: 'lock-closed-outline', label: 'Change Password', onPress: () => router.push('/settings/change-password') },
         { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications') },
         { icon: 'heart-outline', label: 'Saved Providers', onPress: () => router.push('/favorites') },
@@ -204,7 +203,6 @@ export default function Settings() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <AppTour role={isProvider ? (isCreator ? 'creator' : 'provider') : 'customer'} open={tourOpen} onClose={() => setTourOpen(false)} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="arrow-back" size={24} color={colors.text} />

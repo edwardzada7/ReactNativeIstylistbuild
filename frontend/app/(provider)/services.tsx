@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { setTourTarget } from '../../src/components/onboarding/tourTargets';
 import {
   View,
   Text,
@@ -212,7 +213,7 @@ export default function ProviderServices() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>My Services</Text>
-        <TouchableOpacity
+        <TouchableOpacity ref={setTourTarget('addservice') as any} collapsable={false}
           style={[styles.addButton, { backgroundColor: colors.surface }]}
           onPress={openAddModal}
           accessibilityRole="button"

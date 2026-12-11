@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { setTourTarget } from '../../src/components/onboarding/tourTargets';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -127,7 +128,7 @@ function CustomerWallet() {
         <View style={[styles.balanceCard, { backgroundColor: colors.primary }]}>
           <Text style={[styles.balanceLabel, { color: colors.text, opacity: 0.85 }]}>Current Balance</Text>
           <Text style={[styles.balanceValue, { color: colors.text }]}>{formatCurrency(stats.currentBalance)}</Text>
-          <TouchableOpacity
+          <TouchableOpacity ref={setTourTarget('topup') as any} collapsable={false}
             style={[styles.topUpButton, { backgroundColor: 'rgba(255,255,255,0.2)' }]}
             onPress={() => router.push('/wallet/topup')}
             accessibilityRole="button"
