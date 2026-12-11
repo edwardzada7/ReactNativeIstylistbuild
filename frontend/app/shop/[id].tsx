@@ -17,6 +17,7 @@ import { ProductReview } from '../../src/types';
 import { chatService } from '../../src/services/chat.service';
 import { providerService } from '../../src/services/provider.service';
 import { ReturnPolicyCard } from '../../src/components/shop/ReturnPolicyCard';
+import { DeliveryEstimate } from '../../src/components/shop/DeliveryEstimate';
 
 export default function ProductDetail() {
   const router = useRouter();
@@ -307,6 +308,7 @@ export default function ProductDetail() {
         )}
         <Text style={[styles.name, { color: colors.text }]}>{product.name}</Text>
         <Text style={[styles.price, { color: Colors.primary }]}>{formatCurrency(product.price)}</Text>
+        <DeliveryEstimate productId={product.id} />
         <Text style={[styles.seller, { color: colors.textSecondary }]}>
           Sold by {product.seller_name || (product.seller_type ? product.seller_type.replace('_', ' ') : 'iStylist Provider')}
         </Text>
