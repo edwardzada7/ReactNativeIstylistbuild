@@ -4,6 +4,7 @@ import {
   View,
   Text,
   StyleSheet,
+  Platform,
   FlatList,
   TouchableOpacity,
   Image as RNImage,
@@ -388,8 +389,8 @@ export default function Feed() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={isProvider ? [] : ['top']}>
       {/* Soft balloon backdrop; the tint keeps posts easy to read in light and dark mode */}
-      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.82 : 0.5 }]} />
+      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={Platform.OS === 'android' ? 8 : 18} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.93 : 0.82 }]} />
       {!isProvider && (
         <View style={styles.header}>
           <View style={styles.titleWrap}>
