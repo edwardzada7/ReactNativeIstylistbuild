@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { LearnCard } from '../../src/components/onboarding/LearnCard';
 import { BuiltBy } from '../../src/components/branding';
 import { joinedLabel } from '../../src/utils/serverTime';
 import { UsernameCard } from '../../src/components/profile/UsernameCard';
@@ -384,6 +385,7 @@ export default function ProviderProfile() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <LearnCard role="provider" />
         <View style={styles.profileHeader}>
           <TouchableOpacity onPress={handleAvatarPress} accessibilityRole="button" accessibilityLabel="Update profile image">
             <View style={[styles.avatarContainer, { backgroundColor: colors.surface, overflow: 'visible' }]}>

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { measureTourTarget, Rect } from './tourTargets';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../common';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/theme';
@@ -27,6 +29,46 @@ const dismissedNow = new Set<string>();
 const deviceKey = (group: string) => `@istylist_tour_never_${group}`;
 
 type Step = { scene: string; title: string; body: string; say: string };
+
+// Which real button each step points at: a bottom tab (0-4, left to right) or a registered on-screen target.
+// Steps with no entry show the picture card instead.
+const TAB_COUNT = 5;
+const TARGETS: Record<string, Record<string, { tab?: number; key?: string; label: string }>> = {
+  customer: {
+    search: { key: 'search', label: 'Tap here to search' },
+    calendar: { tab: 1, label: 'Your bookings live here' },
+    group: { key: 'group', label: 'Start a group booking here' },
+    wallet: { tab: 4, label: 'Your wallet' },
+  },
+  provider: {
+    booking: { tab: 1, label: 'New bookings appear here' },
+    wallet: { tab: 4, label: 'Your earnings land here' },
+    shop: { tab: 3, label: 'Open your shop here' },
+  },
+};
+
+// Speak one sentence at a time with the best installed voice: much smoother than one long utterance.
+let cachedVoice: string | undefined;
+async function pickVoice(): Promise<string | undefined> {
+  if (cachedVoice !== undefined || !Speech?.getAvailableVoicesAsync) return cachedVoice;
+  try {
+    const list: any[] = await Speech.getAvailableVoicesAsync();
+    const score = (v: any) => {
+      const lang = String(v.language || '').replace('_', '-').toLowerCase();
+      let n = 0;
+      if (lang === 'en-ng') n += 6; else if (lang === 'en-gb') n += 4; else if (lang.startsWith('en')) n += 2; else return -1;
+      if (v.quality === 'Enhanced') n += 3;
+      if (/network|neural|natural/i.test(`${v.identifier} ${v.name}`)) n += 2;
+      return n;
+    };
+    const best = list.map((v) => ({ v, n: score(v) })).filter((x) => x.n >= 0).sort((a, b) => b.n - a.n)[0];
+    cachedVoice = best?.v?.identifier || '';
+  } catch {
+    cachedVoice = '';
+  }
+  return cachedVoice;
+}
+const splitSentences = (t: string) => (t.match(/[^.!?]+[.!?]*/g) || [t]).map((x) => x.trim()).filter(Boolean);
 
 const CREATOR_STEPS: Step[] = [
   { scene: 'feed', title: 'Build your media kit', body: 'Add your Instagram, TikTok and YouTube links, follower counts and portfolio. Clients see it on your profile before they book.', say: 'Build your media kit. Add your Instagram, TikTok and YouTube links, follower counts and portfolio. Clients see it on your profile before they book.' },
@@ -72,14 +114,49 @@ export function AppTour({ role, open, onClose }: Props) {
 
   useEffect(() => { if (open) { setI(0); setVisible(true); } }, [open]);
 
-  // Finishing the tour or ticking "Don't show again" hides it for good. Skip alone hides it until the app is reopened.
+  // Voice: stop, wait a moment (so the stop never cuts the new line), then read sentence by sentence.
   useEffect(() => {
     if (!Speech) return undefined;
     Speech.stop();
-    if (visible && voice) Speech.speak(steps[i]?.say || '', { language: 'en-NG', rate: 0.95 });
-    return () => Speech.stop();
+    if (!visible || !voice) return undefined;
+    let alive = true;
+    const timer = setTimeout(async () => {
+      const v = await pickVoice();
+      if (!alive) return;
+      splitSentences(steps[i]?.say || '').forEach((sentence) => {
+        Speech.speak(sentence, { language: 'en-GB', rate: 0.9, pitch: 1.0, ...(v ? { voice: v } : {}) });
+      });
+    }, 250);
+    return () => { alive = false; clearTimeout(timer); Speech.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, voice, visible]);
+
+  // Spotlight: find the real button for this step. If it can't be found, the picture card is shown instead.
+  const { width: W, height: H } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [rect, setRect] = useState<Rect | null>(null);
+  const [hint, setHint] = useState('');
+  useEffect(() => {
+    setRect(null);
+    if (!visible || role === 'creator') return undefined;
+    const t = TARGETS[role === 'provider' ? 'provider' : 'customer'][steps[i]?.scene];
+    if (!t) return undefined;
+    let alive = true;
+    if (t.tab !== undefined) {
+      const bottomInset = Math.max(insets.bottom, 24);
+      const barH = 60 + bottomInset;
+      setHint(t.label);
+      setRect({ x: (W / TAB_COUNT) * t.tab + 4, y: H - barH + 2, w: W / TAB_COUNT - 8, h: 56 });
+    } else if (t.key) {
+      const tryMeasure = (n: number) => measureTourTarget(t.key as string).then((r) => {
+        if (!alive) return;
+        if (r && r.y >= 0 && r.y + r.h <= H) { setHint(t.label); setRect(r); } else if (n > 0) setTimeout(() => tryMeasure(n - 1), 200);
+      });
+      tryMeasure(5);
+    }
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, visible, role, W, H]);
 
   const close = (forever = false) => {
     setVisible(false);
@@ -97,7 +174,37 @@ export function AppTour({ role, open, onClose }: Props) {
   const s = steps[i];
   const last = i === steps.length - 1;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => close()}>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => close()}>
+      {rect ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          <View style={[styles.dim, { top: 0, left: 0, right: 0, height: Math.max(0, rect.y - 6) }]} />
+          <View style={[styles.dim, { top: rect.y + rect.h + 6, left: 0, right: 0, bottom: 0 }]} />
+          <View style={[styles.dim, { top: rect.y - 6, left: 0, width: Math.max(0, rect.x - 6), height: rect.h + 12 }]} />
+          <View style={[styles.dim, { top: rect.y - 6, left: rect.x + rect.w + 6, right: 0, height: rect.h + 12 }]} />
+          <View pointerEvents="none" style={[styles.ring, { top: rect.y - 6, left: rect.x - 6, width: rect.w + 12, height: rect.h + 12 }]} />
+          <View style={[styles.tip, { backgroundColor: colors.surface }, rect.y > H / 2 ? { bottom: H - rect.y + 22 } : { top: rect.y + rect.h + 22 }]}>
+            <Text style={[styles.hint, { color: Colors.primary }]}>{hint}</Text>
+            <Text style={[styles.title, { color: colors.text, fontSize: FontSizes.lg }]}>{s.title}</Text>
+            <Text style={[styles.body, { color: colors.textSecondary, marginBottom: Spacing.sm }]}>{s.body}</Text>
+            <View style={styles.dots}>
+              {steps.map((_, n) => <View key={n} style={[styles.dot, { backgroundColor: n === i ? Colors.primary : colors.border }]} />)}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              {Speech ? (
+                <TouchableOpacity onPress={() => setVoice((v) => !v)} accessibilityRole="button" accessibilityLabel={voice ? 'Turn voice off' : 'Read this aloud'}>
+                  <Ionicons name={voice ? 'volume-high' : 'volume-mute-outline'} size={24} color={voice ? Colors.primary : colors.textSecondary} />
+                </TouchableOpacity>
+              ) : null}
+              {!last ? (
+                <TouchableOpacity onPress={() => close()} accessibilityRole="button"><Text style={{ color: colors.textSecondary }}>Skip</Text></TouchableOpacity>
+              ) : null}
+              <View style={{ flex: 1 }}>
+                <Button title={last ? 'Got it' : 'Next'} onPress={() => (last ? close(true) : setI(i + 1))} fullWidth />
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : (
       <View style={styles.backdrop}>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {Speech ? (
@@ -124,11 +231,16 @@ export function AppTour({ role, open, onClose }: Props) {
           ) : null}
         </View>
       </View>
+      )}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  dim: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.6)' },
+  ring: { position: 'absolute', borderRadius: 14, borderWidth: 3, borderColor: Colors.primary },
+  tip: { position: 'absolute', left: Spacing.md, right: Spacing.md, borderRadius: BorderRadius.lg, padding: Spacing.md },
+  hint: { fontSize: 12, fontWeight: '700', textAlign: 'center', marginBottom: 2, textTransform: 'uppercase' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: Spacing.lg },
   card: { borderRadius: BorderRadius.lg, padding: Spacing.lg, alignItems: 'stretch' },
   voiceBtn: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 },
