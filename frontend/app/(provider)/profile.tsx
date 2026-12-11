@@ -28,7 +28,7 @@ import { ProfileAvatar, RatingStars } from '../../src/components/common';
 export default function ProviderProfile() {
   const router = useRouter();
   const { user, logout, refreshUser, updateUser } = useAuth();
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark, toggleTheme, auto, setAuto } = useTheme();
   const [profile, setProfile] = useState<Provider | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -372,6 +372,14 @@ export default function ProviderProfile() {
       isToggle: true, 
       value: isDark,
       onToggle: toggleTheme 
+    },
+    {
+      icon: 'time-outline',
+      label: 'Auto (dark at night)',
+      onPress: () => {},
+      isToggle: true,
+      value: auto,
+      onToggle: setAuto,
     },
   ];
 

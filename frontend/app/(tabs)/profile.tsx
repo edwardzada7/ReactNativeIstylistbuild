@@ -36,7 +36,7 @@ import { ProfileAvatar, withAuthGate } from '../../src/components/common';
 const comingSoon = (feature: string) =>
   Alert.alert('Coming soon', `${feature} is being wired up in a later phase.`);
 
-const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, toggleTheme: () => void) => [
+const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, toggleTheme: () => void, auto: boolean, setAuto: (on: boolean) => void) => [
   {
     section: 'Account',
     items: [
@@ -60,6 +60,14 @@ const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, tog
         isToggle: true, 
         value: isDark,
         onToggle: toggleTheme 
+      },
+      {
+        icon: 'time-outline',
+        label: 'Auto (dark at night)',
+        onPress: () => {},
+        isToggle: true,
+        value: auto,
+        onToggle: setAuto,
       },
     ],
   },
@@ -93,7 +101,7 @@ export default withAuthGate(Profile, {
 function Profile() {
   const router = useRouter();
   const { user, logout, refreshUser, updateUser } = useAuth();
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark, toggleTheme, auto, setAuto } = useTheme();
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadingStats, setLoadingStats] = useState(true);
@@ -400,7 +408,7 @@ function Profile() {
         </View>
 
         {/* Menu Sections */}
-        {menuSections(router, isDark, toggleTheme).map((section, index) => (
+        {menuSections(router, isDark, toggleTheme, auto, setAuto).map((section, index) => (
           <View key={index} style={styles.menuSection}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{section.section}</Text>
             <View style={[styles.menuItems, { backgroundColor: colors.surface }]}>
