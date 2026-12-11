@@ -61,7 +61,7 @@ function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; on
 export default function Feed() {
   const router = useRouter();
   const { user, isProvider } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [feedData, setFeedData] = useState<Post[]>(() => screenCache.get<Post[]>('feed-posts') || []);
   const [loading, setLoading] = useState(() => !screenCache.get('feed-posts'));
   const [refreshing, setRefreshing] = useState(false);
@@ -387,6 +387,9 @@ export default function Feed() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={isProvider ? [] : ['top']}>
+      {/* Soft balloon backdrop; the tint keeps posts easy to read in light and dark mode */}
+      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.82 : 0.5 }]} />
       {!isProvider && (
         <View style={styles.header}>
           <View style={styles.titleWrap}>
