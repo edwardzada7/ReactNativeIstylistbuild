@@ -29,6 +29,7 @@ import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { AppTour } from '../../src/components/onboarding/AppTour';
+import { setTourTarget } from '../../src/components/onboarding/tourTargets';
 import { StarterChecklist } from '../../src/components/onboarding/StarterChecklist';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { providerService } from '../../src/services/provider.service';
@@ -267,7 +268,7 @@ export default function Home() {
   const homeSections: Record<string, React.ReactNode> = {
     group: (
       <>
-        <GroupBookingCard />
+        <View ref={setTourTarget('group')} collapsable={false}><GroupBookingCard /></View>
       </>
     ),
     events: (
@@ -540,6 +541,8 @@ export default function Home() {
 
         {/* Search Bar */}
         <TouchableOpacity
+          ref={setTourTarget('search') as any}
+          collapsable={false}
           style={[styles.searchBar, { backgroundColor: colors.surface }]}
           onPress={() => router.push('/(tabs)/search')}
           accessibilityRole="button"

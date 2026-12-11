@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { LearnCard } from '../../src/components/onboarding/LearnCard';
 import { BuiltBy } from '../../src/components/branding';
 import { joinedLabel } from '../../src/utils/serverTime';
 import { UsernameCard } from '../../src/components/profile/UsernameCard';
@@ -335,6 +336,7 @@ function Profile() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        <LearnCard role="customer" />
         {/* Profile Header */}
         <View style={styles.profileHeader}>
           <TouchableOpacity onPress={handleAvatarPress} accessibilityRole="button" accessibilityLabel="Update profile image">
