@@ -571,9 +571,12 @@ export default function Cart() {
                     {formatCurrency(line.price)}
                   </Text>
                   {line.bundleItems ? (
-                    <Text style={{ color: colors.textSecondary, fontSize: 12 }} numberOfLines={2}>
+                    <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
                       Bundle: {line.bundleItems}
                     </Text>
+                  ) : null}
+                  {line.bundleSaving ? (
+                    <Text style={{ color: '#15803d', fontSize: 12, fontWeight: '600' }}>You save {formatCurrency(line.bundleSaving)}</Text>
                   ) : null}
                   {line.sellerName ? (
                     <Text

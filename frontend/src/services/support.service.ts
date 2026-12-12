@@ -15,6 +15,7 @@ export const supportService = {
     subject: string;
     message: string;
     category: string;
+    attachment_urls?: string[];
   }): Promise<{ status?: string; message?: string }> {
     return await apiService.post('/support/tickets', data);
   },
