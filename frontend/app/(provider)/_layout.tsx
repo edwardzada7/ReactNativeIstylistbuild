@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { FeedTabIcon } from '../../src/components/common/FeedTabIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -52,9 +53,7 @@ export default function ProviderTabsLayout() {
         name="feed"
         options={{
           title: 'Feeds',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="newspaper" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color, size, focused }) => <FeedTabIcon color={color} size={size} focused={focused} />,
         }}
       />
       <Tabs.Screen
