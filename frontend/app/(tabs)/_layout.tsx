@@ -1,5 +1,5 @@
 import { Redirect, Tabs } from 'expo-router';
-import { SparkleTabIcon } from '../../src/components/common/SparkleTabIcon';
+import { FeedTabIcon } from '../../src/components/common/FeedTabIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -60,7 +60,7 @@ export default function TabsLayout() {
         name="feed"
         options={{
           title: 'Feeds',
-          tabBarIcon: ({ size, focused }) => <SparkleTabIcon size={size} focused={focused} />,
+          tabBarIcon: ({ color, size, focused }) => <FeedTabIcon color={color} size={size} focused={focused} />,
         }}
       />
       <Tabs.Screen
