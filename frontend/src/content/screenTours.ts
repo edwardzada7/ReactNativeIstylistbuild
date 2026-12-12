@@ -97,6 +97,9 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   'settings/help': g('Help center', [
     { scene: 'shield', title: 'Get help', text: 'Read answers to common questions, or contact support if you still need help.' },
   ]),
+  'settings/feedback': g('Send feedback', [
+    { scene: 'shield', title: 'Tell us what you think', text: 'Pick a topic, tap the stars, and write your message. We read every one and use it to improve iStylist.' },
+  ]),
   'settings/safety': g('Safety', [
     { scene: 'shield', title: 'Stay safe', text: 'Read our safety tips, add emergency contacts and learn how to report a problem.' },
   ]),

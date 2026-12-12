@@ -28,6 +28,7 @@ import { Booking } from '../../src/types';
 import { CreatorProject } from '../../src/components/creator/CreatorProject';
 import { SafetyPanel, inSafetyWindow } from '../../src/components/safety/SafetyPanel';
 import { PlacedAt } from '../../src/components/common/LiveClock';
+import { RatingPrompt } from '../../src/components/feedback/RatingPrompt';
 
 // Matches web's formatDate exactly (booking_date is "YYYY-MM-DD").
 function formatDate(dateStr?: string) {
@@ -576,6 +577,10 @@ export default function BookingDetails() {
               style={styles.actionSpacing}
             />
           )}
+
+          {!isProvider && booking.status === 'completed' ? (
+            <RatingPrompt refType="booking" refId={booking.id} kind="booking" title="How was your booking experience?" />
+          ) : null}
 
           {canRebook && !isProvider && (
             <Button
