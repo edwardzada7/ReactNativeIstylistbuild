@@ -11,6 +11,7 @@ import { ProfileAvatar } from '../../../src/components/common';
 import { ReasonModal } from '../../../src/components/shop/ReasonModal';
 import { mediaService } from '../../../src/services/media.service';
 import { formatCurrency } from '../../../src/utils/currency';
+import { RatingPrompt } from '../../../src/components/feedback/RatingPrompt';
 import { DropshipTracker } from '../../../src/components/shop/DropshipTracker';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../../src/constants/theme';
 
@@ -108,6 +109,7 @@ export default function OrderDetails() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={Colors.primary} />}
         >
           {!isSeller ? <DropshipTracker orderId={order.id} onChanged={() => load()} /> : null}
+          {!isSeller && status === 'delivered' ? <RatingPrompt refType="shop_order" refId={order.id} kind="order" title="How was this order?" /> : null}
           <View style={[styles.card, { backgroundColor: colors.surface }]}>
             <View style={styles.spaceBetween}>
               <Text style={[styles.sectionTitle, { color: colors.text }]}>Status</Text>
