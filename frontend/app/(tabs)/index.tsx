@@ -565,6 +565,15 @@ export default function Home() {
             returnKeyType="search"
             onSubmitEditing={() => { const q = aiQuery.trim(); if (q.length >= 2) router.push({ pathname: '/(tabs)/search', params: { ai: q } } as any); }}
           />
+          <TouchableOpacity
+            onPress={() => { const q = aiQuery.trim(); if (q.length >= 2) router.push({ pathname: '/(tabs)/search', params: { ai: q } } as any); }}
+            disabled={aiQuery.trim().length < 2}
+            style={{ backgroundColor: colors.primary, opacity: aiQuery.trim().length < 2 ? 0.4 : 1, borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityRole="button"
+            accessibilityLabel="Ask AI"
+          >
+            <Ionicons name="arrow-up" size={18} color="#fff" />
+          </TouchableOpacity>
         </View>
 
         {/* Sliding banners: Book with confidence / Lifestyle / Events (theme colours) */}
