@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BundleItems } from './BundleItems';
+import { BundleDetailModal } from './BundleDetailModal';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import apiService from '../../services/api';
@@ -11,6 +12,7 @@ export default function ShopBundles() {
   const { colors } = useTheme();
   const addItem = useCartStore((s) => s.addItem);
   const [list, setList] = useState<any[]>([]);
+  const [open, setOpen] = useState<any | null>(null);
 
   useEffect(() => {
     apiService.get<any>('/shop/bundles').then((r) => setList(Array.isArray(r) ? r : [])).catch(() => setList([]));
@@ -37,9 +39,12 @@ export default function ShopBundles() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
         {list.map((b) => (
           <View key={b.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <TouchableOpacity onPress={() => setOpen(b)} accessibilityRole="button" accessibilityLabel={`View details of bundle ${b.name}`}>
             <Text style={{ color: colors.text, fontWeight: '700' }}>{b.name}</Text>
             {b.description ? <Text style={{ color: colors.textSecondary, fontSize: 12 }} numberOfLines={2}>{b.description}</Text> : null}
             <BundleItems products={b.products} price={Number(b.price)} fullPrice={Number(b.full_price)} saving={Number(b.saving)} />
+            <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: 6 }}>View details</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={() => add(b)} accessibilityRole="button" accessibilityLabel={`Add bundle ${b.name} to cart`}>
               <Ionicons name="cart-outline" size={16} color="#fff" />
               <Text style={{ color: '#fff', fontWeight: '700' }}>Add bundle</Text>
@@ -47,6 +52,7 @@ export default function ShopBundles() {
           </View>
         ))}
       </ScrollView>
+      <BundleDetailModal bundle={open} onClose={() => setOpen(null)} onAdd={add} />
     </View>
   );
 }
