@@ -1,5 +1,5 @@
 import { Redirect, Tabs } from 'expo-router';
-import { FeedTabIcon } from '../../src/components/common/FeedTabIcon';
+import { FeedTabIcon, FeedTabLabel } from '../../src/components/common/FeedTabIcon';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -26,6 +26,14 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          overflow: 'visible',
+          borderTopLeftRadius: 22,
+          borderTopRightRadius: 22,
+          elevation: 14,
+          shadowColor: '#000',
+          shadowOpacity: 0.08,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: -2 },
           paddingBottom: 8 + bottomInset,
           paddingTop: 8,
           height: 60 + bottomInset,
@@ -59,8 +67,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="feed"
         options={{
-          title: 'Feeds',
+          title: 'Feed',
           tabBarIcon: ({ color, size, focused }) => <FeedTabIcon color={color} size={size} focused={focused} />,
+          tabBarLabel: ({ color, focused }) => <FeedTabLabel color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
