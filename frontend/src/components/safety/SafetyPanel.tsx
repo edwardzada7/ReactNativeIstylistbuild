@@ -37,6 +37,9 @@ export function SafetyPanel({ booking, isProvider }: { booking: any; isProvider:
     safetyService.getBooking(booking.id).then(setState).catch(() => setState(null));
   }, [booking.id]);
   useEffect(() => { load(); }, [load]);
+  // The last emergency contact saved on this account: SOS always goes to them unless the user changes it.
+  const [contact, setContact] = useState<{ name?: string; phone?: string; email?: string } | null>(null);
+  useEffect(() => { safetyService.getContact().then((r) => setContact(r?.contact || null)).catch(() => setContact(null)); }, []);
 
   const myRole = isProvider ? 'provider' : 'customer';
   const has = (kind: string) => !!state?.checkins?.some((c) => c.kind === kind && c.role === myRole);
@@ -60,9 +63,14 @@ export function SafetyPanel({ booking, isProvider }: { booking: any; isProvider:
       const pos = await getPosition();
       const r = await safetyService.sos({ booking_id: booking.id, ...(pos || {}) });
       const buttons: any[] = [{ text: `Call ${r?.emergency_number || em}`, onPress: () => Linking.openURL(`tel:${r?.emergency_number || em}`) }];
-      if (r?.contact_phone) buttons.push({ text: 'Call my emergency contact', onPress: () => Linking.openURL(`tel:${r.contact_phone}`) });
+      if (r?.contact_phone) {
+        const where = pos?.latitude != null && pos?.longitude != null ? ` My location: https://maps.google.com/?q=${pos.latitude},${pos.longitude}` : '';
+        const text = encodeURIComponent(`SOS from iStylist: I need help.${where}`);
+        buttons.push({ text: 'Text my emergency contact', onPress: () => Linking.openURL(`sms:${r.contact_phone}?body=${text}`) });
+        buttons.push({ text: 'Call my emergency contact', onPress: () => Linking.openURL(`tel:${r.contact_phone}`) });
+      }
       buttons.push({ text: 'Close', style: 'cancel' });
-      Alert.alert('Alert sent', 'Our safety team has your location and details. Stay safe, and call for help if you can.', buttons);
+      Alert.alert('Alert sent', `Our safety team has your location and details.${r?.contact_notified ? ' Your emergency contact was emailed.' : r?.contact_phone ? ' Your contact has no email saved, so tap "Text my emergency contact" to alert them too.' : ''} Stay safe, and call for help if you can.`, buttons);
     } catch {
       Alert.alert('Could not send the alert', 'Please call emergency services right now.', [
         { text: `Call ${em}`, onPress: () => Linking.openURL(`tel:${em}`) },
@@ -74,7 +82,7 @@ export function SafetyPanel({ booking, isProvider }: { booking: any; isProvider:
   const confirmSos = () =>
     Alert.alert(
       'Send an SOS alert?',
-      `This sends your location and booking details to the iStylist safety team${state?.has_contact ? ' and your emergency contact' : ''}. The other person in this booking is not told. If you are in immediate danger, call ${em} too.`,
+      `This sends your location and booking details to the iStylist safety team${state?.has_contact ? ` and your emergency contact${contact?.name ? ` (${contact.name})` : ''}` : ''}. The other person in this booking is not told. If you are in immediate danger, call ${em} too.`,
       [{ text: 'Cancel', style: 'cancel' }, { text: 'Send SOS', style: 'destructive', onPress: sendSos }]
     );
 
@@ -104,6 +112,14 @@ export function SafetyPanel({ booking, isProvider }: { booking: any; isProvider:
       {isProvider && state?.home_service && (
         <Text style={[styles.hint, { color: colors.textSecondary }]}>Home-service session: tap "I'm safe" after you arrive. If we don't hear from you, our safety team will call you.</Text>
       )}
+      {state?.has_contact && contact?.name ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+          <Text style={[styles.hint, { color: colors.textSecondary, flex: 1 }]}>SOS alerts {contact.name}{contact.phone ? ` (${contact.phone})` : ''}.</Text>
+          <TouchableOpacity onPress={() => router.push('/settings/safety' as any)}>
+            <Text style={styles.link}>Change</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       {state && !state.has_contact && (
         <TouchableOpacity onPress={() => router.push('/settings/safety' as any)}>
           <Text style={styles.link}>Add an emergency contact so they are alerted if you press SOS</Text>

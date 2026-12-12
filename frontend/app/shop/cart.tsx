@@ -172,7 +172,7 @@ export default function Cart() {
       ].find((value) => typeof value === "string" && value.trim().length > 0) ||
       "Delivery address not provided";
 
-    if (!items.length) {
+    if (!items.length && !bundles.length) {
       Alert.alert(
         "Cart Empty",
         "Your cart items are invalid. Please review them before checking out.",

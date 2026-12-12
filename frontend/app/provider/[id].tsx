@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ReportBlockButton } from '../../src/components/common/ReportBlockButton';
 import { BundleItems } from '../../src/components/shop/BundleItems';
 import { UsernameTag } from '../../src/components/profile/UsernameTag';
 import {
@@ -268,6 +269,7 @@ export default function ProviderProfile() {
           >
             <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
+          <ReportBlockButton floating targetType="USER" targetId={provider.user_id} blockAuthId={provider.user_id} label="provider" />
         </View>
 
         <View style={styles.body}>
