@@ -107,6 +107,11 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
     });
   }, [activeCategory?.subcategories, products, search, selectedCategory, selectedSubcategory]);
 
+  // iStylist's own products are grouped in a "iStylist Store" strip; the grid below holds everything else.
+  const isOfficial = (item: any) => item.seller_type === 'official' || item.seller_type === 'platform';
+  const storeItems = useMemo(() => filtered.filter(isOfficial), [filtered]);
+  const gridItems = useMemo(() => filtered.filter((item) => !isOfficial(item)), [filtered]);
+
   const handleCategorySelection = (categorySlug: ShopMainCategorySlug | null) => {
     setSelectedCategory(categorySlug);
     setSelectedSubcategory(null);
@@ -155,7 +160,7 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
       </View>
 
       <FlatList
-            data={loading ? [] : filtered}
+            data={loading ? [] : gridItems}
             ListHeaderComponent={
               <View>
       <View style={[styles.searchWrap, { backgroundColor: colors.surface }]}>
@@ -173,6 +178,36 @@ export function SharedShopScreen({ showManageButton = false }: SharedShopScreenP
       <ShopGuestChoice />
       <SponsoredStrip types="product" title="Sponsored products" />
       <ShopBundles />
+
+      {!loading && storeItems.length > 0 ? (
+        <View style={styles.categorySection}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>iStylist Store</Text>
+          <Text style={{ color: colors.textSecondary, fontSize: 12, marginHorizontal: Spacing.lg, marginBottom: Spacing.sm }}>
+            Sold and guaranteed by iStylist
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cardRow}>
+            {storeItems.map((item: any) => (
+              <TouchableOpacity
+                key={`store-${item.id}:${item.seller_listing_id ?? 'legacy'}`}
+                style={[styles.card, { backgroundColor: colors.surface, width: 150, flex: 0 }]}
+                onPress={() => router.push({ pathname: "/shop/[id]", params: { id: String(item.id), ...(item.seller_listing_id ? { listingId: String(item.seller_listing_id) } : {}) } })}
+                accessibilityRole="button"
+                accessibilityLabel={item.name}
+              >
+                {item.image_urls?.[0] ? (
+                  <Image source={{ uri: item.image_urls[0] }} style={styles.cardImage} />
+                ) : (
+                  <View style={[styles.cardImage, styles.cardImagePlaceholder, { backgroundColor: colors.background }]}>
+                    <Ionicons name="image-outline" size={28} color={colors.textMuted} />
+                  </View>
+                )}
+                <Text style={[styles.cardName, { color: colors.text }]} numberOfLines={1}>{item.name}</Text>
+                <Text style={[styles.cardPrice, { color: colors.primary }]}>{formatCurrency(item.price)}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       <View style={styles.categorySection}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Explore by category</Text>

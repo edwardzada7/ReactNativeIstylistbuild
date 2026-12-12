@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { DropshipReturnsNotice } from '../../src/components/shop/DropshipReturnsNotice';
 import {
   View,
   Text,
@@ -629,6 +630,7 @@ export default function Cart() {
             ))}
           </ScrollView>
           <View style={[styles.footer, { borderTopColor: colors.border }]}>
+            <DropshipReturnsNotice productIds={lines.filter((l: any) => !l.bundleId && l.productId != null).map((l: any) => l.productId)} />
             <View style={styles.totalRow}>
               <Text
                 style={[styles.totalLabel, { color: colors.textSecondary }]}
