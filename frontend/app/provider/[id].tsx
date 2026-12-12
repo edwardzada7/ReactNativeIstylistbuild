@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BundleItems } from '../../src/components/shop/BundleItems';
 import { UsernameTag } from '../../src/components/profile/UsernameTag';
 import {
   View,
@@ -460,9 +461,11 @@ export default function ProviderProfile() {
               >
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.serviceName, { color: colors.text }]}>Package: {b.name}</Text>
+                  {b.description ? <Text style={[styles.serviceMeta, { color: colors.textSecondary }]}>{b.description}</Text> : null}
                   <Text style={[styles.serviceMeta, { color: colors.textSecondary }]}>
-                    {(b.services || []).map((x: any) => x.name).join(' + ')} · {b.minutes} min{b.saving > 0 ? ` · save ${formatCurrency(b.saving)}` : ''}
+                    {(b.services || []).length} services · {b.minutes} min in total
                   </Text>
+                  <BundleItems services={b.services} price={Number(b.price)} fullPrice={Number(b.full_price)} saving={Number(b.saving)} />
                 </View>
                 <Text style={[styles.servicePrice, { color: colors.text }]}>{formatCurrency(b.price)}</Text>
               </TouchableOpacity>

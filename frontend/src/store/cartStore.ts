@@ -13,6 +13,7 @@ export interface CartLine {
   stylistAuthId: string;
   bundleId?: number; // a bundle line: one price for several products from one seller
   bundleItems?: string;
+  bundleSaving?: number;
 }
 
 export const getCartLineKey = (line: Pick<CartLine, 'productId' | 'sellerId' | 'sellerListingId'> & { bundleId?: number }) =>

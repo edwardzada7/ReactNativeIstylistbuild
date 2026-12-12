@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ScreenshotPicker } from '../../src/components/feedback/ScreenshotPicker';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +20,7 @@ export default function SendFeedback() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [shots, setShots] = useState<string[]>([]);
   const [error, setError] = useState('');
 
   const submit = async () => {
@@ -29,6 +31,7 @@ export default function SendFeedback() {
       await apiService.post('/feedback', {
         kind: 'general', category, rating: rating || null, message: message.trim() || null,
         role: user?.role === 'provider' ? 'provider' : 'customer',
+        attachment_urls: shots,
       });
       setSent(true);
     } catch (err: any) {
@@ -77,6 +80,7 @@ export default function SendFeedback() {
               multiline
               maxLength={2000}
             />
+            <ScreenshotPicker urls={shots} setUrls={setShots} />
             {error ? <Text style={{ color: colors.error }}>{error}</Text> : null}
             <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} onPress={submit} disabled={busy} accessibilityRole="button">
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send feedback</Text>}

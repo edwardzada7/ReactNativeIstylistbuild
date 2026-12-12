@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { ScreenshotPicker } from '../../src/components/feedback/ScreenshotPicker';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,6 +42,7 @@ export default function Help() {
   const [subject, setSubject] = useState(typeof params.subject === 'string' ? params.subject : '');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [shots, setShots] = useState<string[]>([]);
   const scrollRef = useRef<ScrollView>(null);
 
   const handleSubmit = async () => {
@@ -56,6 +58,7 @@ export default function Help() {
         category,
         subject: subject.trim(),
         message: message.trim(),
+        attachment_urls: shots,
       });
       Alert.alert('Sent', "We've received your message and will get back to you soon.", [
         { text: 'OK', onPress: () => router.back() },
@@ -108,6 +111,8 @@ export default function Help() {
             numberOfLines={5}
             style={{ minHeight: 120, textAlignVertical: 'top' }}
           />
+          <ScreenshotPicker urls={shots} setUrls={setShots} />
+          <View style={{ height: 12 }} />
           <Button title="Send Message" onPress={handleSubmit} loading={sending} fullWidth size="large" />
         </ScrollView>
       </KeyboardAvoidingView>
