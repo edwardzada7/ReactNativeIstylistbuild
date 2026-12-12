@@ -388,9 +388,9 @@ export default function Feed() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={isProvider ? [] : ['top']}>
-      {/* Soft balloon backdrop; the tint keeps posts easy to read in light and dark mode */}
-      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={Platform.OS === 'android' ? 8 : 18} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.93 : 0.82 }]} />
+      {/* Soft balloon backdrop; photo shown clearly; only a light tint, and the post cards stay solid so text is easy to read */}
+      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover"  />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.55 : 0.18 }]} />
       {!isProvider && (
         <View style={styles.header}>
           <View style={styles.titleWrap}>
