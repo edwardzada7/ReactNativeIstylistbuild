@@ -46,6 +46,7 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   ]),
   'bookings/[id]': g('Booking details', [
     { scene: 'calendar', title: 'Your booking', text: 'See the time, price and status. You can message the provider, reschedule or cancel here.' },
+    { scene: 'shield', title: 'SOS and check-in', text: 'Around the appointment time the SOS button appears here. It alerts your emergency contact. The provider checks in with I have arrived and I am safe, and you are told.' },
     { scene: 'shield', title: 'After the service', text: 'When it is done, confirm and leave a review. Something wrong? Report it and our team will help.' },
   ]),
   'shop/[id]': g('Product', [
@@ -182,4 +183,24 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   ]),
 };
 
-export const guideFor = (key: string): ScreenGuide | undefined => SCREEN_GUIDES[key] || SCREEN_GUIDES[`${key}/index`];
+// Creators (content creators) get their own wording on the screens they use most.
+export const CREATOR_GUIDES: Record<string, ScreenGuide> = {
+  '(provider)/dashboard': g('Creator dashboard', [
+    { scene: 'booking', title: 'Your projects at a glance', text: 'See new project requests, work waiting for delivery and your earnings.' },
+    { scene: 'feed', title: 'Keep your media kit fresh', text: 'Update your links, followers and portfolio so clients choose you.' },
+  ]),
+  '(provider)/services': g('Packages', [
+    { scene: 'services', title: 'Your content packages', text: 'Add videos, photography, event coverage, brand promotion, editing or monthly content, with your price for each.' },
+  ]),
+  '(provider)/bookings': g('Projects', [
+    { scene: 'booking', title: 'Projects and briefs', text: 'Read the client brief, accept, then submit links to your finished work. You are paid when the client approves. Two revisions are included.' },
+    { scene: 'shield', title: 'On location?', text: 'For in-person jobs, open the booking and use I have arrived and I am safe. SOS is there if you need it.' },
+  ]),
+  '(provider)/profile': g('Your creator profile', [
+    { scene: 'profile', title: 'Your creator profile', text: 'Keep your photo, bio and location current, and add your media kit.' },
+    { scene: 'shield', title: 'Verify and get paid', text: 'Complete KYC to unlock withdrawals and build trust with clients.' },
+  ]),
+};
+
+export const guideFor = (key: string, isCreator = false): ScreenGuide | undefined =>
+  (isCreator ? CREATOR_GUIDES[key] : undefined) || SCREEN_GUIDES[key] || SCREEN_GUIDES[`${key}/index`];

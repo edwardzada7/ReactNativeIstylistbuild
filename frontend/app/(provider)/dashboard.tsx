@@ -24,6 +24,7 @@ import { ProfileAvatar } from '../../src/components/common';
 import { LocationChip } from '../../src/components/common/LocationChip';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { AppTour } from '../../src/components/onboarding/AppTour';
+import { setIsCreator } from '../../src/utils/accountKind';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { bookingService } from '../../src/services/booking.service';
 import { peopleService } from '../../src/services/people.service';
@@ -118,7 +119,7 @@ export default function ProviderDashboard() {
       setProfile(providerProfile);
       screenCache.set('provider-dashboard', { bookingList, providerProfile, providerOrders });
       refreshUnreadCount();
-      apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type').then((r) => setAccountType(r?.provider_type === 'creator' ? 'creator' : r?.account_type === 'business' ? 'business' : 'individual')).catch(() => undefined);
+      apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type').then((r) => { setIsCreator(r?.provider_type === 'creator'); setAccountType(r?.provider_type === 'creator' ? 'creator' : r?.account_type === 'business' ? 'business' : 'individual'); }).catch(() => undefined);
       // Read-only plan/boost status. Plans and boosts are bought on the website, never in the app.
       apiService.get<any>('/promo/me').then((r) => {
         const sub = r?.subscription;

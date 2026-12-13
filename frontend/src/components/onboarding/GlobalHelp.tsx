@@ -7,6 +7,7 @@ import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/theme'
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { guideFor } from '../../content/screenTours';
+import { getIsCreator } from '../../utils/accountKind';
 import { AppTour, Step } from './AppTour';
 import { requestTour } from './tourBus';
 
@@ -23,7 +24,7 @@ export function GlobalHelp() {
 
   const key = segments.join('/');
   const isHome = key === '(tabs)' || key === '(tabs)/index' || key === '(provider)/dashboard';
-  const guide = guideFor(key);
+  const guide = guideFor(key, getIsCreator());
 
   // A guide belongs to the screen it was opened on: moving to another screen closes the menu and the guide,
   // so the next one always matches the page you are on.
