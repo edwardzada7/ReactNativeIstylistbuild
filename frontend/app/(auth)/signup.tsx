@@ -15,11 +15,13 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, FontSizes, Spacing } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 import { BrandLogo } from '../../src/components/branding';
 import { Button, Input } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function Signup() {
+  const { colors: themeColors } = useTheme(); // the auth screens follow light, dark and auto night mode like the rest of the app
   const router = useRouter();
   const { signup } = useAuth();
   const [formData, setFormData] = useState({
@@ -118,7 +120,7 @@ export default function Signup() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
@@ -134,15 +136,15 @@ export default function Signup() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={24} color={Colors.text} />
+            <Ionicons name="arrow-back" size={24} color={themeColors.text} />
           </TouchableOpacity>
 
           <View style={styles.header}>
             <View style={styles.logoWrap}>
               <BrandLogo size={88} />
             </View>
-            <Text style={styles.title}>Create Account</Text>
-            <Text style={styles.subtitle}>Join the iStylist community</Text>
+            <Text style={[styles.title, { color: themeColors.text }]}>Create Account</Text>
+            <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>Join the iStylist community</Text>
           </View>
 
           <View style={styles.roleSelector}>
