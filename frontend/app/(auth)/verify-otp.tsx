@@ -11,12 +11,14 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 import { BrandLogo } from '../../src/components/branding';
 import { Button } from '../../src/components/common';
 import { authService } from '../../src/services/auth.service';
 import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function VerifyOTP() {
+  const { colors: themeColors } = useTheme(); // the auth screens follow light, dark and auto night mode like the rest of the app
   const router = useRouter();
   const { refreshUser } = useAuth();
   const params = useLocalSearchParams<{ email: string }>();
@@ -80,14 +82,14 @@ export default function VerifyOTP() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <TouchableOpacity
         style={styles.backButton}
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel="Go back"
       >
-        <Ionicons name="arrow-back" size={24} color={Colors.text} />
+        <Ionicons name="arrow-back" size={24} color={themeColors.text} />
       </TouchableOpacity>
 
       <View style={styles.content}>
@@ -95,8 +97,8 @@ export default function VerifyOTP() {
           <View style={styles.iconContainer}>
             <BrandLogo size={72} />
           </View>
-          <Text style={styles.title}>Verify Your Email</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.title, { color: themeColors.text }]}>Verify Your Email</Text>
+          <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
             We've sent a 6-digit code to{' \n'}
             <Text style={styles.email}>{params.email}</Text>
           </Text>

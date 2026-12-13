@@ -13,11 +13,13 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, FontSizes, Spacing } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 import { BrandLogo } from '../../src/components/branding';
 import { Button, Input } from '../../src/components/common';
 import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function Login() {
+  const { colors: themeColors } = useTheme(); // the auth screens follow light, dark and auto night mode like the rest of the app
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -74,7 +76,7 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
@@ -88,8 +90,8 @@ export default function Login() {
             <View style={styles.logoWrap}>
               <BrandLogo size={96} />
             </View>
-            <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Sign in to continue</Text>
+            <Text style={[styles.title, { color: themeColors.text }]}>Welcome Back</Text>
+            <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>Sign in to continue</Text>
           </View>
 
           <View style={styles.form}>

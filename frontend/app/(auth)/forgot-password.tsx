@@ -13,11 +13,13 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, FontSizes, Spacing } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 import { BrandLogo } from '../../src/components/branding';
 import { Button, Input } from '../../src/components/common';
 import { authService } from '../../src/services/auth.service';
 
 export default function ForgotPassword() {
+  const { colors: themeColors } = useTheme(); // the auth screens follow light, dark and auto night mode like the rest of the app
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -67,7 +69,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
@@ -85,15 +87,15 @@ export default function ForgotPassword() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={24} color={Colors.text} />
+            <Ionicons name="arrow-back" size={24} color={themeColors.text} />
           </TouchableOpacity>
 
           <View style={styles.header}>
             <View style={styles.iconContainer}>
               <BrandLogo size={72} />
             </View>
-            <Text style={styles.title}>{sent ? 'Check your email' : 'Forgot Password?'}</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, { color: themeColors.text }]}>{sent ? 'Check your email' : 'Forgot Password?'}</Text>
+            <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
               {sent
                 ? `We sent a code to ${email.trim()}. Enter it below with your new password.`
                 : "Enter your email and we'll send you a code to reset your password"}
