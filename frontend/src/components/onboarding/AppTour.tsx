@@ -98,12 +98,15 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   const [never, setNever] = useState(false);
   const steps: Step[] = customSteps ? customSteps : role === 'creator' ? CREATOR_STEPS : TOURS[role === 'provider' ? 'provider' : 'customer'].map((t) => ({ scene: t.scene, title: t.title, body: t.text, say: t.say }));
   const [voice, setVoice] = useState(false);
+  // The welcome tour must match the account: customers get the customer tour, providers and creators never do (and the reverse)
+  const isProviderAccount = user?.role === 'provider' || (user as any)?.role_raw === 'stylist';
+  const wrongAudience = !customSteps && open === undefined && Boolean(user) && (role === 'customer') === isProviderAccount;
   // Providers and creators share one flag, so a changed provider type can't bring the tour back
   const group = role === 'customer' ? 'customer' : 'provider';
   const id = `tour_${group}`;
 
   useEffect(() => {
-    if (open === undefined && user?.auth_id) {
+    if (open === undefined && user?.auth_id && !wrongAudience) {
       if (dismissedNow.has(group) || snoozed.has(`${user.auth_id}_${id}`)) return;
       let alive = true;
       Promise.all([
@@ -114,18 +117,18 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
       return () => { alive = false; };
     }
     return undefined;
-  }, [user?.auth_id, id, group, role, open]);
+  }, [user?.auth_id, id, group, role, open, wrongAudience]);
 
   useEffect(() => { if (open) { setI(0); setVisible(true); } }, [open]);
 
   // "App tour" pressed on another screen: it comes here (the home screen) and starts from the first step.
   useEffect(() => {
-    if (customSteps || open !== undefined) return undefined;
+    if (customSteps || open !== undefined || wrongAudience) return undefined;
     const g = group === 'customer' ? 'customer' : 'provider';
     const start = () => { if (consumeTour(g)) { setNever(false); setI(0); setVisible(true); } };
     start();
     return onTourRequest(() => setTimeout(start, 350));
-  }, [customSteps, open, role, group]);
+  }, [customSteps, open, role, group, wrongAudience]);
 
   // Voice: stop, wait a moment (so the stop never cuts the new line), then read sentence by sentence.
   useEffect(() => {
@@ -199,6 +202,7 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
 
   const s = steps[i];
   const last = i === steps.length - 1;
+  if (wrongAudience) return null;
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => close()}>
       {rect ? (
