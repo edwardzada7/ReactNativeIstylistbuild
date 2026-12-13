@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReportBlockButton } from '../../src/components/common/ReportBlockButton';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Image, Alert, Modal, TextInput, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -286,11 +287,14 @@ export default function ProductDetail() {
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        {!isProvider && (
-          <TouchableOpacity onPress={() => router.push('/shop/cart')} accessibilityRole="button" accessibilityLabel="Cart">
-            <Ionicons name="cart-outline" size={24} color={colors.text} />
-          </TouchableOpacity>
-        )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <ReportBlockButton targetType="PRODUCT" targetId={product.id} blockAuthId={product.stylist_auth_id} label="seller" reportLabel="product" />
+          {!isProvider && (
+            <TouchableOpacity onPress={() => router.push('/shop/cart')} accessibilityRole="button" accessibilityLabel="Cart">
+              <Ionicons name="cart-outline" size={24} color={colors.text} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {(product.image_urls?.length || 0) > 1 ? (

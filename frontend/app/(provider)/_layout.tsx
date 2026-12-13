@@ -97,6 +97,7 @@ export default function ProviderTabsLayout() {
       <Tabs.Screen name="reviews" options={{ href: null }} />
       <Tabs.Screen name="services" options={{ href: null }} />
       <Tabs.Screen name="packages" options={{ href: null }} />
+      <Tabs.Screen name="travel-rates" options={{ href: null }} />
       <Tabs.Screen name="staff" options={{ href: null }} />
       <Tabs.Screen name="workspace" options={{ href: null }} />
       <Tabs.Screen name="withdraw" options={{ href: null }} />

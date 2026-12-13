@@ -241,6 +241,15 @@ export default function ProviderServices() {
               <Text style={{ color: colors.text, fontWeight: '600' }}>Packages (bundle services)</Text>
             </TouchableOpacity>
           )}
+          <TouchableOpacity
+            style={[styles.addButton, { backgroundColor: colors.surface, width: 'auto', paddingHorizontal: 14, alignSelf: 'flex-start', marginBottom: 12, flexDirection: 'row', gap: 6 }]}
+            onPress={() => router.push('/(provider)/travel-rates' as any)}
+            accessibilityRole="button"
+            accessibilityLabel="Travel destinations and fees"
+          >
+            <Ionicons name="car-outline" size={18} color={colors.text} />
+            <Text style={{ color: colors.text, fontWeight: '600' }}>Travel destinations and fees</Text>
+          </TouchableOpacity>
           {services.length === 0 ? (
             <View style={styles.centerState}>
               <Ionicons name="cut-outline" size={32} color={colors.textSecondary} />

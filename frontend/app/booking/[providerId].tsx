@@ -97,6 +97,8 @@ export default function CreateBooking() {
   const [error, setError] = useState<string | null>(null);
   const [failedBookingId, setFailedBookingId] = useState<string | null>(null);
   const [atHome, setAtHome] = useState(false);
+  const [rates, setRates] = useState<{ id: number; destination: string; fee: number }[]>([]);
+  const [rateId, setRateId] = useState<number | null>(null); // flat-rate travel destination; null = priced by distance
   const [homeAddress, setHomeAddress] = useState('');
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [pinLoading, setPinLoading] = useState(false);
@@ -160,10 +162,12 @@ export default function CreateBooking() {
     return null;
   };
 
-  const homeOffered = Boolean(selectedService?.home_service) && Number((provider as any)?.travel_radius_km) > 0;
-  const travelFee = atHome && quote?.available ? Number(quote.travel_fee || 0) : 0;
+  const nearbyOffered = Number((provider as any)?.travel_radius_km) > 0;
+  const homeOffered = Boolean(selectedService?.home_service) && (nearbyOffered || rates.length > 0);
+  const chosenRate = atHome && rateId != null ? rates.find((r) => r.id === rateId) || null : null;
+  const travelFee = chosenRate ? Number(chosenRate.fee || 0) : atHome && quote?.available ? Number(quote.travel_fee || 0) : 0;
   const payableTotal = (selectedService?.price || 0) + travelFee;
-  const homeBlocked = atHome && (!quote?.available || !homeAddress.trim() || !pin);
+  const homeBlocked = atHome && (chosenRate ? !homeAddress.trim() : !quote?.available || !homeAddress.trim() || !pin);
   const hasSufficientBalance = selectedService ? walletBalance >= payableTotal : true;
   const isProject = provider?.provider_type === 'creator' && !!selectedService && selectedService.category_id === 'content-creators' && selectedService.service_group !== 'event-coverage';
   const turnaround = creatorLimits?.turnaround_days || 7;
@@ -182,6 +186,12 @@ export default function CreateBooking() {
         const first = preselected || profile.services[0];
         const wanted = String(serviceIds || '').split(',').filter((x) => profile.services.some((sv) => String(sv.id) === x));
         setSelectedIds(wanted.length ? wanted : first ? [String(first.id)] : []);
+        apiService.get<any>(`/providers/${providerId}/travel-rates`).then((r) => {
+          const list = Array.isArray(r) ? r : [];
+          setRates(list);
+          // a provider with destinations but no nearby radius: pick the first destination for the customer to confirm
+          if (list.length && !(Number((profile as any).travel_radius_km) > 0)) setRateId(list[0].id);
+        }).catch(() => setRates([]));
         apiService.get<any>(`/providers/${providerId}/bundles`).then((b) => {
           const list = Array.isArray(b) ? b : [];
           setBundles(list);
@@ -407,7 +417,7 @@ export default function CreateBooking() {
       return;
     }
     if (homeBlocked) {
-      Alert.alert('Home visit', 'Share your location pin and enter your address for a home visit, or choose "Go to provider".');
+      Alert.alert('Home visit', chosenRate ? 'Enter the address for the visit, or choose "Go to provider".' : 'Share your location pin and enter your address for a home visit, or choose "Go to provider".');
       return;
     }
     setSubmitting(true);
@@ -436,7 +446,9 @@ export default function CreateBooking() {
         ...(bundle ? { bundle_id: bundle.id } : {}),
         service_duration_minutes: selectedService.duration || 30,
         status: 'pending_payment',
-        ...(atHome && pin
+        ...(atHome && chosenRate
+          ? { service_mode: 'home', customer_address: homeAddress.trim(), travel_rate_id: chosenRate.id }
+          : atHome && pin
           ? {
               service_mode: 'home',
               customer_address: homeAddress.trim(),
@@ -527,6 +539,10 @@ export default function CreateBooking() {
     }
     if (homeBlocked) {
       Alert.alert('Home visit', 'Share your location pin and enter your address for a home visit, or choose "Go to provider".');
+      return;
+    }
+    if (chosenRate) {
+      Alert.alert('Group booking', 'Flat-rate travel destinations are not available for group bookings yet. Book this visit on its own, or choose "Go to provider".');
       return;
     }
     partyDraft.addLine(partyMember.key, {
@@ -896,7 +912,44 @@ export default function CreateBooking() {
                 </TouchableOpacity>
               ))}
             </View>
-            {atHome && (
+            {atHome && rates.length > 0 && (
+              <View style={{ marginBottom: Spacing.sm }}>
+                <Text style={[styles.summaryLabel, { color: colors.textSecondary, marginBottom: Spacing.sm }]}>Where should the provider travel to?</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+                  {nearbyOffered && (
+                    <TouchableOpacity onPress={() => setRateId(null)} accessibilityRole="button"
+                      style={[styles.slotChip, { backgroundColor: colors.surface, borderColor: colors.border }, rateId == null && styles.slotChipActive]}>
+                      <Text style={[styles.slotChipText, { color: colors.text }, rateId == null && styles.serviceChipTextActive]}>Nearby (fee by distance)</Text>
+                    </TouchableOpacity>
+                  )}
+                  {rates.map((r) => (
+                    <TouchableOpacity key={r.id} onPress={() => setRateId(r.id)} accessibilityRole="button"
+                      style={[styles.slotChip, { backgroundColor: colors.surface, borderColor: colors.border }, rateId === r.id && styles.slotChipActive]}>
+                      <Text style={[styles.slotChipText, { color: colors.text }, rateId === r.id && styles.serviceChipTextActive]}>{r.destination} · {formatCurrency(r.fee)}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+            {atHome && chosenRate && (
+              <View style={[styles.summaryCard, { backgroundColor: colors.surface, marginTop: 0 }]}>
+                <TextInput
+                  style={[styles.notesInput, { backgroundColor: colors.background, color: colors.text, minHeight: 56 }]}
+                  placeholder={`Address in ${chosenRate.destination} (house no., street, area)`}
+                  placeholderTextColor={colors.textSecondary}
+                  value={homeAddress}
+                  onChangeText={setHomeAddress}
+                  multiline
+                />
+                <Text style={{ marginTop: Spacing.sm, color: Colors.success }}>
+                  Flat travel fee to {chosenRate.destination}: {formatCurrency(chosenRate.fee)}
+                </Text>
+                <Text style={[styles.summaryLabel, { color: colors.textSecondary, marginTop: Spacing.sm }]}>
+                  Your address is only shown to the provider after they confirm the booking.
+                </Text>
+              </View>
+            )}
+            {atHome && !chosenRate && (
               <View style={[styles.summaryCard, { backgroundColor: colors.surface, marginTop: 0 }]}>
                 <Text style={[styles.summaryLabel, { color: colors.textSecondary, marginBottom: Spacing.sm }]}>
                   Choose where the provider should come: your current or saved location, or type any other address (home, office, another area).

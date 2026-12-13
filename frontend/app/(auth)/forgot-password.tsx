@@ -7,6 +7,7 @@ import {
   Platform,
   TouchableOpacity,
   Alert,
+  ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,7 +72,13 @@ export default function ForgotPassword() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <View style={styles.content}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={[styles.content, { flexGrow: 1, paddingBottom: Spacing.xl * 2 }]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator
+          persistentScrollbar
+        >
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
@@ -129,7 +136,7 @@ export default function ForgotPassword() {
               />
             )}
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -144,7 +151,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
     paddingHorizontal: Spacing.xl,
   },
   backButton: {

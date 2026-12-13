@@ -83,6 +83,13 @@ export const authService = {
       if (mapped.role === 'provider') await ensureStylistRow(mapped.id, authUser.id);
       return mapped;
     } catch (err: any) {
+      if (err?.response?.status === 410) {
+        // Soft-deleted account: the sign-in itself worked, so close the session and say why.
+        await supabase.auth.signOut().catch(() => undefined);
+        const gone: any = new Error('This account has been deleted. Contact support@istylist.online if this is a mistake.');
+        gone.friendlyMessage = gone.message;
+        throw gone;
+      }
       if (err?.response?.status !== 404) throw err;
 
       const meta = authUser.user_metadata || {};

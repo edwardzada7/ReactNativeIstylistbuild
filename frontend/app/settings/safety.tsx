@@ -47,7 +47,7 @@ export default function SafetySettings() {
           <Text style={{ color: colors.text, fontWeight: '700' }}>Emergency contact</Text>
           <TextInput style={input} placeholder="Name" placeholderTextColor={colors.textSecondary} value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} />
           <TextInput style={input} placeholder="Phone number" keyboardType="phone-pad" placeholderTextColor={colors.textSecondary} value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v })} />
-          <TextInput style={input} placeholder="Email (so they get the alert)" keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.textSecondary} value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} />
+          <TextInput style={input} placeholder="Email (needed so they are alerted automatically)" keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.textSecondary} value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} />
           <TouchableOpacity style={styles.save} onPress={save} disabled={saving}>
             {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700' }}>Save contact</Text>}
           </TouchableOpacity>

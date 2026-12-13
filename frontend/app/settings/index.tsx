@@ -184,8 +184,6 @@ export default function Settings() {
         { icon: 'compass-outline', label: 'App tour', onPress: () => { requestTour(isProvider ? 'provider' : 'customer'); router.replace((isProvider ? '/(provider)/dashboard' : '/(tabs)') as any); } },
         { icon: 'lock-closed-outline', label: 'Change Password', onPress: () => router.push('/settings/change-password') },
         { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications') },
-        { icon: 'heart-outline', label: 'Saved Providers', onPress: () => router.push('/favorites') },
-        { icon: 'ban-outline', label: 'Blocked Users', onPress: () => router.push('/settings/blocked-users') },
         { icon: 'trash-outline', label: 'Delete Account', onPress: openDeleteModal, isDanger: true },
       ],
     },
