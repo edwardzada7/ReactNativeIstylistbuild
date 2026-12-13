@@ -1,0 +1,132 @@
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Spacing, BorderRadius } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import apiService from '../../src/services/api';
+
+type Quote = {
+  id: number; event_type: string; event_date?: string; venue?: string; guests?: number; budget?: number; notes?: string; status: string;
+  quote_amount?: number; deposit_percent?: number; quote_note?: string; customer_name?: string; provider_name?: string;
+};
+const money = (n?: number) => `₦${Number(n || 0).toLocaleString()}`;
+const CUSTOMER_LABEL: Record<string, string> = { requested: 'Waiting for quote', quoted: 'Quote received', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
+const PLANNER_LABEL: Record<string, string> = { requested: 'New request', quoted: 'Quote sent', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
+
+// Event requests: customers see the quotes they asked for; event planners see their inbox and reply with a price.
+export default function EventRequests() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const [planner, setPlanner] = useState<boolean | null>(null);
+  const [rows, setRows] = useState<Quote[] | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [amount, setAmount] = useState<Record<number, string>>({});
+  const [deposit, setDeposit] = useState<Record<number, string>>({});
+  const [note, setNote] = useState<Record<number, string>>({});
+
+  const load = useCallback(async () => {
+    let isPlanner = false;
+    try {
+      const t = await apiService.get<{ provider_type?: string }>('/me/account-type');
+      isPlanner = t?.provider_type === 'event_planner';
+    } catch { /* customers have no account type: treat as customer */ }
+    setPlanner(isPlanner);
+    try {
+      const r = await apiService.get<Quote[]>(isPlanner ? '/event-quotes/provider' : '/event-quotes/mine');
+      setRows(Array.isArray(r) ? r : []);
+    } catch { setRows([]); }
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const act = async (q: Quote, path: string, query = '') => {
+    setBusy(q.id);
+    try { await apiService.post(`/event-quotes/${q.id}/${path}${query}`, {}); await load(); }
+    catch (e: any) { Alert.alert('Could not update', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+    finally { setBusy(null); }
+  };
+  const sendQuote = async (q: Quote) => {
+    const a = Number(amount[q.id] ?? q.quote_amount ?? 0);
+    if (!(a > 0)) return Alert.alert('Price needed', 'Enter the total price in naira.');
+    setBusy(q.id);
+    try {
+      const d = deposit[q.id] ?? String(q.deposit_percent ?? 30);
+      await apiService.post(`/event-quotes/${q.id}/quote`, { amount: a, deposit_percent: d === '' ? null : Number(d), note: (note[q.id] ?? q.quote_note ?? '').trim() || null });
+      Alert.alert('Quote sent');
+      await load();
+    } catch (e: any) { Alert.alert('Could not send', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+    finally { setBusy(null); }
+  };
+
+  const input = [styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }];
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>{planner ? 'Event requests' : 'My event requests'}</Text>
+        <View style={{ width: 24 }} />
+      </View>
+      {rows === null ? <ActivityIndicator style={{ marginTop: 40 }} /> : (
+        <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+          <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>
+            {planner ? 'Reply to each request with a price. Accepted quotes are agreed in chat. Online deposit payments are coming soon.' : 'Quotes you asked event planners for. Accept one to confirm the planner.'}
+          </Text>
+          {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Open an event planner profile and tap Request an event quote.'}</Text> : null}
+          {rows.map((q) => (
+            <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '700', color: colors.text }}>{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
+                  <Text style={{ color: colors.textSecondary }}>{planner ? q.customer_name || 'Client' : q.provider_name || 'Planner'}{q.venue ? ` · ${q.venue}` : ''}</Text>
+                </View>
+                <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{(planner ? PLANNER_LABEL : CUSTOMER_LABEL)[q.status] || q.status}</Text>
+              </View>
+              <Text style={{ color: colors.textSecondary, marginTop: 6 }}>{q.guests ? `${q.guests} guests` : ''}{q.guests && q.budget ? ' · ' : ''}{q.budget ? `Budget ${money(q.budget)}` : ''}</Text>
+              {q.notes ? <Text style={{ color: colors.text, marginTop: 4 }}>{q.notes}</Text> : null}
+              {q.quote_amount != null ? (
+                <View style={[styles.quote, { backgroundColor: `${colors.primary}14` }]}>
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>Quote: {money(q.quote_amount)}{q.deposit_percent != null ? ` · deposit ${q.deposit_percent}% (${money(q.quote_amount * q.deposit_percent / 100)})` : ''}</Text>
+                  {q.quote_note ? <Text style={{ color: colors.text, marginTop: 4 }}>{q.quote_note}</Text> : null}
+                </View>
+              ) : null}
+              {!planner && q.status === 'quoted' ? (
+                <View style={styles.row}>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} disabled={busy === q.id} onPress={() => act(q, 'accept')}><Text style={styles.btnText}>Accept quote</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { borderWidth: 1, borderColor: colors.border }]} disabled={busy === q.id} onPress={() => act(q, 'decline')}><Text style={{ color: colors.text, fontWeight: '700' }}>Decline</Text></TouchableOpacity>
+                </View>
+              ) : null}
+              {!planner && q.status === 'requested' ? (
+                <View style={styles.row}><TouchableOpacity style={[styles.btn, { borderWidth: 1, borderColor: colors.border }]} disabled={busy === q.id} onPress={() => act(q, 'cancel')}><Text style={{ color: colors.text, fontWeight: '700' }}>Cancel request</Text></TouchableOpacity></View>
+              ) : null}
+              {planner && (q.status === 'requested' || q.status === 'quoted') ? (
+                <View style={{ marginTop: 10, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <TextInput style={[...input, { flex: 2 }]} placeholder="Total price (₦)" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" value={amount[q.id] ?? (q.quote_amount != null ? String(q.quote_amount) : '')} onChangeText={(t) => setAmount((m) => ({ ...m, [q.id]: t.replace(/[^0-9.]/g, '') }))} />
+                    <TextInput style={[...input, { flex: 1 }]} placeholder="Deposit %" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" value={deposit[q.id] ?? String(q.deposit_percent ?? 30)} onChangeText={(t) => setDeposit((m) => ({ ...m, [q.id]: t.replace(/[^0-9]/g, '') }))} />
+                  </View>
+                  <TextInput style={[...input, { minHeight: 60, textAlignVertical: 'top' }]} multiline maxLength={1500} placeholder="What is included, payment plan, validity" placeholderTextColor={colors.textSecondary} value={note[q.id] ?? q.quote_note ?? ''} onChangeText={(t) => setNote((m) => ({ ...m, [q.id]: t }))} />
+                  <View style={styles.row}>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} disabled={busy === q.id} onPress={() => sendQuote(q)}><Text style={styles.btnText}>{q.status === 'quoted' ? 'Update quote' : 'Send quote'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { borderWidth: 1, borderColor: colors.border }]} disabled={busy === q.id} onPress={() => act(q, 'decline', '?who=provider')}><Text style={{ color: colors.text, fontWeight: '700' }}>Decline request</Text></TouchableOpacity>
+                  </View>
+                </View>
+              ) : null}
+              {q.status === 'accepted' ? <Text style={{ color: colors.textSecondary, marginTop: 8, fontSize: 12 }}>Agree the next steps in chat. Online deposit payments are coming soon.</Text> : null}
+            </View>
+          ))}
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md },
+  card: { borderWidth: 1, borderRadius: BorderRadius.md, padding: Spacing.md, marginBottom: 12 },
+  quote: { borderRadius: BorderRadius.md, padding: 10, marginTop: 10 },
+  row: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12, borderRadius: BorderRadius.md },
+  btnText: { color: '#fff', fontWeight: '700' },
+  input: { borderWidth: 1, borderRadius: BorderRadius.md, padding: 10, fontSize: 14 },
+});

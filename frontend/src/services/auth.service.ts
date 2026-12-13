@@ -59,7 +59,7 @@ async function ensureStylistRow(userId: string, authId: string, accountType: str
   try {
     const { error } = await supabase
       .from('stylists')
-      .upsert({ user_id: Number(userId), auth_id: authId, provider_type: providerKind === 'creator' ? 'creator' : accountType === 'business' ? 'business' : 'individual', ...(accountType === 'business' && businessName ? { business_name: businessName } : {}) }, { onConflict: 'user_id', ignoreDuplicates: true });
+      .upsert({ user_id: Number(userId), auth_id: authId, provider_type: providerKind === 'creator' || providerKind === 'event_planner' ? providerKind : accountType === 'business' ? 'business' : 'individual', ...(accountType === 'business' && businessName ? { business_name: businessName } : {}) }, { onConflict: 'user_id', ignoreDuplicates: true });
     if (error) console.warn('[ensureStylistRow] upsert failed:', error.message);
   } catch (err) {
     console.warn('[ensureStylistRow] unexpected error:', err);
@@ -107,7 +107,7 @@ export const authService = {
       if (mapped.role === 'provider') {
         await ensureStylistRow(mapped.id, authUser.id, meta.account_type, meta.business_name, meta.provider_type);
         // Content Creator is a provider type; KYC stays on the individual form.
-        if (meta.provider_type === 'creator') await apiService.put('/me/account-type', { account_type: 'creator' }).catch(() => undefined);
+        if (meta.provider_type === 'creator' || meta.provider_type === 'event_planner') await apiService.put('/me/account-type', { account_type: meta.provider_type }).catch(() => undefined);
       }
       return mapped;
     }
@@ -148,13 +148,13 @@ export const authService = {
     role: string;
     account_type?: 'individual' | 'business';
     business_name?: string;
-    provider_type?: 'creator';
+    provider_type?: 'creator' | 'event_planner';
     username?: string;
   }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, phone, role, ...(username ? { username: username.trim().replace(/^@/, '').toLowerCase() } : {}), account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}), ...(role === 'provider' && provider_type === 'creator' ? { provider_type } : {}) } },
+      options: { data: { full_name, phone, role, ...(username ? { username: username.trim().replace(/^@/, '').toLowerCase() } : {}), account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}), ...(role === 'provider' && (provider_type === 'creator' || provider_type === 'event_planner') ? { provider_type } : {}) } },
     });
     if (error) throw error;
     return data; // data.session is null if email confirmation is required

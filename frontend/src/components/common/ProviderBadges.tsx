@@ -5,9 +5,10 @@ import { useTheme } from '../../contexts/ThemeContext';
 
 type P = { provider_type?: string; account_type?: string; gender?: string | null; available_genders?: string[] | null };
 
-export function providerKind(p: P): 'creator' | 'business' | 'individual' | null {
+export function providerKind(p: P): 'creator' | 'event_planner' | 'business' | 'individual' | null {
   if (!p?.provider_type && !p?.account_type) return null; // unknown: show nothing rather than guess
   if (p?.provider_type === 'creator') return 'creator';
+  if (p?.provider_type === 'event_planner') return 'event_planner';
   if (p?.provider_type === 'business' || p?.account_type === 'business') return 'business';
   return 'individual';
 }
@@ -26,6 +27,7 @@ const KIND: Record<string, { label: string; icon: any }> = {
   individual: { label: 'Individual', icon: 'person-outline' },
   business: { label: 'Business', icon: 'business-outline' },
   creator: { label: 'Creator', icon: 'videocam-outline' },
+  event_planner: { label: 'Event Planner', icon: 'balloon-outline' },
 };
 
 /** Account type (Individual / Business / Creator) and gender, shown on every provider card. */

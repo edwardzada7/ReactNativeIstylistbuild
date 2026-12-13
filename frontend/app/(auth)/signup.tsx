@@ -34,7 +34,7 @@ export default function Signup() {
   });
   const [uStatus, setUStatus] = useState<{ available: boolean; reason?: string | null } | null>(null);
   const [role, setRole] = useState<'customer' | 'provider'>('customer');
-  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator'>('individual');
+  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator' | 'event_planner'>('individual');
   const [businessName, setBusinessName] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
@@ -93,7 +93,7 @@ export default function Signup() {
         phone: formData.phone,
         role,
         account_type: role === 'provider' && accountType === 'business' ? 'business' : 'individual',
-        provider_type: role === 'provider' && accountType === 'creator' ? 'creator' : undefined,
+        provider_type: role === 'provider' && (accountType === 'creator' || accountType === 'event_planner') ? accountType : undefined,
         business_name: role === 'provider' && accountType === 'business' ? businessName.trim() : undefined,
       });
 
@@ -190,20 +190,20 @@ export default function Signup() {
             <View style={{ marginBottom: 16 }}>
               <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>What kind of provider are you?</Text>
               <View style={styles.roleSelector}>
-                {(['individual', 'business', 'creator'] as const).map((t) => (
+                {(['individual', 'business', 'creator', 'event_planner'] as const).map((t) => (
                   <TouchableOpacity
                     key={t}
                     style={[styles.roleButton, accountType === t && styles.roleButtonActive]}
                     onPress={() => setAccountType(t)}
                     accessibilityRole="button"
-                    accessibilityLabel={t === 'individual' ? 'Individual provider' : t === 'business' ? 'Business provider' : 'Content creator'}
+                    accessibilityLabel={t === 'individual' ? 'Individual provider' : t === 'business' ? 'Business provider' : t === 'creator' ? 'Content creator' : 'Event planner'}
                   >
-                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : 'Creator'}</Text>
+                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : t === 'creator' ? 'Creator' : 'Planner'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
               <Text style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : accountType === 'creator' ? 'Videographers, photographers, editors and social media creators. Your address stays private.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
+                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : accountType === 'event_planner' ? 'Wedding, party and corporate event planners. Clients send event details and you reply with a quote.' : accountType === 'creator' ? 'Videographers, photographers, editors and social media creators. Your address stays private.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
               </Text>
             </View>
           )}

@@ -132,6 +132,9 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
     { scene: 'services', title: 'Your services', text: 'List each service with a price and how long it takes. Tap Add service to create one.', key: 'addservice', keyLabel: 'Tap here to add a service' },
     { scene: 'booking', title: 'Keep it accurate', text: 'Customers book exactly what you list, so check prices and durations.' },
   ]),
+  'events/requests': g('Event requests', [
+    { scene: 'booking', title: 'Event requests', text: 'Planners see new requests here and reply with a price and deposit. Customers see their quotes and can accept or decline them.' },
+  ]),
   '(provider)/travel-rates': g('Travel fees', [
     { scene: 'clock', title: 'Nearby visits', text: 'Set how far you travel from your location and your fee for each km. Leave the range blank if you only travel to set destinations.' },
     { scene: 'booking', title: 'Flat-rate destinations', text: 'Add places such as Lagos or Abuja with one flat fee each. Customers pick a destination when they book a home visit.' },
