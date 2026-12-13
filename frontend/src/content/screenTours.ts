@@ -131,6 +131,16 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
     { scene: 'services', title: 'Your services', text: 'List each service with a price and how long it takes. Tap Add service to create one.', key: 'addservice', keyLabel: 'Tap here to add a service' },
     { scene: 'booking', title: 'Keep it accurate', text: 'Customers book exactly what you list, so check prices and durations.' },
   ]),
+  '(provider)/travel-rates': g('Travel fees', [
+    { scene: 'clock', title: 'Nearby visits', text: 'Set how far you travel from your location and your fee for each km. Leave the range blank if you only travel to set destinations.' },
+    { scene: 'booking', title: 'Flat-rate destinations', text: 'Add places such as Lagos or Abuja with one flat fee each. Customers pick a destination when they book a home visit.' },
+  ]),
+  '(provider)/media-kit': g('Media kit', [
+    { scene: 'feed', title: 'Build your media kit', text: 'Add your social links, follower counts and portfolio. Clients see it on your profile before they book.' },
+  ]),
+  '(provider)/workspace': g('Workspace', [
+    { scene: 'booking', title: 'Your workspace', text: 'Manage your projects, clients and deliveries in one place.' },
+  ]),
   '(provider)/packages': g('Packages', [
     { scene: 'services', title: 'Bundle services', text: 'Combine several services into one package at one price. It helps you sell more.' },
   ]),
