@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useSegments } from 'expo-router';
@@ -24,6 +24,10 @@ export function GlobalHelp() {
   const key = segments.join('/');
   const isHome = key === '(tabs)' || key === '(tabs)/index' || key === '(provider)/dashboard';
   const guide = guideFor(key);
+
+  // A guide belongs to the screen it was opened on: moving to another screen closes the menu and the guide,
+  // so the next one always matches the page you are on.
+  useEffect(() => { setMenu(false); setGuideOpen(false); }, [key]);
   const onTabs = segments[0] === '(tabs)' || segments[0] === '(provider)';
   const isProvider = user?.role === 'provider' || user?.role_raw === 'stylist';
   const role: 'customer' | 'provider' = isProvider ? 'provider' : 'customer';
