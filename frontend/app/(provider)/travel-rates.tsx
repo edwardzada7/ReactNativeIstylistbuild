@@ -20,6 +20,33 @@ export default function ProviderTravelRates() {
   const [busy, setBusy] = useState(false);
   const [destination, setDestination] = useState('');
   const [fee, setFee] = useState('');
+  const [radius, setRadius] = useState('');
+  const [perKm, setPerKm] = useState('');
+  const [savingRange, setSavingRange] = useState(false);
+
+  useEffect(() => {
+    apiService.get<any>('/me/travel-range').then((r) => {
+      setRadius(r?.travel_radius_km != null ? String(r.travel_radius_km) : '');
+      setPerKm(r?.travel_fee_per_km != null ? String(r.travel_fee_per_km) : '');
+    }).catch(() => undefined);
+  }, []);
+
+  const saveRange = async () => {
+    const rad = radius.trim() === '' ? null : Number(radius);
+    const pk = perKm.trim() === '' ? null : Number(perKm);
+    if ((rad !== null && !(rad >= 0 && rad <= 200)) || (pk !== null && !(pk >= 0))) {
+      return Alert.alert('Check the numbers', 'Enter a range between 0 and 200 km and a fee of 0 or more.');
+    }
+    setSavingRange(true);
+    try {
+      await apiService.put('/me/travel-range', { travel_radius_km: rad, travel_fee_per_km: pk });
+      Alert.alert('Saved', 'Your nearby travel pricing has been updated.');
+    } catch {
+      Alert.alert('Could not save', 'Please try again.');
+    } finally {
+      setSavingRange(false);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -73,6 +100,14 @@ export default function ProviderTravelRates() {
           <Text style={{ color: colors.textSecondary, marginBottom: Spacing.md }}>
             Add the places you travel to and a flat fee for each (for example Lagos ₦800, Abuja ₦1,500). Customers choose one when they book a home visit. This is in addition to your service price.
           </Text>
+          <Text style={[styles.section, { color: colors.text, marginTop: 0 }]}>Nearby visits (fee by distance)</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface }]}>
+            <Text style={{ color: colors.textSecondary }}>How far you travel from your location, and your fee for each km. Leave the range blank if you only travel to the destinations below.</Text>
+            <TextInput style={[styles.input, { backgroundColor: colors.background, color: colors.text }]} placeholder="Range in km, e.g. 15" placeholderTextColor={colors.textSecondary} value={radius} onChangeText={setRadius} keyboardType="decimal-pad" />
+            <TextInput style={[styles.input, { backgroundColor: colors.background, color: colors.text }]} placeholder="Fee per km in ₦" placeholderTextColor={colors.textSecondary} value={perKm} onChangeText={setPerKm} keyboardType="decimal-pad" />
+            <Button title={savingRange ? 'Saving...' : 'Save nearby pricing'} onPress={saveRange} disabled={savingRange} />
+          </View>
+          <Text style={[styles.section, { color: colors.text }]}>Flat-rate destinations</Text>
           <View style={[styles.card, { backgroundColor: colors.surface }]}>
             <TextInput style={[styles.input, { backgroundColor: colors.background, color: colors.text }]} placeholder="Destination (e.g. Abuja)" placeholderTextColor={colors.textSecondary} value={destination} onChangeText={setDestination} maxLength={60} />
             <TextInput style={[styles.input, { backgroundColor: colors.background, color: colors.text }]} placeholder="Flat travel fee in ₦" placeholderTextColor={colors.textSecondary} value={fee} onChangeText={(t) => setFee(t.replace(/[^0-9.]/g, ''))} keyboardType="numeric" />
