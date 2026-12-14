@@ -20,7 +20,7 @@ const PLANNER_LABEL: Record<string, string> = { requested: 'New request', quoted
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ||
   'https://updatedistylistbeauty-marketplace-production.up.railway.app/api';
-type Pay = { id: number; label: string; amount: number; status: string };
+type Pay = { id: number; label: string; amount: number; status: string; commission_percent?: number };
 const PAY_LABEL: Record<string, string> = { due: 'To pay', paid: 'Paid, held safely', released: 'Released to planner', refunded: 'Refunded' };
 const PAY_REDIRECT = `${API_BASE_URL.replace(/\/api\/?$/, '')}/events/requests`;
 
@@ -68,7 +68,7 @@ function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChan
   return (
     <View style={{ marginTop: 10, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, padding: 10, gap: 8 }}>
       <Text style={{ fontWeight: '700', color: colors.text }}>Payments</Text>
-      <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{planner ? 'The client pays into iStylist. Money is released to your wallet when the client confirms, less the iStylist fee.' : 'You pay into iStylist, which holds the money. Release it to the planner when you are happy. Support can help if there is a problem.'}</Text>
+      <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{planner ? `The client pays into iStylist. Money is released to your wallet when the client confirms, less the ${Number(rows[0]?.commission_percent ?? 7)}% iStylist fee.` : 'You pay into iStylist, which holds the money. Release it to the planner when you are happy. Support can help if there is a problem.'}</Text>
       {rows.map((p) => (
         <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <View style={{ flex: 1 }}>

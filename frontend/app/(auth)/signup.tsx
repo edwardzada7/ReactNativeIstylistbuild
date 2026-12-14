@@ -188,7 +188,8 @@ export default function Signup() {
 
           {role === 'provider' && (
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>What kind of provider are you?</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600' }}>What best describes the services you offer?</Text>
+              <Text style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>Choose the account type that best matches how you provide services on iStylist.</Text>
               <View style={styles.roleSelector}>
                 {(['individual', 'business', 'creator', 'event_planner'] as const).map((t) => (
                   <TouchableOpacity
@@ -198,12 +199,12 @@ export default function Signup() {
                     accessibilityRole="button"
                     accessibilityLabel={t === 'individual' ? 'Individual provider' : t === 'business' ? 'Business provider' : t === 'creator' ? 'Content creator' : 'Event planner'}
                   >
-                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : t === 'creator' ? 'Creator' : 'Planner'}</Text>
+                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : t === 'creator' ? 'Content Creator' : 'Event Planner'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
               <Text style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-                {accountType === 'business' ? 'A salon, barbershop or studio with a shop customers can visit. Your address shows on your profile.' : accountType === 'event_planner' ? 'Wedding, party and corporate event planners. Clients send event details and you reply with a quote.' : accountType === 'creator' ? 'Videographers, photographers, editors and social media creators. Your address stays private.' : 'You work on your own, from home or by visiting clients. Your address stays private.'}
+                {accountType === 'business' ? 'For salons, spas, beauty studios, fashion brands, boutiques, agencies and other businesses offering services through a business or team.' : accountType === 'event_planner' ? 'For independent event planners and event management companies that plan and coordinate weddings, parties and corporate events, with customised event quotes.' : accountType === 'creator' ? 'For photographers, videographers, editors, influencers and digital creators who showcase their work and accept bookings.' : 'For independent professionals, freelancers and self-employed service providers offering services under their own name.'}
               </Text>
             </View>
           )}
