@@ -138,9 +138,9 @@ export default function Home() {
     return (isVerifiedProfile(p) ? 3 : 0) + (hasPhoto ? 2 : 0) + (hasLocation ? 1 : 0) + (p.services?.length ? 1 : 0) + rating * Math.min(count, 10) / 5;
   };
   const rankedProviders = useMemo(() => [...providers].sort((a, b) => providerScore(b) - providerScore(a)), [providers]);
-  const [providerTab, setProviderTab] = useState<'all' | 'individual' | 'business' | 'creator'>('all');
+  const [providerTab, setProviderTab] = useState<'all' | 'individual' | 'business' | 'creator' | 'event_planner'>('all');
   const isBiz = (p: any) => p?.provider_type === 'business' || p?.account_type === 'business';
-  const tabProviders = providerTab === 'all' ? rankedProviders : rankedProviders.filter((p) => (providerTab === 'creator' ? p?.provider_type === 'creator' : providerTab === 'business' ? isBiz(p) : (!isBiz(p) && p?.provider_type !== 'creator')));
+  const tabProviders = providerTab === 'all' ? rankedProviders : rankedProviders.filter((p) => (providerTab === 'creator' ? p?.provider_type === 'creator' : providerTab === 'event_planner' ? p?.provider_type === 'event_planner' : providerTab === 'business' ? isBiz(p) : (!isBiz(p) && p?.provider_type !== 'creator' && p?.provider_type !== 'event_planner')));
   const featuredProviders = tabProviders.slice(0, providerTab === 'all' ? 5 : 8);
   const featuredIds = new Set(featuredProviders.map((p) => p.id));
   const topRatedProviders = [...providers]
@@ -422,8 +422,8 @@ export default function Home() {
               <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
             </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
-            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business'], ['creator', 'Creators']] as const).map(([k, label]) => (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
+            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business'], ['creator', 'Creators'], ['event_planner', 'Event Planners']] as const).map(([k, label]) => (
               <TouchableOpacity key={k} onPress={() => setProviderTab(k)} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: providerTab === k ? colors.primary : colors.surface }}>
                 <Text style={{ color: providerTab === k ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
               </TouchableOpacity>
