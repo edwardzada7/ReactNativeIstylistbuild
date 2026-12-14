@@ -228,6 +228,9 @@ function Bookings() {
         <View style={styles.titleWrap}>
           <Text style={[styles.title, { color: colors.text }]}>My Bookings</Text>
         </View>
+        <TouchableOpacity onPress={() => router.push('/play' as any)} accessibilityRole="button" accessibilityLabel="Play Stylist Run while you wait" style={{ marginRight: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.primary + '22' }}>
+          <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }}>🎮 Play</Text>
+        </TouchableOpacity>
         <BookingSupportButton compact />
       </View>
 
