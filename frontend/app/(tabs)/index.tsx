@@ -410,6 +410,14 @@ export default function Home() {
     ),
     featured: (
       <>
+        <TouchableOpacity onPress={() => router.push('/play' as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="Play Stylist Run" testID="home-play-card" style={{ marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+          <Ionicons name="game-controller-outline" size={26} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>Stylist Run</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Play while you wait. Outrun the storm cloud!</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+        </TouchableOpacity>
         {/* Featured Providers */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
