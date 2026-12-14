@@ -27,6 +27,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { confirmBlock } from '../../src/utils/confirmBlock';
 import { Post } from '../../src/types';
+import FeedReelBackground from '../../src/components/common/FeedReelBackground';
 import { FeedCommentsModal, PhotoViewer, ProfileAvatar, ReportModal, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 
 function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; onOpen?: (index: number) => void }) {
@@ -285,7 +286,7 @@ export default function Feed() {
   };
 
   const renderPost = ({ item }: { item: Post }) => (
-    <View style={[styles.postCard, { backgroundColor: colors.surface }]}>
+    <View style={[styles.postCard, { backgroundColor: isDark ? 'rgba(20,24,38,0.92)' : 'rgba(255,255,255,0.94)' }]}>
       {(item as any).sponsored && (
         <Text style={{ color: colors.textSecondary, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Sponsored</Text>
       )}
@@ -388,9 +389,8 @@ export default function Feed() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={isProvider ? [] : ['top']}>
-      {/* Soft balloon backdrop; photo shown clearly; only a light tint, and the post cards stay solid so text is easy to read */}
-      <RNImage source={require('../../assets/images/feed-bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover"  />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: isDark ? 0.55 : 0.18 }]} />
+      {/* Sky-blue and white gradient with a slow-drifting photo reel; posts sit on top as semi-solid cards */}
+      <FeedReelBackground isDark={isDark} />
       {!isProvider && (
         <View style={styles.header}>
           <View style={styles.titleWrap}>
