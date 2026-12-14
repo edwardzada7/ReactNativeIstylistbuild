@@ -1,11 +1,13 @@
-import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
+import { WebView } from 'react-native-webview';
+import { useAuth } from '../../src/contexts/AuthContext';
 
 type Quote = {
   id: number; event_type: string; event_date?: string; venue?: string; guests?: number; budget?: number; notes?: string; status: string;
@@ -14,6 +16,90 @@ type Quote = {
 const money = (n?: number) => `₦${Number(n || 0).toLocaleString()}`;
 const CUSTOMER_LABEL: Record<string, string> = { requested: 'Waiting for quote', quoted: 'Quote received', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
 const PLANNER_LABEL: Record<string, string> = { requested: 'New request', quoted: 'Quote sent', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
+
+const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ||
+  'https://updatedistylistbeauty-marketplace-production.up.railway.app/api';
+type Pay = { id: number; label: string; amount: number; status: string };
+const PAY_LABEL: Record<string, string> = { due: 'To pay', paid: 'Paid, held safely', released: 'Released to planner', refunded: 'Refunded' };
+const PAY_REDIRECT = `${API_BASE_URL.replace(/\/api\/?$/, '')}/events/requests`;
+
+// Deposit and balance for an accepted quote. The client pays into iStylist, which holds it until the client releases it.
+function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChange: () => void }) {
+  const { colors } = useTheme();
+  const { user } = useAuth();
+  const [rows, setRows] = useState<Pay[] | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [checkout, setCheckout] = useState<{ url: string; id: number } | null>(null);
+  const handled = useRef(false);
+  const load = useCallback(async () => {
+    try { const r = await apiService.get<Pay[]>(`/event-quotes/${q.id}/payments`); setRows(Array.isArray(r) ? r : []); } catch { setRows([]); }
+  }, [q.id]);
+  useEffect(() => { load(); }, [load]);
+
+  const verify = async (id: number) => {
+    try {
+      const r = await apiService.post<{ status: string; message?: string }>(`/event-quotes/payments/${id}/verify`, {});
+      Alert.alert(r?.status === 'paid' ? 'Payment received' : 'Payment not confirmed', r?.message || '');
+    } catch (e: any) { Alert.alert('Could not check the payment', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+    setCheckout(null); await load(); onChange();
+  };
+  const pay = async (p: Pay) => {
+    if (!user?.email) return Alert.alert('Email needed', 'Your account has no email address.');
+    setBusy(p.id);
+    try {
+      const r = await apiService.post<{ authorization_url: string }>(`/event-quotes/payments/${p.id}/pay`, { email: user.email, redirect_url: PAY_REDIRECT });
+      handled.current = false;
+      setCheckout({ url: r.authorization_url, id: p.id });
+    } catch (e: any) { Alert.alert('Could not start the payment', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+    finally { setBusy(null); }
+  };
+  const release = (p: Pay) => Alert.alert('Release payment', `Release ₦${Number(p.amount).toLocaleString()} to the planner? Only do this when you are happy with what was delivered.`, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Release', style: 'destructive', onPress: async () => {
+      setBusy(p.id);
+      try { await apiService.post(`/event-quotes/payments/${p.id}/release`, {}); await load(); onChange(); }
+      catch (e: any) { Alert.alert('Could not release', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+      finally { setBusy(null); }
+    } },
+  ]);
+
+  if (!rows || rows.length === 0) return null;
+  return (
+    <View style={{ marginTop: 10, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, padding: 10, gap: 8 }}>
+      <Text style={{ fontWeight: '700', color: colors.text }}>Payments</Text>
+      <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{planner ? 'The client pays into iStylist. Money is released to your wallet when the client confirms, less the iStylist fee.' : 'You pay into iStylist, which holds the money. Release it to the planner when you are happy. Support can help if there is a problem.'}</Text>
+      {rows.map((p) => (
+        <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: '600' }}>{p.label}: ₦{Number(p.amount).toLocaleString()}</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{PAY_LABEL[p.status] || p.status}</Text>
+          </View>
+          {!planner && p.status === 'due' ? <TouchableOpacity disabled={busy === p.id} onPress={() => pay(p)} style={[styles.btn, { backgroundColor: colors.primary, flex: 0, paddingHorizontal: 16 }]}><Text style={styles.btnText}>Pay now</Text></TouchableOpacity> : null}
+          {!planner && p.status === 'paid' ? <TouchableOpacity disabled={busy === p.id} onPress={() => release(p)} style={[styles.btn, { borderWidth: 1, borderColor: colors.border, flex: 0, paddingHorizontal: 16 }]}><Text style={{ color: colors.text, fontWeight: '700' }}>Release</Text></TouchableOpacity> : null}
+        </View>
+      ))}
+      <Modal visible={Boolean(checkout)} animationType="slide" onRequestClose={() => checkout && verify(checkout.id)}>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 44 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md }}>
+            <TouchableOpacity onPress={() => checkout && verify(checkout.id)} accessibilityRole="button" accessibilityLabel="Close and check payment"><Ionicons name="close" size={24} color={colors.text} /></TouchableOpacity>
+            <Text style={{ fontWeight: '700', color: colors.text }}>Pay securely</Text>
+            <View style={{ width: 24 }} />
+          </View>
+          {checkout ? (
+            <WebView
+              source={{ uri: checkout.url }}
+              onShouldStartLoadWithRequest={(req) => {
+                if (req.url.startsWith(PAY_REDIRECT) && !handled.current) { handled.current = true; verify(checkout.id); return false; }
+                return true;
+              }}
+            />
+          ) : null}
+        </View>
+      </Modal>
+    </View>
+  );
+}
 
 // Event requests: customers see the quotes they asked for; event planners see their inbox and reply with a price.
 export default function EventRequests() {
@@ -70,7 +156,7 @@ export default function EventRequests() {
       {rows === null ? <ActivityIndicator style={{ marginTop: 40 }} /> : (
         <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>
-            {planner ? 'Reply to each request with a price. Accepted quotes are agreed in chat. Online deposit payments are coming soon.' : 'Quotes you asked event planners for. Accept one to confirm the planner.'}
+            {planner ? 'Reply to each request with a price. When a client accepts, the deposit and balance are paid into iStylist and released to you when the client confirms.' : 'Quotes you asked event planners for. Accept one to confirm the planner.'}
           </Text>
           {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Open an event planner profile and tap Request an event quote.'}</Text> : null}
           {rows.map((q) => (
@@ -112,7 +198,7 @@ export default function EventRequests() {
                   </View>
                 </View>
               ) : null}
-              {q.status === 'accepted' ? <Text style={{ color: colors.textSecondary, marginTop: 8, fontSize: 12 }}>Agree the next steps in chat. Online deposit payments are coming soon.</Text> : null}
+              {q.status === 'accepted' ? <Payments q={q} planner={Boolean(planner)} onChange={load} /> : null}
             </View>
           ))}
         </ScrollView>
