@@ -291,7 +291,7 @@ export default function Feed() {
   );
 
   const renderPostCard = ({ item }: { item: Post }) => (
-    <View style={[styles.postCard, { backgroundColor: colors.surface, marginBottom: 0 }]}>
+    <View style={[styles.postCard, { backgroundColor: colors.surface, marginBottom: 0, paddingHorizontal: 10 }]}>
       {(item as any).sponsored && (
         <Text style={{ color: colors.textSecondary, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Sponsored</Text>
       )}
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
   feedList: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: 4,
     paddingBottom: Spacing.xl,
   },
   postCard: {
