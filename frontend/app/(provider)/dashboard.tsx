@@ -3,6 +3,7 @@ import { UsernameShowcase } from '../../src/components/profile/UsernameShowcase'
 import { UsernamePrompt } from '../../src/components/profile/UsernamePrompt';
 import { LiveClock } from '../../src/components/common/LiveClock';
 import { CreatorDashboardCard } from '../../src/components/creator/CreatorDashboardCard';
+import { EventPlannerCard } from '../../src/components/events/EventPlannerCard';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProviderQueue } from '../../src/components/booking/ProviderQueue';
 import {
@@ -77,7 +78,7 @@ export default function ProviderDashboard() {
   const layout = useDashboardLayout();
   useEffect(() => { growthService.getMine().then(setGrowth).catch(() => undefined); }, []);
   const [certLine, setCertLine] = useState<string | null>(null);
-  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator' | null>(null);
+  const [accountType, setAccountType] = useState<'individual' | 'business' | 'creator' | 'event_planner' | null>(null);
   useEffect(() => {
     if (!user?.auth_id) return;
     providerService.getCertification(user.auth_id).then((r) => {
@@ -119,7 +120,7 @@ export default function ProviderDashboard() {
       setProfile(providerProfile);
       screenCache.set('provider-dashboard', { bookingList, providerProfile, providerOrders });
       refreshUnreadCount();
-      apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type').then((r) => { setIsCreator(r?.provider_type === 'creator'); setAccountType(r?.provider_type === 'creator' ? 'creator' : r?.account_type === 'business' ? 'business' : 'individual'); }).catch(() => undefined);
+      apiService.get<{ account_type?: string; provider_type?: string }>('/me/account-type').then((r) => { setIsCreator(r?.provider_type === 'creator'); setAccountType(r?.provider_type === 'creator' ? 'creator' : r?.provider_type === 'event_planner' ? 'event_planner' : r?.account_type === 'business' ? 'business' : 'individual'); }).catch(() => undefined);
       // Read-only plan/boost status. Plans and boosts are bought on the website, never in the app.
       apiService.get<any>('/promo/me').then((r) => {
         const sub = r?.subscription;
@@ -239,6 +240,7 @@ export default function ProviderDashboard() {
         return (
           <>
         {accountType === 'creator' ? <CreatorDashboardCard /> : null}
+        {accountType === 'event_planner' ? <EventPlannerCard /> : null}
         {accountType === 'creator' ? <CreatorCalendar /> : null}
         <ProviderQueue />
           </>
@@ -594,7 +596,7 @@ export default function ProviderDashboard() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {accountType ? <AppTour role={accountType === 'creator' ? 'creator' : 'provider'} /> : null}
+      {accountType ? <AppTour role={accountType === 'creator' ? 'creator' : accountType === 'event_planner' ? 'event_planner' : 'provider'} /> : null}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -611,8 +613,8 @@ export default function ProviderDashboard() {
                 {promo?.plan ? <ProBadge pro size="md" /> : null}
                 {accountType ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}18` }}>
-                    <Ionicons name={accountType === 'business' ? 'business-outline' : accountType === 'creator' ? 'camera-outline' : 'person-outline'} size={12} color={colors.primary} />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : accountType === 'creator' ? 'Creator' : 'Individual'}</Text>
+                    <Ionicons name={accountType === 'business' ? 'business-outline' : accountType === 'creator' ? 'camera-outline' : accountType === 'event_planner' ? 'balloon-outline' : 'person-outline'} size={12} color={colors.primary} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : accountType === 'creator' ? 'Creator' : accountType === 'event_planner' ? 'Event Planner' : 'Individual'}</Text>
                   </View>
                 ) : null}
               </View>

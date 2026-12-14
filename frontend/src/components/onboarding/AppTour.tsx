@@ -82,8 +82,18 @@ const CREATOR_STEPS: Step[] = [
   { scene: 'welcome', title: 'Help is one tap away', body: 'Tap the round ? button on any main screen. It gives you a guide for the screen you are on, replays this tour, and opens step by step help.', say: 'Help is one tap away. Tap the round question mark button on any main screen. It gives you a guide for the screen you are on, replays this tour, and opens step by step help.' },
 ];
 
+const EVENT_PLANNER_STEPS: Step[] = [
+  { scene: 'welcome', title: 'Welcome, event planner', body: 'Let us show you how to get set up and start winning events.', say: 'Let us show you how to get set up and start winning events.' },
+  { scene: 'profile', title: 'Build your profile', body: 'Add your business name, photos of past events and your location so clients trust you.', say: 'Add your business name, photos of past events and your location so clients trust you.' },
+  { scene: 'services', title: 'Add your packages', body: 'List packages such as wedding planning, decor or full-day coordination with starting prices. Clients see them on your profile.', say: 'List packages such as wedding planning, decor or full-day coordination with starting prices. Clients see them on your profile.' },
+  { scene: 'booking', title: 'Answer quote requests', body: 'Clients send the event type, date, venue, guest count and budget. Reply with your price and deposit. They accept or decline.', say: 'Clients send the event type, date, venue, guest count and budget. Reply with your price and deposit. They accept or decline.' },
+  { scene: 'calendar', title: 'Track your events', body: 'Your dashboard shows new requests, quotes sent, confirmed events and upcoming dates.', say: 'Your dashboard shows new requests, quotes sent, confirmed events and upcoming dates.' },
+  { scene: 'shield', title: 'Check in and SOS', body: 'For on-site events, open the booking and tap I have arrived, then I am safe. SOS alerts your emergency contact and the team.', say: 'For on-site events, open the booking and tap I have arrived, then I am safe. SOS alerts your emergency contact and the team.' },
+  { scene: 'welcome', title: 'Help is one tap away', body: 'Tap the round ? button on any main screen. It gives you a guide for the screen you are on, replays this tour, and opens step by step help.', say: 'Tap the round ? button on any main screen. It gives you a guide for the screen you are on, replays this tour, and opens step by step help.' },
+];
+
 interface Props {
-  role: 'customer' | 'provider' | 'creator';
+  role: 'customer' | 'provider' | 'creator' | 'event_planner';
   /** Set to true to open it on demand (Settings). Otherwise it opens once, the first time. */
   open?: boolean;
   onClose?: () => void;
@@ -97,7 +107,7 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   const [visible, setVisible] = useState(false);
   const [i, setI] = useState(0);
   const [never, setNever] = useState(false);
-  const steps: Step[] = customSteps ? customSteps : role === 'creator' ? CREATOR_STEPS : TOURS[role === 'provider' ? 'provider' : 'customer'].map((t) => ({ scene: t.scene, title: t.title, body: t.text, say: t.say }));
+  const steps: Step[] = customSteps ? customSteps : role === 'creator' ? CREATOR_STEPS : role === 'event_planner' ? EVENT_PLANNER_STEPS : TOURS[role === 'provider' ? 'provider' : 'customer'].map((t) => ({ scene: t.scene, title: t.title, body: t.text, say: t.say }));
   const [voice, setVoice] = useState(false);
   // The welcome tour must match the account: customers get the customer tour, providers and creators never do (and the reverse)
   const isProviderAccount = user?.role === 'provider' || (user as any)?.role_raw === 'stylist';
@@ -166,7 +176,7 @@ export function AppTour({ role, open, onClose, steps: customSteps }: Props) {
   };
   useEffect(() => {
     setRect(null);
-    if (!visible || role === 'creator') return undefined;
+    if (!visible || role === 'creator' || role === 'event_planner') return undefined;
     const t = steps[i]?.target || (customSteps ? undefined : TARGETS[role === 'provider' ? 'provider' : 'customer'][steps[i]?.scene]);
     if (!t) return undefined;
     let alive = true;

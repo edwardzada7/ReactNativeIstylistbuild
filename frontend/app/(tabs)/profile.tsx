@@ -39,6 +39,7 @@ const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, tog
     items: [
       { icon: 'person-outline', label: 'Edit Profile', onPress: () => router.push('/settings/edit-profile') },
       { icon: 'shield-checkmark-outline', label: 'Safety & emergency contact', onPress: () => router.push('/settings/safety' as any) },
+      { icon: 'balloon-outline', label: 'My Event Requests', onPress: () => router.push('/events/requests' as any) },
       { icon: 'heart-outline', label: 'Saved Providers', onPress: () => router.push('/favorites' as any) },
       { icon: 'ban-outline', label: 'Blocked Users', onPress: () => router.push('/settings/blocked-users' as any) },
       { icon: 'people-outline', label: 'Group bookings', onPress: () => router.push('/party' as any) },

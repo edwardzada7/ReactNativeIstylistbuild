@@ -39,6 +39,7 @@ import { growthService } from '../../src/services/growth.service';
 import { ProfileExtrasSection } from '../../src/components/profile/ProfileExtrasSection';
 import { LevelBadge } from '../../src/components/growth/LevelBadge';
 import { CreatorKitCard } from '../../src/components/creator/CreatorKitCard';
+import { RequestQuoteButton } from '../../src/components/events/RequestQuoteButton';
 
 export default function ProviderProfile() {
   const proIds = useProIds();
@@ -411,6 +412,7 @@ export default function ProviderProfile() {
           )}
 
           {(provider as any).provider_type === 'creator' ? <CreatorKitCard authId={(provider as any).user_id} /> : null}
+          {(provider as any).provider_type === 'event_planner' ? <RequestQuoteButton providerUserId={Number(id)} providerName={(provider as any).business_name || (provider as any).name} /> : null}
 
           {(((provider as any).provider_type === 'business') || (provider as any).account_type === 'business' || staff.length > 0) && (
           <View style={styles.section}>
