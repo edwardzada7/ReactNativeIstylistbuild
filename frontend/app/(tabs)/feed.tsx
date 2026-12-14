@@ -28,6 +28,7 @@ import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { confirmBlock } from '../../src/utils/confirmBlock';
 import { Post } from '../../src/types';
 import FeedReelBackground from '../../src/components/common/FeedReelBackground';
+import ReelFrame from '../../src/components/common/ReelFrame';
 import { FeedCommentsModal, PhotoViewer, ProfileAvatar, ReportModal, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 
 function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; onOpen?: (index: number) => void }) {
@@ -285,8 +286,12 @@ export default function Feed() {
     );
   };
 
-  const renderPost = ({ item }: { item: Post }) => (
-    <View style={[styles.postCard, { backgroundColor: isDark ? 'rgba(20,24,38,0.92)' : 'rgba(255,255,255,0.94)' }]}>
+  const renderPost = (args: { item: Post }) => (
+    <ReelFrame isDark={isDark}>{renderPostCard(args)}</ReelFrame>
+  );
+
+  const renderPostCard = ({ item }: { item: Post }) => (
+    <View style={[styles.postCard, { backgroundColor: colors.surface, marginBottom: 0 }]}>
       {(item as any).sponsored && (
         <Text style={{ color: colors.textSecondary, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Sponsored</Text>
       )}
