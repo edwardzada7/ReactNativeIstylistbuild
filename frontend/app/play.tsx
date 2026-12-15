@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '../src/contexts/ThemeContext';
 import apiService from '../src/services/api';
+import { bookingService } from '../src/services/booking.service';
+import { useAuth } from '../src/contexts/AuthContext';
 import { STYLIST_RUNNER_HTML } from '../src/games/stylistRunnerHtml';
 import { STYLIST_MATCH_HTML } from '../src/games/stylistMatchHtml';
 
@@ -41,12 +43,52 @@ function Leaderboard({ game }: { game: string }) {
   );
 }
 
+const HEADS_UP_MIN = 10;
+const startOf = (b: any): Date | null => {
+  const date = b?.date || b?.booking_date;
+  const time = b?.time || b?.booking_time;
+  if (!date || !time) return null;
+  const d = new Date(`${date}T${String(time).slice(0, 5)}:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+/** Next confirmed appointment (as customer or provider) due within 10 minutes, so the player gets alerted. */
+function useAppointmentAlert() {
+  const { user } = useAuth();
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [now, setNow] = useState(Date.now());
+  const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (!user?.auth_id) return undefined;
+    let live = true;
+    const pull = async () => {
+      const [c, p] = await Promise.all((['customer', 'provider'] as const).map((role) => bookingService.getBookings({ role }).catch(() => [])));
+      if (live) setBookings([...(c as any[]).map((b) => ({ ...b, _role: 'customer' })), ...(p as any[]).map((b) => ({ ...b, _role: 'provider' }))]);
+    };
+    pull();
+    const t1 = setInterval(pull, 120000);
+    const t2 = setInterval(() => setNow(Date.now()), 15000);
+    return () => { live = false; clearInterval(t1); clearInterval(t2); };
+  }, [user?.auth_id]);
+  const alert = bookings.find((b) => {
+    if (b.status !== 'confirmed' || dismissed[b.id]) return false;
+    const st = startOf(b);
+    if (!st) return false;
+    const mins = (st.getTime() - now) / 60000;
+    return mins <= HEADS_UP_MIN && mins > -60;
+  });
+  const minsLeft = alert ? Math.round(((startOf(alert) as Date).getTime() - now) / 60000) : 0;
+  useEffect(() => { if (alert) Vibration.vibrate([0, 400, 200, 400]); }, [alert?.id]);
+  return { alert, minsLeft, dismiss: (id: string) => setDismissed((d) => ({ ...d, [id]: true })) };
+}
+
 /** Games hub with leaderboards. Game code loads only when a game is opened. */
 export default function PlayScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const [game, setGame] = useState<string | null>(null);
   const [board, setBoard] = useState<string | null>(null);
+  const { alert, minsLeft, dismiss } = useAppointmentAlert();
   const g = GAMES.find((x) => x.id === game);
   const title = g ? g.title : board ? `Leaderboard · ${GAMES.find((x) => x.id === board)?.title}` : 'Games';
 
@@ -69,6 +111,29 @@ export default function PlayScreen() {
         </TouchableOpacity>
         <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>{title}</Text>
       </View>
+      <Modal visible={!!alert} transparent animationType="fade" onRequestClose={() => alert && dismiss(alert.id)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <View style={{ width: '100%', maxWidth: 360, borderRadius: 20, backgroundColor: colors.surface, padding: 24, alignItems: 'center' }} accessibilityRole="alert">
+            <Text style={{ fontSize: 48 }}>⏰</Text>
+            <Text style={{ fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 8 }}>
+              {minsLeft <= 0 ? 'Your appointment is now!' : `Your appointment starts in ${minsLeft} min`}
+            </Text>
+            <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 6 }}>
+              {alert?._role === 'provider' ? 'A customer is waiting for you.' : 'Time to get ready.'} {alert?.service_name || ''}
+            </Text>
+            <TouchableOpacity
+              onPress={() => { const role = alert?._role; if (alert) dismiss(alert.id); router.push((role === 'provider' ? '/(provider)/bookings' : '/(tabs)/bookings') as any); }}
+              style={{ marginTop: 16, alignSelf: 'stretch', backgroundColor: colors.primary, borderRadius: 24, paddingVertical: 12, alignItems: 'center' }}
+              accessibilityRole="button"
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>View booking</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => alert && dismiss(alert.id)} style={{ marginTop: 10, paddingVertical: 8 }} accessibilityRole="button">
+              <Text style={{ color: colors.primary, fontWeight: '700' }}>Keep playing</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       {g ? (
         <WebView
           key={g.id}
