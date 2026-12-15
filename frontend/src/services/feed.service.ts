@@ -15,8 +15,11 @@ const isPubliclyVisiblePost = (post: Partial<Post> & { approved?: boolean; moder
 
 export const feedService = {
   // Get feed posts. Web backend returns { posts: [...], total, limit, offset }
-  async getFeed(params?: { page?: number; per_page?: number }): Promise<PaginatedResponse<Post>> {
-    const response = await apiService.get<any>('/feed/posts', { params });
+  async getFeed(params?: { page?: number; per_page?: number }): Promise<PaginatedResponse<Post> & { has_more?: boolean }> {
+    const perPage = params?.per_page || 20;
+    const pageNo = params?.page || 1;
+    // The API pages with limit/offset.
+    const response = await apiService.get<any>('/feed/posts', { params: { limit: perPage, offset: (pageNo - 1) * perPage } });
     const posts = Array.isArray(response?.posts) ? response.posts : Array.isArray(response?.data) ? response.data : [];
     // Backend sends provider display_name "Provider" and no photo when users.name
     // is empty; fill both from the stylist directory / profile lookups.
@@ -39,7 +42,9 @@ export const feedService = {
       })
     );
     // Only show posts that are explicitly approved in the public UI.
+    const hasMore = posts.length >= perPage && (response?.total == null || (pageNo - 1) * perPage + posts.length < response.total);
     return {
+      has_more: hasMore,
       data: enriched.filter(isPubliclyVisiblePost),
       total: response.total || posts.length || 0,
       page: params?.page || 1,
