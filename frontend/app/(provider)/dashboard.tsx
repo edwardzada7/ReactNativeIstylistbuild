@@ -614,7 +614,7 @@ export default function ProviderDashboard() {
                 {accountType ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: `${colors.primary}18` }}>
                     <Ionicons name={accountType === 'business' ? 'business-outline' : accountType === 'creator' ? 'camera-outline' : accountType === 'event_planner' ? 'balloon-outline' : 'person-outline'} size={12} color={colors.primary} />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : accountType === 'creator' ? 'Creator' : accountType === 'event_planner' ? 'Event Planner' : 'Individual'}</Text>
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>{accountType === 'business' ? 'Business' : accountType === 'creator' ? 'Creator' : accountType === 'event_planner' ? 'Event Planner' : 'Independent Professional'}</Text>
                   </View>
                 ) : null}
               </View>

@@ -46,7 +46,7 @@ const slides = [
   {
     id: '5',
     icon: 'storefront-outline' as const,
-    title: 'Individuals & Businesses',
+    title: 'Independent Professionals & Businesses',
     description: 'Independent professionals and registered businesses: list your services, get booked and get paid securely',
   },
   {

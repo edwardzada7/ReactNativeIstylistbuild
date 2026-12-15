@@ -24,13 +24,13 @@ function genderLabel(p: P): string | null {
 }
 
 const KIND: Record<string, { label: string; icon: any }> = {
-  individual: { label: 'Individual', icon: 'person-outline' },
+  individual: { label: 'Independent Pro', icon: 'person-outline' },
   business: { label: 'Business', icon: 'business-outline' },
   creator: { label: 'Creator', icon: 'videocam-outline' },
   event_planner: { label: 'Event Planner', icon: 'balloon-outline' },
 };
 
-/** Account type (Individual / Business / Creator) and gender, shown on every provider card. */
+/** Account type (Independent Professional / Business / Creator) and gender, shown on every provider card. */
 export function ProviderBadges({ provider, size = 11 }: { provider: P; size?: number }) {
   const { colors } = useTheme();
   const k = providerKind(provider);

@@ -252,7 +252,7 @@ export default function ProviderKYC() {
               disabled={readOnly}
             >
               <Text style={[styles.accountTypeText, { color: accountType === 'individual' ? '#fff' : colors.text }]}>
-                Individual
+                Independent Professional
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
