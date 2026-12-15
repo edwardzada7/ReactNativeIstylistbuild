@@ -151,30 +151,37 @@ export const authService = {
     provider_type?: 'creator' | 'event_planner';
     username?: string;
   }) {
-    const { data, error } = await supabase.auth.signUp({
-      email,
+    // The server creates the account and emails the confirmation code itself. Supabase's built-in
+    // mailer fails with "Error sending confirmation email" (500) and often never delivers.
+    await apiService.post('/auth/signup', {
+      email: email.trim(),
       password,
-      options: { data: { full_name, phone, role, ...(username ? { username: username.trim().replace(/^@/, '').toLowerCase() } : {}), account_type: role === 'provider' ? account_type || 'individual' : 'individual', ...(business_name ? { business_name } : {}), ...(role === 'provider' && (provider_type === 'creator' || provider_type === 'event_planner') ? { provider_type } : {}) } },
+      full_name,
+      phone: phone || undefined,
+      username: username ? username.trim().replace(/^@/, '').toLowerCase() : undefined,
+      role,
+      account_type: role === 'provider' ? account_type || 'individual' : 'individual',
+      business_name: business_name || undefined,
+      provider_type: role === 'provider' && (provider_type === 'creator' || provider_type === 'event_planner') ? provider_type : undefined,
     });
-    if (error) throw error;
-    return data; // data.session is null if email confirmation is required
+    return { session: null, user: null }; // always needs the emailed code
   },
 
-  // Verify OTP (email confirmation code sent on signup)
+  // Verify OTP (email confirmation code sent on signup). The code may be a signup or a
+  // magic-link style token (when it was re-sent), so accept either.
   async verifyOTP({ email, code }: { email: string; code: string }) {
-    const { data, error } = await supabase.auth.verifyOtp({
-      email,
-      token: code,
-      type: 'signup',
-    });
-    if (error) throw error;
-    return data;
+    let lastError: any;
+    for (const type of ['signup', 'email', 'magiclink'] as const) {
+      const { data, error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type });
+      if (!error) return data;
+      lastError = error;
+    }
+    throw lastError;
   },
 
-  // Resend signup confirmation OTP
+  // Resend signup confirmation code (sent by our server, not Supabase's mailer)
   async resendOTP(email: string) {
-    const { error } = await supabase.auth.resend({ type: 'signup', email });
-    if (error) throw error;
+    await apiService.post('/auth/resend-code', { email: email.trim() });
   },
 
   // Forgot Password - sends a Supabase recovery email
