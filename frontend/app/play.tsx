@@ -85,7 +85,7 @@ function useAppointmentAlert() {
 /** Games hub with leaderboards. Game code loads only when a game is opened. */
 export default function PlayScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [game, setGame] = useState<string | null>(null);
   const [board, setBoard] = useState<string | null>(null);
   const { alert, minsLeft, dismiss } = useAppointmentAlert();
@@ -136,10 +136,10 @@ export default function PlayScreen() {
       </Modal>
       {g ? (
         <WebView
-          key={g.id}
+          key={`${g.id}-${isDark ? 'dark' : 'light'}`}
           originWhitelist={['*']}
-          source={{ html: g.html, baseUrl: 'https://app.istylist.online/' }}
-          style={{ flex: 1, backgroundColor: '#F3E8FF' }}
+          source={{ html: isDark ? g.html.replace('<script>', '<script>window.__DARK=true;') : g.html, baseUrl: 'https://app.istylist.online/' }}
+          style={{ flex: 1, backgroundColor: isDark ? '#0B1026' : '#F3E8FF' }}
           javaScriptEnabled
           domStorageEnabled
           scrollEnabled={false}
