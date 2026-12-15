@@ -96,7 +96,7 @@ export default function Home() {
         });
       }
       const [providerList, categoryList] = await Promise.all([
-        providerService.getProvidersWithServices(),
+        providerService.getProvidersWithServices(null, true), // include providers with no service yet, so new creators/event planners show
         providerService.getCategories(),
       ]);
       setProviders(screenCache.set('home-providers', providerList));
