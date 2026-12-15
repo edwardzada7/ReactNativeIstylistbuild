@@ -395,9 +395,9 @@ export default function Search() {
             style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, typeFilter === k && { backgroundColor: colors.primary, borderColor: colors.primary }]}
             onPress={() => setTypeFilter(typeFilter === k ? 'all' : k)}
             accessibilityRole="button"
-            accessibilityLabel={k === 'business' ? 'Business providers' : 'Individual providers'}
+            accessibilityLabel={k === 'business' ? 'Business providers' : 'Independent professionals'}
           >
-            <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : k === 'creator' ? 'Creator' : 'Individual'}</Text>
+            <Text style={[styles.filterText, { color: typeFilter === k ? '#fff' : colors.text }]}>{k === 'business' ? 'Business' : k === 'creator' ? 'Creator' : 'Independent'}</Text>
           </TouchableOpacity>
         ))}
         {(['male', 'female'] as const).map((g) => (

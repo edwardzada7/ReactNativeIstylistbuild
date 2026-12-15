@@ -197,9 +197,9 @@ export default function Signup() {
                     style={[styles.roleButton, accountType === t && styles.roleButtonActive]}
                     onPress={() => setAccountType(t)}
                     accessibilityRole="button"
-                    accessibilityLabel={t === 'individual' ? 'Individual provider' : t === 'business' ? 'Business provider' : t === 'creator' ? 'Content creator' : 'Event planner'}
+                    accessibilityLabel={t === 'individual' ? 'Independent professional' : t === 'business' ? 'Business provider' : t === 'creator' ? 'Content creator' : 'Event planner'}
                   >
-                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Individual' : t === 'business' ? 'Business' : t === 'creator' ? 'Content Creator' : 'Event Planner'}</Text>
+                    <Text style={[styles.roleText, accountType === t && styles.roleTextActive]}>{t === 'individual' ? 'Independent Professional' : t === 'business' ? 'Business' : t === 'creator' ? 'Content Creator' : 'Event Planner'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

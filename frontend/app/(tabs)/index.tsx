@@ -431,7 +431,7 @@ export default function Home() {
             </TouchableOpacity>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }} testID="home-provider-tabs">
-            {([['all', 'All'], ['individual', 'Individual'], ['business', 'Business'], ['creator', 'Creators'], ['event_planner', 'Event Planners']] as const).map(([k, label]) => (
+            {([['all', 'All'], ['individual', 'Independent'], ['business', 'Business'], ['creator', 'Creators'], ['event_planner', 'Event Planners']] as const).map(([k, label]) => (
               <TouchableOpacity key={k} onPress={() => setProviderTab(k)} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: providerTab === k ? colors.primary : colors.surface }}>
                 <Text style={{ color: providerTab === k ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
               </TouchableOpacity>

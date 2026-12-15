@@ -20,7 +20,7 @@ const CLIENT: Step[] = [
 ];
 
 const PROVIDER: Step[] = [
-  { icon: 'person-circle-outline', title: 'Set up your profile', body: 'Choose Individual or Business, add a photo, your bio and your area. Follow the "Finish setting up" checklist on your dashboard.' },
+  { icon: 'person-circle-outline', title: 'Set up your profile', body: 'Choose Independent Professional or Business, add a photo, your bio and your area. Follow the "Finish setting up" checklist on your dashboard.' },
   { icon: 'cut-outline', title: 'Add your services', body: 'Pick your categories and add each service with a price and how long it takes. Clients can only book what you list.' },
   { icon: 'time-outline', title: 'Set your opening days', body: 'Choose the days and hours you work, and your travel range if you do home service.' },
   { icon: 'images-outline', title: 'Show your work', body: 'Upload portfolio photos. Profiles with real work photos get more bookings.' },

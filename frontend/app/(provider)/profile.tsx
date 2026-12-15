@@ -483,7 +483,7 @@ export default function ProviderProfile() {
               <Ionicons name="business-outline" size={22} color={colors.text} />
               <Text style={[styles.menuItemLabel, { color: colors.text }]}>Account Type</Text>
             </View>
-            <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>{accountType === 'creator' ? 'Content Creator' : accountType === 'business' ? 'Business' : 'Individual'}</Text>
+            <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>{accountType === 'creator' ? 'Content Creator' : accountType === 'business' ? 'Business' : 'Independent Professional'}</Text>
           </View>
           <View style={[styles.menuItem, { borderBottomColor: colors.border }]}>
             <View style={styles.menuItemLeft}>
