@@ -386,6 +386,16 @@ export default function ProviderDashboard() {
       case 'growth':
         return (
           <>
+        {/* Games */}
+        <TouchableOpacity onPress={() => router.push('/play' as any)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="Play Stylist Run" testID="provider-play-card" style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+          <Ionicons name="game-controller-outline" size={26} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>Games</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: FontSizes.xs }}>iStylist Run and Match. Play while you wait for your next client.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+        </TouchableOpacity>
+
         {/* Growth / level */}
         <TouchableOpacity
           style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: `${Colors.primary}40` }}
