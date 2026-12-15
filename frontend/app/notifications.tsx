@@ -133,6 +133,11 @@ function Notifications() {
         router.push(data.action === 'reschedule' ? { pathname: '/bookings/[id]', params: { id: String(bookingId), reschedule: '1' } } : `/bookings/${String(bookingId)}`);
         return;
       }
+      // Event quote request / quote reply -> the requests screen, highlighting that quote
+      if (item.type === 'event_quote' || data.quote_id) {
+        router.push(data.quote_id ? { pathname: '/events/requests', params: { quote: String(data.quote_id) } } as any : ('/events/requests' as any));
+        return;
+      }
       if (data.provider_id) {
         router.push(`/provider/${String(data.provider_id)}`);
         return;
