@@ -108,6 +108,10 @@ export default function Feed() {
 
   const listRef = useRef<FlatList<any>>(null);
   const lastLoad = useRef(0);
+  const pageRef = useRef(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
 
   const loadFeed = useCallback(async () => {
     lastLoad.current = Date.now();
@@ -115,6 +119,8 @@ export default function Feed() {
       if (!screenCache.get('feed-posts')) setLoading(true);
       const response = await feedService.getFeed({ page: 1, per_page: 20 });
       setFeedData(screenCache.set('feed-posts', response.data || []));
+      pageRef.current = 1;
+      setHasMore(!!response.has_more);
       setLoadFailed(false);
       retryCount.current = 0;
     } catch (err) {
@@ -131,6 +137,27 @@ export default function Feed() {
       setRefreshing(false);
     }
   }, []);
+
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      const next = pageRef.current + 1;
+      const response = await feedService.getFeed({ page: next, per_page: 20 });
+      pageRef.current = next;
+      setFeedData((current) => {
+        const seen = new Set(current.map((p) => String(p.id)));
+        return screenCache.set('feed-posts', [...current, ...(response.data || []).filter((p) => !seen.has(String(p.id)))]);
+      });
+      setHasMore(!!response.has_more);
+    } catch (err) {
+      console.error('[feed] load more failed', err);
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [hasMore]);
 
   useEffect(() => {
     loadFeed();
@@ -440,6 +467,9 @@ export default function Feed() {
           keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
           contentContainerStyle={styles.feedList}
           showsVerticalScrollIndicator={false}
+          onEndReachedThreshold={0.6}
+          onEndReached={loadMore}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={colors.primary} /> : !hasMore && listData.length > 8 ? <Text style={{ textAlign: 'center', color: colors.textSecondary, marginVertical: 16 }}>You are all caught up</Text> : null}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
