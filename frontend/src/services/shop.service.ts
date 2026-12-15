@@ -221,8 +221,20 @@ export const shopService = {
               seller.name ||
               null,
             listing_status: listing.status,
-            provider_purchase_enabled: listing.provider_purchase_enabled ?? null,
-            provider_purchase_price: listing.provider_purchase_price != null ? Number(listing.provider_purchase_price) : null,
+            // Another provider's product can always be bought by a provider, at the seller's price unless
+            // they set a separate provider price. (Official stock still needs Buy for My Shop switched on.)
+            provider_purchase_enabled:
+              listing.provider_purchase_enabled === true && listing.provider_purchase_price != null
+                ? true
+                : seller.seller_type === "provider" && Number(listing.price) > 0
+                  ? true
+                  : listing.provider_purchase_enabled ?? null,
+            provider_purchase_price:
+              listing.provider_purchase_enabled === true && listing.provider_purchase_price != null
+                ? Number(listing.provider_purchase_price)
+                : seller.seller_type === "provider" && Number(listing.price) > 0
+                  ? Number(listing.price)
+                  : null,
             isMarketplaceListing: true,
           }),
         ];

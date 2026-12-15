@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
@@ -105,6 +105,8 @@ function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChan
 export default function EventRequests() {
   const { colors } = useTheme();
   const router = useRouter();
+  const { quote: focusParam } = useLocalSearchParams<{ quote?: string }>();
+  const focusId = Number(focusParam) || null;
   const [planner, setPlanner] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Quote[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -160,7 +162,7 @@ export default function EventRequests() {
           </Text>
           {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Open an event planner profile and tap Request an event quote.'}</Text> : null}
           {rows.map((q) => (
-            <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: q.id === focusId ? colors.primary : colors.border }, q.id === focusId ? { borderWidth: 2 } : null]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '700', color: colors.text }}>{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
