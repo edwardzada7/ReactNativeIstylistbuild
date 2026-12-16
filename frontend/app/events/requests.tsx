@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -151,12 +151,93 @@ function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChan
   );
 }
 
+type ChatMsg = { id: number; sender_auth_id: string; body: string; created_at: string };
+
+// Chat about this one event request. Its own thread, separate from booking chat.
+function QuoteChat({ q, planner, startOpen, unread, onRead }: { q: Quote; planner: boolean; startOpen: boolean; unread: number; onRead: (id: number) => void }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(startOpen);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [canSend, setCanSend] = useState(true);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const scroller = useRef<ScrollView>(null);
+  const load = useCallback(async () => {
+    try {
+      const r = await apiService.get<{ messages: ChatMsg[]; me: string; open: boolean }>(`/event-quotes/${q.id}/messages`);
+      setMsgs(r?.messages || []); setMeId(r?.me || null); setCanSend(r?.open !== false); onRead(q.id);
+    } catch { /* keep what we have */ }
+  }, [q.id, onRead]);
+  useEffect(() => {
+    if (!open) return undefined;
+    load();
+    const t = setInterval(load, 8000);
+    return () => clearInterval(t);
+  }, [open, load]);
+  useEffect(() => { if (open) setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 50); }, [msgs.length, open]);
+  const send = async () => {
+    const body = text.trim();
+    if (!body) return;
+    setSending(true);
+    try { await apiService.post(`/event-quotes/${q.id}/messages`, { body }); setText(''); await load(); }
+    catch (e: any) { const d = e?.response?.data?.detail; Alert.alert('Message not sent', typeof d === 'string' ? d : e?.friendlyMessage || 'Please try again.'); }
+    finally { setSending(false); }
+  };
+  return (
+    <View style={{ marginTop: 10 }} testID="event-chat">
+      <TouchableOpacity onPress={() => setOpen((v) => !v)} accessibilityRole="button" style={[styles.btn, { flex: 0, borderWidth: 1, borderColor: colors.border }]}>
+        <Text style={{ color: colors.text, fontWeight: '700' }}>{open ? 'Hide messages' : `Message ${planner ? 'client' : 'planner'}${unread > 0 ? ` (${unread} new)` : ''}`}</Text>
+      </TouchableOpacity>
+      {open ? (
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ marginTop: 8, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, padding: 10 }}>
+          <ScrollView ref={scroller} style={{ maxHeight: 260 }} nestedScrollEnabled>
+            {msgs.length === 0 ? <Text style={{ color: colors.textSecondary, fontSize: 12 }}>No messages yet. Ask a question about the event here.</Text> : null}
+            {msgs.map((m) => {
+              const mine = m.sender_auth_id === meId;
+              return (
+                <View key={m.id} style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginBottom: 6 }}>
+                  <View style={{ maxWidth: '82%', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: mine ? colors.primary : colors.surface, borderWidth: mine ? 0 : 1, borderColor: colors.border }}>
+                    <Text style={{ color: mine ? '#fff' : colors.text }}>{m.body}</Text>
+                    <Text style={{ fontSize: 10, marginTop: 2, color: mine ? 'rgba(255,255,255,0.75)' : colors.textSecondary }}>{new Date(m.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </ScrollView>
+          {canSend ? (
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'flex-end' }}>
+              <TextInput value={text} onChangeText={setText} maxLength={1000} multiline placeholder="Write a message" placeholderTextColor={colors.textSecondary} style={[styles.input, { flex: 1, maxHeight: 90, borderColor: colors.border, color: colors.text }]} testID="event-chat-input" />
+              <TouchableOpacity disabled={sending || !text.trim()} onPress={send} accessibilityRole="button" style={[styles.btn, { flex: 0, paddingHorizontal: 16, backgroundColor: colors.primary, opacity: sending || !text.trim() ? 0.5 : 1 }]}><Text style={styles.btnText}>Send</Text></TouchableOpacity>
+            </View>
+          ) : <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 8 }}>This request is closed, so you can no longer send messages.</Text>}
+          <Text style={{ color: colors.textSecondary, fontSize: 11, marginTop: 6 }}>Phone numbers, emails and links can’t be shared. Keep everything in iStylist so you stay protected.</Text>
+        </KeyboardAvoidingView>
+      ) : null}
+    </View>
+  );
+}
+
+// Opens the phone's calendar with this event filled in (no extra app permission needed).
+function addToCalendar(q: Quote) {
+  if (!q.event_date) return;
+  const start = String(q.event_date).replace(/-/g, '');
+  const next = new Date(`${q.event_date}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1);
+  const end = next.toISOString().slice(0, 10).replace(/-/g, '');
+  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${q.event_type} (iStylist)`)}&dates=${start}/${end}${q.venue ? `&location=${encodeURIComponent(q.venue)}` : ''}&details=${encodeURIComponent('Booked through iStylist')}`;
+  Linking.openURL(url).catch(() => Alert.alert('Could not open the calendar', 'Please try again.'));
+}
+
 // Event requests: customers see the quotes they asked for; event planners see their inbox and reply with a price.
 export default function EventRequests() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { quote: focusParam } = useLocalSearchParams<{ quote?: string }>();
+  const { quote: focusParam, chat: chatParam } = useLocalSearchParams<{ quote?: string; chat?: string }>();
   const focusId = Number(focusParam) || null;
+  const openChat = chatParam === '1';
+  const [unread, setUnread] = useState<Record<string, number>>({});
+  const loadUnread = useCallback(async () => { try { const r = await apiService.get<Record<string, number>>('/event-quotes/messages/unread'); setUnread(r || {}); } catch { /* badge is optional */ } }, []);
+  const markRead = useCallback((id: number) => setUnread((u) => (u[String(id)] ? { ...u, [String(id)]: 0 } : u)), []);
   const [planner, setPlanner] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Quote[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -176,7 +257,7 @@ export default function EventRequests() {
       setRows(Array.isArray(r) ? r : []);
     } catch { setRows([]); }
   }, []);
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); loadUnread(); }, [load, loadUnread]));
 
   const act = async (q: Quote, path: string, query = '') => {
     setBusy(q.id);
@@ -250,7 +331,11 @@ export default function EventRequests() {
                   </View>
                 </View>
               ) : null}
+              {['requested', 'quoted', 'accepted'].includes(q.status) ? <QuoteChat q={q} planner={Boolean(planner)} startOpen={openChat && q.id === focusId} unread={unread[String(q.id)] || 0} onRead={markRead} /> : null}
               {q.status === 'accepted' ? <Payments q={q} planner={Boolean(planner)} onChange={load} /> : null}
+              {q.event_date && ['quoted', 'accepted'].includes(q.status) ? (
+                <TouchableOpacity onPress={() => addToCalendar(q)} accessibilityRole="button" testID="event-add-calendar" style={{ alignSelf: 'flex-start', paddingVertical: 8 }}><Text style={{ color: colors.primary, fontWeight: '700' }}>Add to calendar</Text></TouchableOpacity>
+              ) : null}
             </View>
           ))}
         </ScrollView>
