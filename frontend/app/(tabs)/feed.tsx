@@ -12,6 +12,7 @@ import {
   RefreshControl,
   Alert,
   ScrollView,
+  Pressable,
   useWindowDimensions,
 } from 'react-native';
 import { Share } from 'react-native';
@@ -68,6 +69,8 @@ export default function Feed() {
   const { width: winW } = useWindowDimensions();
   // The feed is a film strip: one post per frame, swipe sideways; neighbouring frames peek in at the edges.
   const pageW = Math.round(winW * 0.9);
+  const sidePad = Math.round(winW * 0.025);
+  const idxRef = useRef(0);
   const [listH, setListH] = useState(0);
   const [frameIdx, setFrameIdx] = useState(0);
   const { user, isProvider } = useAuth();
@@ -320,7 +323,15 @@ export default function Feed() {
     );
   };
 
-  const renderPost = (args: { item: Post }) => (
+  // Jump to a frame (tap on a frame's left/right edge, or on the peeking neighbour).
+  const goTo = (i: number) => {
+    const n = Math.max(0, Math.min(listData.length - 1, i));
+    idxRef.current = n;
+    setFrameIdx(n);
+    listRef.current?.scrollToOffset({ offset: n * pageW, animated: true });
+  };
+
+  const renderPost = (args: { item: Post; index: number }) => (
     <View style={{ width: pageW, height: listH || undefined }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -339,6 +350,9 @@ export default function Feed() {
       >
         <ReelFrame isDark={isDark}>{renderPostCard(args)}</ReelFrame>
       </ScrollView>
+      {/* Edge tap zones (below the header, above the action bar): left = previous post, right = next post. */}
+      <Pressable accessibilityLabel="Previous post" onPress={() => goTo(args.index - 1)} style={{ position: 'absolute', left: 0, top: 96, bottom: 70, width: Math.round(pageW * 0.13) }} />
+      <Pressable accessibilityLabel="Next post" onPress={() => goTo(args.index + 1)} style={{ position: 'absolute', right: 0, top: 96, bottom: 70, width: Math.round(pageW * 0.13) }} />
     </View>
   );
 
@@ -492,7 +506,7 @@ export default function Feed() {
             horizontal
             renderItem={renderPost}
             keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
-            contentContainerStyle={{ paddingHorizontal: (winW - pageW) / 2 }}
+            contentContainerStyle={{ paddingLeft: sidePad, paddingRight: winW - pageW - sidePad }}
             showsHorizontalScrollIndicator={false}
             snapToInterval={pageW}
             snapToAlignment="start"
@@ -501,7 +515,11 @@ export default function Feed() {
             getItemLayout={(_d, index) => ({ length: pageW, offset: pageW * index, index })}
             initialNumToRender={3}
             windowSize={5}
-            onMomentumScrollEnd={(e) => setFrameIdx(Math.round(e.nativeEvent.contentOffset.x / pageW))}
+            onMomentumScrollEnd={(e) => {
+              const n = Math.round(e.nativeEvent.contentOffset.x / pageW);
+              idxRef.current = n;
+              setFrameIdx(n);
+            }}
             onEndReachedThreshold={1.5}
             onEndReached={loadMore}
             ListFooterComponent={
@@ -513,7 +531,7 @@ export default function Feed() {
             }
           />
           <Text pointerEvents="none" style={{ position: 'absolute', bottom: 6, alignSelf: 'center', color: '#fff', fontSize: 12, fontWeight: '700', backgroundColor: 'rgba(76,29,149,0.7)', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' }}>
-            {Math.min(frameIdx + 1, listData.length)} / {listData.length}{hasMore ? '+' : ''}
+            {Math.min(frameIdx + 1, listData.length)} / {listData.length}{hasMore ? '+' : ''} · swipe or tap the edges
           </Text>
         </View>
       )}
