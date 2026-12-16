@@ -13,7 +13,7 @@ import { STYLIST_MATCH_HTML } from '../src/games/stylistMatchHtml';
 
 const GAMES = [
   { id: 'run', title: 'iStylist Run', blurb: 'Outrun the storm cloud. Jump over the ticking logo bombs!', emoji: '🏃‍♀️', html: STYLIST_RUNNER_HTML },
-  { id: 'match', title: 'iStylist Match', blurb: 'Match 3 beauty items and defuse the logo bomb.', emoji: '💄', html: STYLIST_MATCH_HTML },
+  { id: 'match', title: 'iStylist Match', blurb: 'Climb the level map, make special pieces and defuse the logo bomb.', emoji: '💄', html: STYLIST_MATCH_HTML },
 ];
 
 type Row = { rank: number; name: string; score: number; me?: boolean };
