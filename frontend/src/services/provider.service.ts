@@ -277,7 +277,10 @@ export const providerService = {
     });
     // Accepts string[] as well as { slots | available_slots | times | data } and
     // { time, available } entries, and returns clean "HH:MM" values.
-    return normalizeSlots(raw);
+    const list = normalizeSlots(raw);
+    // The server says why a day has no times when an event has taken it; carried on the array so callers can explain it.
+    if (raw && typeof raw === 'object' && raw.blocked_reason) Object.defineProperty(list, 'blockedReason', { value: String(raw.blocked_reason), enumerable: false });
+    return list;
   },
 
   // Real contract (verified via direct API probe): GET returns

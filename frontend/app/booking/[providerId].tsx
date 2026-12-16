@@ -84,6 +84,7 @@ export default function CreateBooking() {
   const [loading, setLoading] = useState(true);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
+  const [eventBlocked, setEventBlocked] = useState(false); // the date is taken by a paid event
   const [slotsReloadKey, setSlotsReloadKey] = useState(0);
   // The signed-in person's own busy ranges that day (minutes since midnight), used to grey out clashing times.
   const [busy, setBusy] = useState<{ s: number; e: number; home: boolean }[]>([]);
@@ -238,6 +239,7 @@ export default function CreateBooking() {
     (async () => {
       setSlotsLoading(true);
       setSlotsError(false);
+      setEventBlocked(false);
       setSelectedSlot(null);
       const dateStr = toLocalDateString(selectedDate);
       const duration = selectedService.duration || 30;
@@ -253,7 +255,10 @@ export default function CreateBooking() {
         } else {
           slotList = await providerService.getAvailableSlots(providerId, dateStr, duration);
         }
-        if (!cancelled) setSlots(dropPastSlots(slotList, selectedDate));
+        if (!cancelled) {
+          setEventBlocked((slotList as any).blockedReason === 'event');
+          setSlots(dropPastSlots(slotList, selectedDate));
+        }
       } catch {
         if (!cancelled) {
           setSlots([]);
@@ -803,9 +808,11 @@ export default function CreateBooking() {
           </View>
         ) : slots.length === 0 ? (
           <Text style={[styles.emptyInline, { color: colors.textSecondary }]}>
-            {selectedStaffId
-              ? 'This staff member has no open slots on this date. Try another day or choose "Any staff".'
-              : 'No available slots on this date. Try another day.'}
+            {eventBlocked
+              ? 'This provider is working a private event on this date. Please pick another day.'
+              : selectedStaffId
+                ? 'This staff member has no open slots on this date. Try another day or choose "Any staff".'
+                : 'No available slots on this date. Try another day.'}
           </Text>
         ) : (
           <View style={styles.slotsWrap}>
