@@ -11,9 +11,6 @@ import {
   ActivityIndicator,
   RefreshControl,
   Alert,
-  ScrollView,
-  Pressable,
-  useWindowDimensions,
 } from 'react-native';
 import { Share } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -66,13 +63,6 @@ function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; on
 
 export default function Feed() {
   const router = useRouter();
-  const { width: winW } = useWindowDimensions();
-  // The feed is a film strip: one post per frame, swipe sideways; neighbouring frames peek in at the edges.
-  const pageW = Math.round(winW * 0.9);
-  const sidePad = Math.round(winW * 0.025);
-  const idxRef = useRef(0);
-  const [listH, setListH] = useState(0);
-  const [frameIdx, setFrameIdx] = useState(0);
   const { user, isProvider } = useAuth();
   const { colors, isDark } = useTheme();
   const [feedData, setFeedData] = useState<Post[]>(() => screenCache.get<Post[]>('feed-posts') || []);
@@ -323,37 +313,8 @@ export default function Feed() {
     );
   };
 
-  // Jump to a frame (tap on a frame's left/right edge, or on the peeking neighbour).
-  const goTo = (i: number) => {
-    const n = Math.max(0, Math.min(listData.length - 1, i));
-    idxRef.current = n;
-    setFrameIdx(n);
-    listRef.current?.scrollToOffset({ offset: n * pageW, animated: true });
-  };
-
-  const renderPost = (args: { item: Post; index: number }) => (
-    <View style={{ width: pageW, height: listH || undefined }}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        contentContainerStyle={{ paddingVertical: 6 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              setRefreshing(true);
-              loadFeed();
-            }}
-            tintColor={colors.primary}
-          />
-        }
-      >
-        <ReelFrame isDark={isDark}>{renderPostCard(args)}</ReelFrame>
-      </ScrollView>
-      {/* Edge tap zones (below the header, above the action bar): left = previous post, right = next post. */}
-      <Pressable accessibilityLabel="Previous post" onPress={() => goTo(args.index - 1)} style={{ position: 'absolute', left: 0, top: 96, bottom: 70, width: Math.round(pageW * 0.13) }} />
-      <Pressable accessibilityLabel="Next post" onPress={() => goTo(args.index + 1)} style={{ position: 'absolute', right: 0, top: 96, bottom: 70, width: Math.round(pageW * 0.13) }} />
-    </View>
+  const renderPost = (args: { item: Post }) => (
+    <ReelFrame isDark={isDark}>{renderPostCard(args)}</ReelFrame>
   );
 
   const renderPostCard = ({ item }: { item: Post }) => (
@@ -499,41 +460,27 @@ export default function Feed() {
           </Text>
         </View>
       ) : (
-        <View style={{ flex: 1 }} onLayout={(e) => setListH(e.nativeEvent.layout.height)}>
-          <FlatList
-            ref={listRef}
-            data={listData}
-            horizontal
-            renderItem={renderPost}
-            keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
-            contentContainerStyle={{ paddingLeft: sidePad, paddingRight: winW - pageW - sidePad }}
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={pageW}
-            snapToAlignment="start"
-            decelerationRate="fast"
-            disableIntervalMomentum
-            getItemLayout={(_d, index) => ({ length: pageW, offset: pageW * index, index })}
-            initialNumToRender={3}
-            windowSize={5}
-            onMomentumScrollEnd={(e) => {
-              const n = Math.round(e.nativeEvent.contentOffset.x / pageW);
-              idxRef.current = n;
-              setFrameIdx(n);
-            }}
-            onEndReachedThreshold={1.5}
-            onEndReached={loadMore}
-            ListFooterComponent={
-              loadingMore ? (
-                <View style={{ width: pageW, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>
-              ) : !hasMore && listData.length > 8 ? (
-                <View style={{ width: pageW, alignItems: 'center', justifyContent: 'center' }}><Text style={{ textAlign: 'center', color: colors.textSecondary }}>You are all caught up</Text></View>
-              ) : null
-            }
-          />
-          <Text pointerEvents="none" style={{ position: 'absolute', bottom: 6, alignSelf: 'center', color: '#fff', fontSize: 12, fontWeight: '700', backgroundColor: 'rgba(76,29,149,0.7)', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' }}>
-            {Math.min(frameIdx + 1, listData.length)} / {listData.length}{hasMore ? '+' : ''} · swipe or tap the edges
-          </Text>
-        </View>
+        <FlatList
+          ref={listRef}
+          data={listData}
+          renderItem={renderPost}
+          keyExtractor={(item: any) => `${item.sponsored ? 'ad-' : ''}${item.id}`}
+          contentContainerStyle={styles.feedList}
+          showsVerticalScrollIndicator={false}
+          onEndReachedThreshold={0.6}
+          onEndReached={loadMore}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={colors.primary} /> : !hasMore && listData.length > 8 ? <Text style={{ textAlign: 'center', color: colors.textSecondary, marginVertical: 16 }}>You are all caught up</Text> : null}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                loadFeed();
+              }}
+              tintColor={colors.primary}
+            />
+          }
+        />
       )}
       <PhotoViewer urls={viewer?.urls || []} startIndex={viewer?.index || 0} visible={!!viewer} onClose={() => setViewer(null)} />
       <ReportModal
