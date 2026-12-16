@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,10 +10,12 @@ import { bookingService } from '../src/services/booking.service';
 import { useAuth } from '../src/contexts/AuthContext';
 import { STYLIST_RUNNER_HTML } from '../src/games/stylistRunnerHtml';
 import { STYLIST_MATCH_HTML } from '../src/games/stylistMatchHtml';
+import { STYLIST_MEMORY_HTML } from '../src/games/stylistMemoryHtml';
 
 const GAMES = [
   { id: 'run', title: 'iStylist Run', blurb: 'Outrun the storm cloud. Jump over the ticking logo bombs!', emoji: '🏃‍♀️', html: STYLIST_RUNNER_HTML },
   { id: 'match', title: 'iStylist Match', blurb: 'Climb the level map, make special pieces and defuse the logo bomb.', emoji: '💄', html: STYLIST_MATCH_HTML },
+  { id: 'memory', title: 'iStylist Memory Match', blurb: 'Memorize the beauty cards before they flip, then find every pair. 50 levels.', emoji: '🃏', html: STYLIST_MEMORY_HTML },
 ];
 
 type Row = { rank: number; name: string; score: number; me?: boolean };
@@ -89,6 +91,11 @@ export default function PlayScreen() {
   const [game, setGame] = useState<string | null>(null);
   const [board, setBoard] = useState<string | null>(null);
   const { alert, minsLeft, dismiss } = useAppointmentAlert();
+  const webRef = useRef<WebView>(null);
+  // Pause the game when the appointment alert pops up so nothing is lost while the player reads it.
+  useEffect(() => {
+    if (alert) webRef.current?.injectJavaScript('window.__pause && window.__pause(); true;');
+  }, [alert]);
   const g = GAMES.find((x) => x.id === game);
   const title = g ? g.title : board ? `Leaderboard · ${GAMES.find((x) => x.id === board)?.title}` : 'Games';
 
@@ -136,6 +143,7 @@ export default function PlayScreen() {
       </Modal>
       {g ? (
         <WebView
+          ref={webRef}
           key={`${g.id}-${isDark ? 'dark' : 'light'}`}
           originWhitelist={['*']}
           source={{ html: isDark ? g.html.replace('<script>', '<script>window.__DARK=true;') : g.html, baseUrl: 'https://app.istylist.online/' }}
@@ -151,7 +159,7 @@ export default function PlayScreen() {
         <Leaderboard game={board} />
       ) : (
         <View style={{ padding: 16, gap: 12 }}>
-          <Text style={{ color: colors.textSecondary }}>Something fun while you wait for your appointment. Pick Easy, Medium or Hard in each game.</Text>
+          <Text style={{ color: colors.textSecondary }}>Something fun while you wait for your appointment. Pick Easy, Medium or Hard in each game, and pause any time.</Text>
           {GAMES.map((x) => (
             <View key={x.id} style={{ padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 }}>
               <TouchableOpacity onPress={() => setGame(x.id)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={`Play ${x.title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
