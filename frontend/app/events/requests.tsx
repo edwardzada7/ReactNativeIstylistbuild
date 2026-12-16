@@ -12,7 +12,9 @@ import { useAuth } from '../../src/contexts/AuthContext';
 type Quote = {
   id: number; event_type: string; event_date?: string; venue?: string; guests?: number; budget?: number; notes?: string; status: string;
   quote_amount?: number; deposit_percent?: number; quote_note?: string; customer_name?: string; provider_name?: string;
+  delivered_at?: string | null; delivery_note?: string | null; disputed_at?: string | null; auto_release_at?: string | null;
 };
+const fmtDate = (v?: string | null) => { try { return v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };
 const money = (n?: number) => `₦${Number(n || 0).toLocaleString()}`;
 const CUSTOMER_LABEL: Record<string, string> = { requested: 'Waiting for quote', quoted: 'Quote received', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
 const PLANNER_LABEL: Record<string, string> = { requested: 'New request', quoted: 'Quote sent', accepted: 'Accepted', declined: 'Declined', cancelled: 'Cancelled' };
@@ -64,7 +66,27 @@ function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChan
     } },
   ]);
 
+  const [problemOpen, setProblemOpen] = useState(false);
+  const [problemText, setProblemText] = useState('');
+  const markDelivered = () => Alert.alert('Mark as delivered', 'Tell the client the event is done? They will be asked to release payment. If they do nothing, held payments are released to you automatically after a few days.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Mark delivered', onPress: async () => {
+      setBusy(-1);
+      try { await apiService.post(`/event-quotes/${q.id}/delivered`, {}); Alert.alert('Done', 'The client has been notified.'); onChange(); }
+      catch (e: any) { Alert.alert('Could not mark as delivered', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+      finally { setBusy(null); }
+    } },
+  ]);
+  const sendProblem = async () => {
+    if (problemText.trim().length < 3) return Alert.alert('Tell us what went wrong', 'Please write a few words.');
+    setBusy(-2);
+    try { await apiService.post(`/event-quotes/${q.id}/dispute`, { note: problemText.trim() }); setProblemOpen(false); setProblemText(''); Alert.alert('Reported', 'Payments are on hold while iStylist looks into it.'); onChange(); }
+    catch (e: any) { Alert.alert('Could not send the report', e?.friendlyMessage || e?.response?.data?.detail || 'Please try again.'); }
+    finally { setBusy(null); }
+  };
+
   if (!rows || rows.length === 0) return null;
+  const anyPaid = rows.some((r) => r.status === 'paid');
   return (
     <View style={{ marginTop: 10, borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, padding: 10, gap: 8 }}>
       <Text style={{ fontWeight: '700', color: colors.text }}>Payments</Text>
@@ -79,6 +101,34 @@ function Payments({ q, planner, onChange }: { q: Quote; planner: boolean; onChan
           {!planner && p.status === 'paid' ? <TouchableOpacity disabled={busy === p.id} onPress={() => release(p)} style={[styles.btn, { borderWidth: 1, borderColor: colors.border, flex: 0, paddingHorizontal: 16 }]}><Text style={{ color: colors.text, fontWeight: '700' }}>Release</Text></TouchableOpacity> : null}
         </View>
       ))}
+      {q.disputed_at ? (
+        <Text style={{ color: '#B91C1C', fontSize: 12, backgroundColor: '#FEF2F2', padding: 8, borderRadius: 8 }}>A problem was reported on {fmtDate(q.disputed_at)}. Held payments are paused while iStylist looks into it.</Text>
+      ) : q.delivered_at ? (
+        <Text style={{ color: '#166534', fontSize: 12, backgroundColor: '#F0FDF4', padding: 8, borderRadius: 8 }}>
+          Marked as delivered on {fmtDate(q.delivered_at)}.{q.delivery_note ? ` “${q.delivery_note}”` : ''}{anyPaid && q.auto_release_at ? ` Held payments are released to the planner automatically on ${fmtDate(q.auto_release_at)} unless the client reports a problem.` : ''}
+        </Text>
+      ) : anyPaid && q.auto_release_at ? (
+        <Text style={{ color: colors.textSecondary, fontSize: 12 }}>If the client does nothing, held payments are released to the planner on {fmtDate(q.auto_release_at)}.</Text>
+      ) : null}
+      {planner && !q.delivered_at && anyPaid ? (
+        <TouchableOpacity disabled={busy === -1} onPress={markDelivered} accessibilityRole="button" testID="event-mark-delivered" style={[styles.btn, { backgroundColor: colors.primary, flex: 0 }]}><Text style={styles.btnText}>Mark event as delivered</Text></TouchableOpacity>
+      ) : null}
+      {!planner && anyPaid && !q.disputed_at ? (
+        <TouchableOpacity onPress={() => setProblemOpen(true)} accessibilityRole="button" testID="event-report-problem" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}><Text style={{ color: '#B91C1C', fontWeight: '700' }}>Report a problem</Text></TouchableOpacity>
+      ) : null}
+      <Modal visible={problemOpen} transparent animationType="fade" onRequestClose={() => setProblemOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: colors.surface, borderRadius: BorderRadius.md, padding: 16, gap: 10 }}>
+            <Text style={{ fontWeight: '700', color: colors.text, fontSize: 16 }}>Report a problem</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Automatic release stops and iStylist will look into it.</Text>
+            <TextInput value={problemText} onChangeText={setProblemText} multiline placeholder="What went wrong?" placeholderTextColor={colors.textSecondary} style={{ minHeight: 90, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, color: colors.text, textAlignVertical: 'top' }} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity onPress={() => setProblemOpen(false)} style={[styles.btn, { borderWidth: 1, borderColor: colors.border }]}><Text style={{ color: colors.text, fontWeight: '700' }}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity disabled={busy === -2} onPress={sendProblem} style={[styles.btn, { backgroundColor: '#B91C1C' }]}><Text style={styles.btnText}>Send report</Text></TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <Modal visible={Boolean(checkout)} animationType="slide" onRequestClose={() => checkout && verify(checkout.id)}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 44 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md }}>
