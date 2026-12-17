@@ -39,6 +39,7 @@ const menuSections = (router: ReturnType<typeof useRouter>, isDark: boolean, tog
     items: [
       { icon: 'person-outline', label: 'Edit Profile', onPress: () => router.push('/settings/edit-profile') },
       { icon: 'shield-checkmark-outline', label: 'Safety & emergency contact', onPress: () => router.push('/settings/safety' as any) },
+      { icon: 'balloon-outline', label: 'Request an event quote', hint: 'Pick an event planner and send your details. View their quote in My Event Requests.', onPress: () => router.push({ pathname: '/(tabs)/search', params: { type: 'event_planner' } } as any) },
       { icon: 'balloon-outline', label: 'My Event Requests', onPress: () => router.push('/events/requests' as any) },
       { icon: 'heart-outline', label: 'Saved Providers', onPress: () => router.push('/favorites' as any) },
       { icon: 'ban-outline', label: 'Blocked Users', onPress: () => router.push('/settings/blocked-users' as any) },
@@ -416,9 +417,12 @@ function Profile() {
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
                 >
-                  <View style={styles.menuItemLeft}>
+                  <View style={[styles.menuItemLeft, { flex: 1 }]}>
                     <Ionicons name={item.icon as any} size={22} color={colors.text} />
-                    <Text style={[styles.menuItemLabel, { color: colors.text }]}>{item.label}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.menuItemLabel, { color: colors.text }]}>{item.label}</Text>
+                      {(item as any).hint ? <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>{(item as any).hint}</Text> : null}
+                    </View>
                   </View>
                   {'isToggle' in item && item.isToggle ? (
                     <Switch
