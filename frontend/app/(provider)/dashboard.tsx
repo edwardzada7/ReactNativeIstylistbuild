@@ -19,6 +19,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { CustomRequestBanner } from '../../src/components/customRequests/CustomRequestBanner';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { BrandLogo } from '../../src/components/branding';
 import { ProfileAvatar } from '../../src/components/common';
@@ -241,6 +242,7 @@ export default function ProviderDashboard() {
           <>
         {accountType === 'creator' ? <CreatorDashboardCard /> : null}
         {accountType === 'event_planner' ? <EventPlannerCard /> : null}
+        <CustomRequestBanner variant="provider" />
         {accountType === 'creator' ? <CreatorCalendar /> : null}
         <ProviderQueue />
           </>

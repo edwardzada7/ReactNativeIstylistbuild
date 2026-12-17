@@ -21,6 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { CustomRequestBanner } from '../../src/components/customRequests/CustomRequestBanner';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { BrandLogo } from '../../src/components/branding';
 import { HomeBanners } from '../../src/components/home/HomeBanners';
@@ -547,6 +548,7 @@ export default function Home() {
 
         <StarterChecklist bookingCount={bookings.length} />
 
+        <CustomRequestBanner variant="customer" />
         {/* Search Bar */}
         <TouchableOpacity
           ref={setTourTarget('search') as any}
