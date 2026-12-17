@@ -291,7 +291,16 @@ export default function EventRequests() {
           <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>
             {planner ? 'Reply to each request with a price. When a client accepts, the deposit and balance are paid into iStylist and released to you when the client confirms.' : 'Quotes you asked event planners for. Accept one to confirm the planner.'}
           </Text>
-          {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Open an event planner profile and tap Request an event quote.'}</Text> : null}
+          {!planner ? (
+            <View style={{ marginBottom: 14 }}>
+              <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/search', params: { type: 'event_planner' } } as any)} style={{ backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }} accessibilityRole="button" accessibilityLabel="Request an event quote">
+                <Ionicons name="balloon-outline" size={18} color="#fff" />
+                <Text style={{ color: '#fff', fontWeight: '700' }}>Request an event quote</Text>
+              </TouchableOpacity>
+              <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 6 }}>Choose a planner and send your details. Their quote will show up on this page.</Text>
+            </View>
+          ) : null}
+          {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Tap Request an event quote above to get started.'}</Text> : null}
           {rows.map((q) => (
             <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: q.id === focusId ? colors.primary : colors.border }, q.id === focusId ? { borderWidth: 2 } : null]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
