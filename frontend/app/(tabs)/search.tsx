@@ -35,7 +35,7 @@ const PAGE_SIZE = 10;
 export default function Search() {
   const proIds = useProIds();
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string; ai?: string; q?: string }>();
+  const params = useLocalSearchParams<{ category?: string; ai?: string; q?: string; type?: string }>();
   const { colors } = useTheme();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,7 +108,8 @@ export default function Search() {
     return map;
   }, [categories]);
 
-  const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business' | 'creator' | 'event_planner'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'individual' | 'business' | 'creator' | 'event_planner'>(params.type === 'event_planner' ? 'event_planner' : 'all');
+  useEffect(() => { if (params.type === 'event_planner') setTypeFilter('event_planner'); }, [params.type]);
   const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
   const [countryList, setCountryList] = useState<Country[]>([]);
   const [country, setCountry] = useState<string | undefined>();
