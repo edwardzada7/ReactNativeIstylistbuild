@@ -6,6 +6,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
+import { payoutService } from '../../src/services/payout.service';
 import { WebView } from 'react-native-webview';
 import { useAuth } from '../../src/contexts/AuthContext';
 
@@ -239,6 +240,8 @@ export default function EventRequests() {
   const loadUnread = useCallback(async () => { try { const r = await apiService.get<Record<string, number>>('/event-quotes/messages/unread'); setUnread(r || {}); } catch { /* badge is optional */ } }, []);
   const markRead = useCallback((id: number) => setUnread((u) => (u[String(id)] ? { ...u, [String(id)]: 0 } : u)), []);
   const [planner, setPlanner] = useState<boolean | null>(null);
+  const [noAcct, setNoAcct] = useState(false);
+  useEffect(() => { if (planner) payoutService.getAccount().then((a) => setNoAcct(!a)).catch(() => {}); }, [planner]);
   const [rows, setRows] = useState<Quote[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [amount, setAmount] = useState<Record<number, string>>({});
@@ -288,6 +291,12 @@ export default function EventRequests() {
       </View>
       {rows === null ? <ActivityIndicator style={{ marginTop: 40 }} /> : (
         <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+          {planner && noAcct ? (
+            <View style={{ backgroundColor: '#FFFBEB', borderColor: '#FCD34D', borderWidth: 1, borderRadius: BorderRadius.md, padding: 12, marginBottom: 12 }}>
+              <Text style={{ color: '#78350F' }}>Add your payout account details before you send quotes. Deposits and released payments are paid out to that account.</Text>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/wallet' as any)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add account details"><Text style={{ color: '#fff', fontWeight: '700' }}>Add account details</Text></TouchableOpacity>
+            </View>
+          ) : null}
           <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>
             {planner ? 'Reply to each request with a price. When a client accepts, the deposit and balance are paid into iStylist and released to you when the client confirms.' : 'Quotes you asked event planners for. Accept one to confirm the planner.'}
           </Text>
