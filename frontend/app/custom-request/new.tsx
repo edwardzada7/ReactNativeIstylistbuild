@@ -1,0 +1,98 @@
+import React, { useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { BorderRadius, Spacing } from '../../src/constants/theme';
+import { SERVICE_CATALOG } from '../../src/constants/serviceCatalog';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { CRMedia, customRequestsService, errText } from '../../src/services/customRequests.service';
+import { MoodBoardPicker } from '../../src/components/customRequests/MoodBoard';
+
+// Customer: describe a job, attach a mood board, send it to every provider who offers that service.
+export default function NewCustomRequest() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const { user } = useAuth();
+  const cats = useMemo(() => Object.values(SERVICE_CATALOG), []);
+  const [catId, setCatId] = useState<string>(cats[0]?.id || '');
+  const [serviceId, setServiceId] = useState('');
+  const [title, setTitle] = useState('');
+  const [details, setDetails] = useState('');
+  const [area, setArea] = useState('');
+  const [budget, setBudget] = useState('');
+  const [neededBy, setNeededBy] = useState('');
+  const [media, setMedia] = useState<CRMedia[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const cat = SERVICE_CATALOG[catId];
+  const services = cat ? Object.values(cat.services) : [];
+  const service = services.find((s) => s.id === serviceId);
+  const input = { borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, backgroundColor: colors.surface } as const;
+  const label = { fontWeight: '700', color: colors.text, marginTop: 6 } as const;
+  const chip = (on: boolean) => ({ borderWidth: 1, borderColor: colors.border, backgroundColor: on ? colors.primary : colors.surface, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 });
+
+  const submit = async () => {
+    if (!service) return Alert.alert('Choose a service', 'Pick the kind of service you need so the right providers see it.');
+    if (title.trim().length < 3) return Alert.alert('Add a title', 'Give your request a short title, for example "Bridal makeup for 4 people".');
+    if (neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(neededBy.trim())) return Alert.alert('Date', 'Enter the date as YYYY-MM-DD, for example 2027-03-20.');
+    setBusy(true);
+    try {
+      const r = await customRequestsService.create({
+        service_id: service.id, service_name: service.name, category_id: catId, title: title.trim(), details: details.trim() || undefined,
+        area: area.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
+      });
+      Alert.alert('Request sent', r?.matched ? `Sent to ${r.matched} provider${r.matched === 1 ? '' : 's'}. Offers will appear on your request.` : 'No providers offer this service yet, but it stays open and providers who add it will see it.');
+      router.replace({ pathname: '/custom-requests/[id]', params: { id: String(r.id) } } as any);
+    } catch (e: any) {
+      Alert.alert('Could not send', errText(e));
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md }}>
+        <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
+        <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Request (Custom)</Text>
+        <View style={{ width: 24 }} />
+      </View>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60, gap: 8 }} keyboardShouldPersistTaps="handled">
+          <View style={{ backgroundColor: colors.surface, borderRadius: BorderRadius.md, padding: 12 }}>
+            <Text style={{ color: colors.text, fontWeight: '700' }}>How it works</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>1. Tell us what you need and add photos. 2. Providers who offer it send you a price. 3. Chat with them, accept the ones you like, then book.</Text>
+          </View>
+          <Text style={label}>What kind of service?</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {cats.map((c) => <TouchableOpacity key={c.id} onPress={() => { setCatId(c.id); setServiceId(''); }} style={chip(catId === c.id)}><Text style={{ color: catId === c.id ? '#fff' : colors.text }}>{c.icon} {c.name}</Text></TouchableOpacity>)}
+          </ScrollView>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {services.map((s) => <TouchableOpacity key={s.id} onPress={() => setServiceId(s.id)} style={chip(serviceId === s.id)}><Text style={{ color: serviceId === s.id ? '#fff' : colors.text }}>{s.icon} {s.name}</Text></TouchableOpacity>)}
+          </View>
+          <Text style={label}>Title</Text>
+          <TextInput style={input} value={title} onChangeText={setTitle} placeholder="e.g. Bridal makeup for 4 people" placeholderTextColor={colors.textSecondary} maxLength={90} />
+          <Text style={label}>Details</Text>
+          <TextInput style={[input, { minHeight: 100, textAlignVertical: 'top' }]} value={details} onChangeText={setDetails} multiline placeholder="Describe the look, number of people, timing and anything else providers should know." placeholderTextColor={colors.textSecondary} maxLength={2000} />
+          <Text style={label}>Area</Text>
+          <TextInput style={input} value={area} onChangeText={setArea} placeholder="e.g. Lekki, Lagos" placeholderTextColor={colors.textSecondary} maxLength={120} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={label}>Budget (optional)</Text>
+              <TextInput style={input} value={budget} onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))} placeholder="₦" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={label}>Needed by (YYYY-MM-DD)</Text>
+              <TextInput style={input} value={neededBy} onChangeText={setNeededBy} placeholder="2027-03-20" placeholderTextColor={colors.textSecondary} keyboardType="numbers-and-punctuation" maxLength={10} />
+            </View>
+          </View>
+          <MoodBoardPicker value={media} onChange={setMedia} authId={user?.auth_id} />
+          <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Do not put phone numbers, emails or links in your request. Chat with providers inside iStylist.</Text>
+          <TouchableOpacity onPress={submit} disabled={busy} style={{ backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingVertical: 14, alignItems: 'center', marginTop: 8, opacity: busy ? 0.6 : 1 }} accessibilityRole="button" accessibilityLabel="Send request">
+            {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '800' }}>Send request</Text>}
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}

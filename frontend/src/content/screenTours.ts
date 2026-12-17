@@ -132,6 +132,19 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
     { scene: 'services', title: 'Your services', text: 'List each service with a price and how long it takes. Tap Add service to create one.', key: 'addservice', keyLabel: 'Tap here to add a service' },
     { scene: 'booking', title: 'Keep it accurate', text: 'Customers book exactly what you list, so check prices and durations.' },
   ]),
+  'custom-request/new': g('Request (Custom)', [
+    { scene: 'search', title: 'Describe what you need', text: 'Pick the service, add a title and details, then your area, budget and date if you have them.' },
+    { scene: 'feed', title: 'Add a mood board', text: 'Attach photos or a short video of the look you want. Providers see them and can offer a better price.' },
+    { scene: 'booking', title: 'Send it', text: 'Your request goes to every provider who offers that service. Offers appear on your request page.' },
+  ]),
+  'custom-requests': g('Custom requests', [
+    { scene: 'booking', title: 'Your custom requests', text: 'Customers see their requests and how many offers each has. Providers see Requests for you, and My offers for the ones they applied to.' },
+    { scene: 'wallet', title: 'Providers: payout account', text: 'Add your payout account first, then tap a request and apply with your price.' },
+  ]),
+  'custom-requests/[id]': g('Custom request', [
+    { scene: 'booking', title: 'Offers and chat', text: 'Customers compare prices, chat with each provider, then Accept the ones they like. Providers apply once and can update their offer.' },
+    { scene: 'shield', title: 'Book safely', text: 'After you accept, tap Book to pay through iStylist so your money is protected. Phone numbers and links can not be shared in chat.' },
+  ]),
   'events/requests': g('Event requests', [
     { scene: 'booking', title: 'Event requests', text: 'Planners see new requests here and reply with a price and deposit. Customers see their quotes and can accept or decline them.' },
   ]),

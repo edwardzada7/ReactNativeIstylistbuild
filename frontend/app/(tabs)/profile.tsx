@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { CustomRequestBanner } from '../../src/components/customRequests/CustomRequestBanner';
 import * as ImagePicker from 'expo-image-picker';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -404,6 +405,7 @@ function Profile() {
           )}
         </View>
 
+        <CustomRequestBanner variant="customer" />
         {/* Menu Sections */}
         {menuSections(router, isDark, toggleTheme, auto, setAuto).map((section, index) => (
           <View key={index} style={styles.menuSection}>

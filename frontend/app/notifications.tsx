@@ -133,6 +133,11 @@ function Notifications() {
         router.push(data.action === 'reschedule' ? { pathname: '/bookings/[id]', params: { id: String(bookingId), reschedule: '1' } } : `/bookings/${String(bookingId)}`);
         return;
       }
+      // Custom request: new request, offer, acceptance or chat message -> that request
+      if (item.type === 'custom_request' || data.custom_request_id) {
+        router.push(data.custom_request_id ? { pathname: '/custom-requests/[id]', params: { id: String(data.custom_request_id), ...(data.chat ? { chat: '1' } : {}) } } as any : ('/custom-requests' as any));
+        return;
+      }
       // Event quote request / quote reply -> the requests screen, highlighting that quote
       if (item.type === 'event_quote' || data.quote_id) {
         router.push(data.quote_id ? { pathname: '/events/requests', params: { quote: String(data.quote_id), ...(data.chat ? { chat: '1' } : {}) } } as any : ('/events/requests' as any));
