@@ -9,6 +9,8 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { CRMedia, customRequestsService, errText } from '../../src/services/customRequests.service';
 import { MoodBoardPicker } from '../../src/components/customRequests/MoodBoard';
+import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
+import type { ServiceArea } from '../../src/services/location.service';
 
 // Customer: describe a job, attach a mood board, send it to every provider who offers that service.
 export default function NewCustomRequest() {
@@ -20,7 +22,9 @@ export default function NewCustomRequest() {
   const [serviceId, setServiceId] = useState('');
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
-  const [area, setArea] = useState('');
+  const [areaPick, setAreaPick] = useState<ServiceArea | null>(null);
+  const [areaOpen, setAreaOpen] = useState(false);
+  const [address, setAddress] = useState('');
   const [budget, setBudget] = useState('');
   const [neededBy, setNeededBy] = useState('');
   const [media, setMedia] = useState<CRMedia[]>([]);
@@ -35,13 +39,14 @@ export default function NewCustomRequest() {
 
   const submit = async () => {
     if (!service) return Alert.alert('Choose a service', 'Pick the kind of service you need so the right providers see it.');
+    if (!areaPick) return Alert.alert('Choose your area', 'Pick your area from the list so nearby providers can see your request.');
     if (title.trim().length < 3) return Alert.alert('Add a title', 'Give your request a short title, for example "Bridal makeup for 4 people".');
     if (neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(neededBy.trim())) return Alert.alert('Date', 'Enter the date as YYYY-MM-DD, for example 2027-03-20.');
     setBusy(true);
     try {
       const r = await customRequestsService.create({
         service_id: service.id, service_name: service.name, category_id: catId, title: title.trim(), details: details.trim() || undefined,
-        area: area.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
+        area_id: areaPick.id, address: address.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
       });
       Alert.alert('Request sent', r?.matched ? `Sent to ${r.matched} provider${r.matched === 1 ? '' : 's'}. Offers will appear on your request.` : 'No providers offer this service yet, but it stays open and providers who add it will see it.');
       router.replace({ pathname: '/custom-requests/[id]', params: { id: String(r.id) } } as any);
@@ -75,7 +80,13 @@ export default function NewCustomRequest() {
           <Text style={label}>Details</Text>
           <TextInput style={[input, { minHeight: 100, textAlignVertical: 'top' }]} value={details} onChangeText={setDetails} multiline placeholder="Describe the look, number of people, timing and anything else providers should know." placeholderTextColor={colors.textSecondary} maxLength={2000} />
           <Text style={label}>Area</Text>
-          <TextInput style={input} value={area} onChangeText={setArea} placeholder="e.g. Lekki, Lagos" placeholderTextColor={colors.textSecondary} maxLength={120} />
+          <TouchableOpacity onPress={() => setAreaOpen(true)} style={[input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]} accessibilityRole="button" accessibilityLabel="Choose your area">
+            <Text style={{ color: areaPick ? colors.text : colors.textSecondary }}>{areaPick ? `${areaPick.name}, ${areaPick.city}` : 'Choose your area from the list'}</Text>
+            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
+          <AreaPickerModal visible={areaOpen} onClose={() => setAreaOpen(false)} onSelect={(a) => { setAreaPick(a); setAreaOpen(false); }} selectedId={areaPick?.id ?? null} />
+          <Text style={label}>Street address</Text>
+          <TextInput style={input} value={address} onChangeText={setAddress} placeholder="House number and street (only the provider you accept sees this)" placeholderTextColor={colors.textSecondary} maxLength={200} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <Text style={label}>Budget (optional)</Text>
