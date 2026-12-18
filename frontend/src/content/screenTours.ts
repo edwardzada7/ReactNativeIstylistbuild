@@ -122,6 +122,7 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   ]),
   '(provider)/wallet': g('Wallet', [
     { scene: 'wallet', title: 'Your earnings', text: 'Earnings land here after a booking is completed. iStylist takes 7% per booking.', tab: 4, tabLabel: 'Wallet tab' },
+    { scene: 'wallet', title: 'Tips', text: 'Customers can tip you after a booking or job. Tips land here with no commission. Tips received shows each note and who it was for, which helps when you have several staff.' },
     { scene: 'shield', title: 'Withdraw', text: 'Tap Withdraw to request a payout. A flat 100 naira fee applies and our team sends it to your bank.', key: 'withdraw', keyLabel: 'Tap Withdraw to get paid' },
   ]),
   '(provider)/profile': g('Your profile', [

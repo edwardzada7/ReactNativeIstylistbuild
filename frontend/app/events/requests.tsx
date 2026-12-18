@@ -7,6 +7,7 @@ import { Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
 import { payoutService } from '../../src/services/payout.service';
+import { TipButton } from '../../src/components/tips/TipButton';
 import { WebView } from 'react-native-webview';
 import { useAuth } from '../../src/contexts/AuthContext';
 
@@ -353,6 +354,7 @@ export default function EventRequests() {
               ) : null}
               {['requested', 'quoted', 'accepted'].includes(q.status) ? <QuoteChat q={q} planner={Boolean(planner)} startOpen={openChat && q.id === focusId} unread={unread[String(q.id)] || 0} onRead={markRead} /> : null}
               {q.status === 'accepted' ? <Payments q={q} planner={Boolean(planner)} onChange={load} /> : null}
+              {q.status === 'accepted' && !planner ? <TipButton quoteId={q.id} baseAmount={q.quote_amount ?? null} /> : null}
               {q.event_date && ['quoted', 'accepted'].includes(q.status) ? (
                 <TouchableOpacity onPress={() => addToCalendar(q)} accessibilityRole="button" testID="event-add-calendar" style={{ alignSelf: 'flex-start', paddingVertical: 8 }}><Text style={{ color: colors.primary, fontWeight: '700' }}>Add to calendar</Text></TouchableOpacity>
               ) : null}
