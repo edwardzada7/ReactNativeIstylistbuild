@@ -100,6 +100,7 @@ export default function CustomRequestDetail() {
           </View>
           <Text style={{ color: colors.textSecondary }}>{r.service_name || r.service_id}{r.area ? ` · ${r.area}` : ''}{r.budget ? ` · Budget ${money(r.budget)}` : ''}{r.needed_by ? ` · Needed by ${r.needed_by}` : ''}</Text>
           {!customer && r.customer_name ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: colors.textSecondary }}>Posted by {r.customer_name}</Text>{r.customer_auth_id ? <ReportBlockButton targetType="USER" targetId={r.customer_auth_id} blockAuthId={r.customer_auth_id} label="customer" /> : null}</View> : null}
+          {r.address ? <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Address: {r.address}</Text> : null}
           {r.details ? <Text style={{ color: colors.text }}>{r.details}</Text> : null}
           {r.media?.length ? <View style={{ marginTop: 6 }}><Text style={{ fontWeight: '700', color: colors.text, marginBottom: 6 }}>Mood board</Text><MoodBoardView media={r.media} /></View> : null}
         </View>
