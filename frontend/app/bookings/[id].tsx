@@ -29,6 +29,7 @@ import { CreatorProject } from '../../src/components/creator/CreatorProject';
 import { SafetyPanel, inSafetyWindow } from '../../src/components/safety/SafetyPanel';
 import { PlacedAt } from '../../src/components/common/LiveClock';
 import { RatingPrompt } from '../../src/components/feedback/RatingPrompt';
+import { TipButton } from '../../src/components/tips/TipButton';
 
 // Matches web's formatDate exactly (booking_date is "YYYY-MM-DD").
 function formatDate(dateStr?: string) {
@@ -580,6 +581,10 @@ export default function BookingDetails() {
 
           {!isProvider && booking.status === 'completed' ? (
             <RatingPrompt refType="booking" refId={booking.id} kind="booking" title="How was your booking experience?" />
+          ) : null}
+
+          {!isProvider && !forGroupMember && booking.status === 'completed' ? (
+            <TipButton bookingId={Number(booking.id)} baseAmount={Number(booking.total_amount) || null} />
           ) : null}
 
           {canRebook && !isProvider && (

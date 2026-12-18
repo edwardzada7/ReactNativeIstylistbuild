@@ -138,6 +138,11 @@ function Notifications() {
         router.push(data.custom_request_id ? { pathname: '/custom-requests/[id]', params: { id: String(data.custom_request_id), ...(data.chat ? { chat: '1' } : {}) } } as any : ('/custom-requests' as any));
         return;
       }
+      // A tip -> the provider's wallet, where Tips received shows the note
+      if (item.type === 'tip') {
+        router.push('/(provider)/wallet' as any);
+        return;
+      }
       // Event quote request / quote reply -> the requests screen, highlighting that quote
       if (item.type === 'event_quote' || data.quote_id) {
         router.push(data.quote_id ? { pathname: '/events/requests', params: { quote: String(data.quote_id), ...(data.chat ? { chat: '1' } : {}) } } as any : ('/events/requests' as any));
