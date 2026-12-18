@@ -123,6 +123,7 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   '(provider)/wallet': g('Wallet', [
     { scene: 'wallet', title: 'Your earnings', text: 'Earnings land here after a booking is completed. iStylist takes 7% per booking.', tab: 4, tabLabel: 'Wallet tab' },
     { scene: 'shield', title: 'Withdraw', text: 'Tap Withdraw to request a payout. A flat 100 naira fee applies and our team sends it to your bank.', key: 'withdraw', keyLabel: 'Tap Withdraw to get paid' },
+    { scene: 'wallet', title: 'Earnings statement', text: 'Scroll down for your monthly statement: your sales, iStylist\'s fee, any VAT on that fee and what you received. Use the arrows to change month.' },
   ]),
   '(provider)/profile': g('Your profile', [
     { scene: 'profile', title: 'Your business profile', text: 'A clear photo, details and a verified ID get you more bookings.' },

@@ -9,6 +9,7 @@ import apiService from '../../src/services/api';
 import { payoutService } from '../../src/services/payout.service';
 import { WebView } from 'react-native-webview';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { YouReceiveHint } from '../../src/components/fees/YouReceiveHint';
 
 type Quote = {
   id: number; event_type: string; event_date?: string; venue?: string; guests?: number; budget?: number; notes?: string; status: string;
@@ -344,6 +345,7 @@ export default function EventRequests() {
                     <TextInput style={[...input, { flex: 2 }]} placeholder="Total price (₦)" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" value={amount[q.id] ?? (q.quote_amount != null ? String(q.quote_amount) : '')} onChangeText={(t) => setAmount((m) => ({ ...m, [q.id]: t.replace(/[^0-9.]/g, '') }))} />
                     <TextInput style={[...input, { flex: 1 }]} placeholder="Deposit %" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" value={deposit[q.id] ?? String(q.deposit_percent ?? 30)} onChangeText={(t) => setDeposit((m) => ({ ...m, [q.id]: t.replace(/[^0-9]/g, '') }))} />
                   </View>
+                  <YouReceiveHint amount={Number(amount[q.id] ?? q.quote_amount ?? 0)} />
                   <TextInput style={[...input, { minHeight: 60, textAlignVertical: 'top' }]} multiline maxLength={1500} placeholder="What is included, payment plan, validity" placeholderTextColor={colors.textSecondary} value={note[q.id] ?? q.quote_note ?? ''} onChangeText={(t) => setNote((m) => ({ ...m, [q.id]: t }))} />
                   <View style={styles.row}>
                     <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} disabled={busy === q.id} onPress={() => sendQuote(q)}><Text style={styles.btnText}>{q.status === 'quoted' ? 'Update quote' : 'Send quote'}</Text></TouchableOpacity>

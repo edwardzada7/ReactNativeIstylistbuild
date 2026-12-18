@@ -10,6 +10,7 @@ import { CRApplication, CRMedia, CustomRequest, customRequestsService, errText }
 import { MoodBoardPicker, MoodBoardView } from '../../src/components/customRequests/MoodBoard';
 import { ApplicationChat } from '../../src/components/customRequests/ApplicationChat';
 import { ReportBlockButton } from '../../src/components/common/ReportBlockButton';
+import { YouReceiveHint } from '../../src/components/fees/YouReceiveHint';
 
 const money = (n: any) => `₦${Number(n || 0).toLocaleString()}`;
 const APP_LABEL: Record<string, string> = { applied: 'Offer received', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' };
@@ -150,6 +151,7 @@ export default function CustomRequestDetail() {
             {d.can_apply ? (
               <View style={{ backgroundColor: colors.surface, borderRadius: BorderRadius.md, padding: 14, gap: 8 }}>
                 <Text style={{ fontWeight: '800', color: colors.text }}>{mine && mine.status === 'applied' ? 'Update your offer' : 'Apply with your price'}</Text>
+                <YouReceiveHint amount={Number(price) || 0} />
                 <TextInput style={input} value={price} onChangeText={(t) => setPrice(t.replace(/[^0-9]/g, ''))} placeholder={mine ? String(mine.price) : 'Your price in ₦'} placeholderTextColor={colors.textSecondary} keyboardType="number-pad" />
                 <TextInput style={[input, { minHeight: 80, textAlignVertical: 'top' }]} value={message} onChangeText={setMessage} multiline placeholder="Say why you are a good fit, what is included and when you can do it." placeholderTextColor={colors.textSecondary} maxLength={1500} />
                 <MoodBoardPicker value={media} onChange={setMedia} authId={authId} title="Photos of your work (optional)" />

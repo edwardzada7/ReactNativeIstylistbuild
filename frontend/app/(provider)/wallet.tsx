@@ -11,6 +11,7 @@ import { walletService } from '../../src/services/wallet.service';
 import { bookingService } from '../../src/services/booking.service';
 import { formatCurrency } from '../../src/utils/currency';
 import TransactionList from '../../src/components/wallet/TransactionList';
+import { EarningsStatementCard } from '../../src/components/fees/EarningsStatementCard';
 import { Wallet, Transaction, Booking } from '../../src/types';
 
 const netAmount = (b: Booking) => (b.total_amount || 0) - (b.platform_fee_amount || 0);
@@ -209,6 +210,8 @@ export default function ProviderWallet() {
             </View>
           ))}
         </View>
+
+        <EarningsStatementCard />
 
         {/* Every transaction (earnings, escrow, top-ups, refunds, withdrawals) */}
         <TransactionList transactions={transactions} />
