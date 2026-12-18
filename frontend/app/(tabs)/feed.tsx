@@ -28,7 +28,6 @@ import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { confirmBlock } from '../../src/utils/confirmBlock';
 import { Post } from '../../src/types';
 import FeedReelBackground from '../../src/components/common/FeedReelBackground';
-import ReelFrame from '../../src/components/common/ReelFrame';
 import { FeedCommentsModal, PhotoViewer, ProfileAvatar, ReportModal, VerifiedBadge, isVerifiedProfile } from '../../src/components/common';
 
 function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; onOpen?: (index: number) => void }) {
@@ -45,7 +44,7 @@ function PhotoCarousel({ urls, style, onOpen }: { urls: string[]; style: any; on
         onMomentumScrollEnd={(e) => w && setI(Math.round(e.nativeEvent.contentOffset.x / w))}
         renderItem={({ item, index }) => (
           <TouchableOpacity activeOpacity={0.9} onPress={() => onOpen?.(index)} accessibilityLabel="Open photo full screen">
-            <RNImage source={{ uri: item }} style={[style, { width: w || undefined }]} />
+            <RNImage source={{ uri: item }} style={[style, { width: w || undefined }]} resizeMode="contain" />
           </TouchableOpacity>
         )}
       />
@@ -313,9 +312,7 @@ export default function Feed() {
     );
   };
 
-  const renderPost = (args: { item: Post }) => (
-    <ReelFrame isDark={isDark}>{renderPostCard(args)}</ReelFrame>
-  );
+  const renderPost = (args: { item: Post }) => renderPostCard(args);
 
   const renderPostCard = ({ item }: { item: Post }) => (
     <View style={[styles.postCard, { backgroundColor: colors.surface, marginBottom: 0, paddingHorizontal: 10 }]}>
@@ -356,6 +353,7 @@ export default function Feed() {
         </TouchableOpacity>
       </View>
 
+      <View style={{ marginHorizontal: -10 }}>
       {item.video_url ? (
         <WebView
           source={{ html: `<video controls playsinline style="width:100%;height:100%;object-fit:contain" src=${JSON.stringify(item.video_url)}></video>` }}
@@ -367,9 +365,10 @@ export default function Feed() {
         <PhotoCarousel urls={(item as any).image_urls as string[]} style={styles.postImage} onOpen={(i) => setViewer({ urls: (item as any).image_urls as string[], index: i })} />
       ) : item.image_url && (
         <TouchableOpacity activeOpacity={0.9} onPress={() => setViewer({ urls: [item.image_url as string], index: 0 })} accessibilityLabel="Open photo full screen">
-          <RNImage source={{ uri: item.image_url }} style={styles.postImage} />
+          <RNImage source={{ uri: item.image_url }} style={styles.postImage} resizeMode="contain" />
         </TouchableOpacity>
       )}
+      </View>
 
       {item.caption && (
         <Text style={[styles.postContent, { color: colors.text }]}>{item.caption}</Text>
@@ -544,7 +543,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
   feedList: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 0,
     paddingBottom: Spacing.xl,
   },
   postCard: {
@@ -595,7 +594,8 @@ const styles = StyleSheet.create({
   postImage: {
     width: '100%',
     height: 420,
-    borderRadius: BorderRadius.md,
+    borderRadius: 0,
+    backgroundColor: 'rgba(0,0,0,0.04)',
     marginBottom: Spacing.md,
   },
   postVideo: { width: '100%', height: 300, backgroundColor: '#000' },
