@@ -42,7 +42,7 @@ export default function CustomRequestsHome() {
     <TouchableOpacity key={key || String(r.id)} onPress={() => open(r.id)} style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: BorderRadius.md, padding: 14, marginBottom: 10 }} accessibilityRole="button" accessibilityLabel={r.title}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
         <Text style={{ flex: 1, fontWeight: '700', color: colors.text }}>{r.title}</Text>
-        <Text style={{ fontSize: 11, color: r.status === 'open' ? '#047857' : colors.textSecondary }}>{r.status === 'open' ? 'Open' : 'Closed'}</Text>
+        <Text style={{ fontSize: 11, color: r.status === 'open' && !r.expired ? '#047857' : colors.textSecondary }}>{r.status !== 'open' ? 'Closed' : r.expired ? 'Expired' : (() => { if (!r.expires_at) return 'Open'; const dl = Math.ceil((new Date(r.expires_at).getTime() - Date.now()) / 86400000); return dl <= 1 ? 'Expires today' : `Expires in ${dl} days`; })()}</Text>
       </View>
       <Text style={{ color: colors.textSecondary, marginTop: 2 }}>{r.service_name || r.service_id}{r.area ? ` · ${r.area}` : ''}{r.budget ? ` · Budget ${money(r.budget)}` : ''}</Text>
       {extra}

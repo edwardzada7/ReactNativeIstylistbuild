@@ -9,9 +9,18 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { CRApplication, CRMedia, CustomRequest, customRequestsService, errText } from '../../src/services/customRequests.service';
 import { MoodBoardPicker, MoodBoardView } from '../../src/components/customRequests/MoodBoard';
 import { ApplicationChat } from '../../src/components/customRequests/ApplicationChat';
+import { ReportBlockButton } from '../../src/components/common/ReportBlockButton';
 
 const money = (n: any) => `₦${Number(n || 0).toLocaleString()}`;
 const APP_LABEL: Record<string, string> = { applied: 'Offer received', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' };
+
+const expiryText = (r: CustomRequest) => {
+  if (r.status !== 'open') return 'Closed';
+  if (r.expired) return 'Expired';
+  if (!r.expires_at) return 'Open';
+  const days = Math.ceil((new Date(r.expires_at).getTime() - Date.now()) / 86400000);
+  return days <= 1 ? 'Expires today' : `Expires in ${days} days`;
+};
 
 type Detail = { role: 'customer' | 'provider'; request: CustomRequest; applications: CRApplication[]; can_apply?: boolean; has_payout_account?: boolean };
 
@@ -61,6 +70,19 @@ export default function CustomRequestDetail() {
   const customer = d.role === 'customer';
   const authId = user?.auth_id;
 
+  const payAndBook = (a: CRApplication) => {
+    const small = Number(a.price) < 10000;
+    Alert.alert('Pay & book', `${a.provider_name || 'The provider'} will do this job for ${money(a.price)}.\n\n` + (small ? 'This is one full payment, held by iStylist until the job is delivered.' : 'You pay a deposit first, and it goes to the provider to start. The balance is held by iStylist until the job is delivered.') + '\n\nContinue to the payment steps?', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Continue', onPress: async () => {
+        setBusy(true);
+        try { const job = await customRequestsService.book(a.id); router.push({ pathname: '/events/requests', params: { quote: String(job.id) } } as any); }
+        catch (e: any) { Alert.alert('Could not book', errText(e)); }
+        finally { setBusy(false); }
+      } },
+    ]);
+  };
+
   const apply = () => {
     const p = Number(price);
     if (!p || p <= 0) return Alert.alert('Your price', 'Enter the price you will charge for this job.');
@@ -74,10 +96,10 @@ export default function CustomRequestDetail() {
         <View style={{ backgroundColor: colors.surface, borderRadius: BorderRadius.md, padding: 14, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <Text style={{ flex: 1, fontSize: 17, fontWeight: '800', color: colors.text }}>{r.title}</Text>
-            <Text style={{ fontSize: 12, color: r.status === 'open' ? '#047857' : colors.textSecondary }}>{r.status === 'open' ? 'Open' : 'Closed'}</Text>
+            <Text style={{ fontSize: 12, color: r.status === 'open' && !r.expired ? '#047857' : colors.textSecondary }}>{expiryText(r)}</Text>
           </View>
           <Text style={{ color: colors.textSecondary }}>{r.service_name || r.service_id}{r.area ? ` · ${r.area}` : ''}{r.budget ? ` · Budget ${money(r.budget)}` : ''}{r.needed_by ? ` · Needed by ${r.needed_by}` : ''}</Text>
-          {!customer && r.customer_name ? <Text style={{ color: colors.textSecondary }}>Posted by {r.customer_name}</Text> : null}
+          {!customer && r.customer_name ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: colors.textSecondary }}>Posted by {r.customer_name}</Text>{r.customer_auth_id ? <ReportBlockButton targetType="USER" targetId={r.customer_auth_id} blockAuthId={r.customer_auth_id} label="customer" /> : null}</View> : null}
           {r.details ? <Text style={{ color: colors.text }}>{r.details}</Text> : null}
           {r.media?.length ? <View style={{ marginTop: 6 }}><Text style={{ fontWeight: '700', color: colors.text, marginBottom: 6 }}>Mood board</Text><MoodBoardView media={r.media} /></View> : null}
         </View>
@@ -90,18 +112,20 @@ export default function CustomRequestDetail() {
               <View key={a.id} style={{ backgroundColor: colors.surface, borderRadius: BorderRadius.md, padding: 14, gap: 6, borderWidth: a.status === 'accepted' ? 2 : 0, borderColor: colors.primary }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <TouchableOpacity onPress={() => a.provider_user_id && router.push({ pathname: '/provider/[id]', params: { id: String(a.provider_user_id) } } as any)}><Text style={{ fontWeight: '700', color: colors.text }}>{a.provider_name || 'Provider'}</Text></TouchableOpacity>
-                  <Text style={{ fontWeight: '800', color: colors.primary }}>{money(a.price)}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text style={{ fontWeight: '800', color: colors.primary }}>{money(a.price)}</Text><ReportBlockButton targetType="USER" targetId={a.provider_auth_id} blockAuthId={a.provider_auth_id} label="provider" /></View>
                 </View>
                 <Text style={{ fontSize: 12, color: colors.textSecondary }}>{APP_LABEL[a.status] || a.status}</Text>
                 {a.message ? <Text style={{ color: colors.text }}>{a.message}</Text> : null}
                 <MoodBoardView media={a.media} />
-                {r.status === 'open' && a.status !== 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn('Accept', () => run(() => customRequestsService.accept(id, a.id), 'Accepted. Chat to agree the details, then book.'))}{a.status === 'applied' ? btn('Decline', () => run(() => customRequestsService.decline(id, a.id)), false) : null}</View> : null}
-                {a.status === 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn(`Book ${a.provider_name || 'provider'}`, () => a.provider_user_id && router.push({ pathname: '/provider/[id]', params: { id: String(a.provider_user_id) } } as any))}</View> : null}
-                {a.status === 'accepted' ? <Text style={{ fontSize: 11, color: colors.textSecondary }}>Book through iStylist so your payment is protected.</Text> : null}
+                {r.status === 'open' && !r.expired && a.status !== 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn('Accept', () => run(() => customRequestsService.accept(id, a.id), 'Accepted. Chat to agree the details, then book.'))}{a.status === 'applied' ? btn('Decline', () => run(() => customRequestsService.decline(id, a.id)), false) : null}</View> : null}
+                {a.status === 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{a.quote_id ? btn('View job & payment', () => router.push({ pathname: '/events/requests', params: { quote: String(a.quote_id) } } as any)) : btn(`Pay & book · ${money(a.price)}`, () => payAndBook(a))}</View> : null}
+                {a.status === 'accepted' && !a.quote_id ? <Text style={{ fontSize: 11, color: colors.textSecondary }}>Your payment is protected: a deposit goes to the provider to start, the balance is held until the job is delivered.</Text> : null}
+                {a.status === 'accepted' && a.provider_user_id ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn(`View ${a.provider_name || 'provider'} profile`, () => router.push({ pathname: '/provider/[id]', params: { id: String(a.provider_user_id) } } as any), false)}</View> : null}
                 {a.status !== 'declined' ? <ApplicationChat applicationId={a.id} unread={a.unread} startOpen={chatParam === '1' && a.unread ? true : false} onRead={load} /> : null}
               </View>
             ))}
-            {r.status === 'open' ? btn('Close request', () => Alert.alert('Close request', 'Providers will no longer be able to apply. Your accepted providers and chats stay.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Close', onPress: () => run(() => customRequestsService.close(id)) }]), false) : null}
+            {r.status !== 'open' || r.expired ? btn('Extend 7 days', () => run(() => customRequestsService.extend(id), 'Your request is open for another 7 days.')) : null}
+            {r.status === 'open' && !r.expired ? btn('Close request', () => Alert.alert('Close request', 'Providers will no longer be able to apply. Your accepted providers and chats stay.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Close', onPress: () => run(() => customRequestsService.close(id)) }]), false) : null}
           </>
         ) : (
           <>
@@ -117,6 +141,7 @@ export default function CustomRequestDetail() {
                 <Text style={{ fontSize: 12, color: mine.status === 'accepted' ? '#047857' : colors.textSecondary }}>{mine.status === 'accepted' ? 'The customer accepted you. Chat to agree the details; they will book you through iStylist.' : mine.status === 'declined' ? 'The customer chose another provider.' : 'Waiting for the customer.'}</Text>
                 {mine.message ? <Text style={{ color: colors.text }}>{mine.message}</Text> : null}
                 <MoodBoardView media={mine.media} />
+                {mine.quote_id ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn('Open job', () => router.push({ pathname: '/events/requests', params: { quote: String(mine.quote_id), as: 'provider' } } as any))}</View> : null}
                 {mine.status !== 'declined' ? <ApplicationChat applicationId={mine.id} unread={mine.unread} startOpen={chatParam === '1'} onRead={load} /> : null}
                 {mine.status === 'applied' ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn('Withdraw offer', () => Alert.alert('Withdraw offer', 'The customer will no longer see your offer.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Withdraw', style: 'destructive', onPress: () => run(() => customRequestsService.withdraw(id)) }]), false)}</View> : null}
               </View>
@@ -130,7 +155,7 @@ export default function CustomRequestDetail() {
                 <Text style={{ color: colors.textSecondary, fontSize: 11 }}>Phone numbers, emails and links can’t be shared. Keep everything in iStylist.</Text>
                 {btn(mine && mine.status === 'applied' ? 'Update offer' : 'Send offer', apply)}
               </View>
-            ) : r.status !== 'open' && !mine ? <Text style={{ color: colors.textSecondary }}>This request is closed.</Text> : null}
+            ) : (r.status !== 'open' || r.expired) && !mine ? <Text style={{ color: colors.textSecondary }}>{r.expired ? 'This request has expired, so it no longer takes offers.' : 'This request is closed.'}</Text> : null}
           </>
         )}
       </ScrollView>

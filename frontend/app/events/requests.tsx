@@ -233,7 +233,8 @@ function addToCalendar(q: Quote) {
 export default function EventRequests() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { quote: focusParam, chat: chatParam } = useLocalSearchParams<{ quote?: string; chat?: string }>();
+  const { quote: focusParam, chat: chatParam, as: asParam } = useLocalSearchParams<{ quote?: string; chat?: string; as?: string }>();
+  const asProvider = asParam === 'provider';
   const focusId = Number(focusParam) || null;
   const openChat = chatParam === '1';
   const [unread, setUnread] = useState<Record<string, number>>({});
@@ -254,12 +255,13 @@ export default function EventRequests() {
       const t = await apiService.get<{ provider_type?: string }>('/me/account-type');
       isPlanner = t?.provider_type === 'event_planner';
     } catch { /* customers have no account type: treat as customer */ }
+    isPlanner = isPlanner || asProvider;
     setPlanner(isPlanner);
     try {
       const r = await apiService.get<Quote[]>(isPlanner ? '/event-quotes/provider' : '/event-quotes/mine');
       setRows(Array.isArray(r) ? r : []);
     } catch { setRows([]); }
-  }, []);
+  }, [asProvider]);
   useFocusEffect(useCallback(() => { load(); loadUnread(); }, [load, loadUnread]));
 
   const act = async (q: Quote, path: string, query = '') => {
@@ -314,7 +316,7 @@ export default function EventRequests() {
             <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: q.id === focusId ? colors.primary : colors.border }, q.id === focusId ? { borderWidth: 2 } : null]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: '700', color: colors.text }}>{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
+                  <Text style={{ fontWeight: '700', color: colors.text }}>{(q as any).source === 'custom_request' ? 'Custom job · ' : ''}{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
                   <Text style={{ color: colors.textSecondary }}>{planner ? q.customer_name || 'Client' : q.provider_name || 'Planner'}{q.venue ? ` · ${q.venue}` : ''}</Text>
                 </View>
                 <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{(planner ? PLANNER_LABEL : CUSTOMER_LABEL)[q.status] || q.status}</Text>

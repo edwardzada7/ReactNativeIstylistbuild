@@ -2,7 +2,7 @@ import apiService from './api';
 
 export type CRMedia = { url: string; kind: 'image' | 'video' };
 export type CustomRequest = {
-  id: number; customer_name?: string | null; category_id?: string | null; service_id: string; service_name?: string | null;
+  id: number; customer_auth_id?: string; expires_at?: string | null; expired?: boolean; customer_name?: string | null; category_id?: string | null; service_id: string; service_name?: string | null;
   title: string; details?: string | null; area?: string | null; budget?: number | null; needed_by?: string | null;
   media: CRMedia[]; status: 'open' | 'closed' | 'cancelled'; created_at: string;
   applicant_count?: number; accepted_count?: number; unread?: number;
@@ -10,7 +10,7 @@ export type CustomRequest = {
 };
 export type CRApplication = {
   id: number; request_id: number; provider_auth_id: string; provider_user_id?: number | null; provider_name?: string | null;
-  price: number; message?: string | null; media: CRMedia[]; status: 'applied' | 'accepted' | 'declined' | 'withdrawn'; unread?: number;
+  price: number; message?: string | null; media: CRMedia[]; status: 'applied' | 'accepted' | 'declined' | 'withdrawn'; unread?: number; quote_id?: number | null;
   request?: CustomRequest;
 };
 export type CRMessage = { id: number; sender_auth_id: string; body: string; created_at: string };
@@ -28,6 +28,9 @@ export const customRequestsService = {
   accept: (id: number, aid: number) => apiService.post(`/custom-requests/${id}/applications/${aid}/accept`, {}),
   decline: (id: number, aid: number) => apiService.post(`/custom-requests/${id}/applications/${aid}/decline`, {}),
   close: (id: number) => apiService.post(`/custom-requests/${id}/close`, {}),
+  extend: (id: number) => apiService.post(`/custom-requests/${id}/extend`, {}),
+  /** Turns an accepted offer into a paid job (deposit + balance steps on the event requests screen). */
+  book: (aid: number) => apiService.post<{ id: number }>(`/event-quotes/from-custom/${aid}`, {}),
   messages: (aid: number) => apiService.get<{ messages: CRMessage[]; open: boolean; me: string }>(`/custom-requests/applications/${aid}/messages`),
   send: (aid: number, body: string) => apiService.post(`/custom-requests/applications/${aid}/messages`, { body }),
 };

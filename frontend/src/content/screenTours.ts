@@ -143,7 +143,7 @@ export const SCREEN_GUIDES: Record<string, ScreenGuide> = {
   ]),
   'custom-requests/[id]': g('Custom request', [
     { scene: 'booking', title: 'Offers and chat', text: 'Customers compare prices, chat with each provider, then Accept the ones they like. Providers apply once and can update their offer.' },
-    { scene: 'shield', title: 'Book safely', text: 'After you accept, tap Book to pay through iStylist so your money is protected. Phone numbers and links can not be shared in chat.' },
+    { scene: 'shield', title: 'Book safely', text: 'After you accept, tap Pay & book. A deposit goes to the provider to start and the balance is held until the job is delivered, then released. Requests expire after 14 days; tap Extend to keep one open. Phone numbers and links can not be shared in chat.' },
   ]),
   'events/requests': g('Event requests', [
     { scene: 'booking', title: 'Event requests', text: 'Planners see new requests here and reply with a price and deposit. Customers see their quotes and can accept or decline them.' },
