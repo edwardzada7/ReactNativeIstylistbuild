@@ -6,6 +6,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { BorderRadius, Spacing } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { PayoutAccountModal } from '../../src/components/PayoutAccountModal';
 import { CRApplication, CustomRequest, customRequestsService } from '../../src/services/customRequests.service';
 
 const money = (n: any) => `₦${Number(n || 0).toLocaleString()}`;
@@ -21,10 +22,11 @@ export default function CustomRequestsHome() {
   const [inbox, setInbox] = useState<CustomRequest[] | null>(null);
   const [offers, setOffers] = useState<CRApplication[] | null>(null);
   const [payout, setPayout] = useState(true);
+  const [payoutOpen, setPayoutOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    try { setMine((await customRequestsService.mine()) || []); } catch { setMine([]); }
+    if (!isProvider) { try { setMine((await customRequestsService.mine()) || []); } catch { setMine([]); } }
     if (isProvider) {
       try { const r = await customRequestsService.inbox(); setInbox(r?.requests || []); setPayout(r?.has_payout_account !== false); } catch { setInbox([]); }
       try { setOffers((await customRequestsService.applied()) || []); } catch { setOffers([]); }
@@ -55,19 +57,19 @@ export default function CustomRequestsHome() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md }}>
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
         <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Custom requests</Text>
-        <TouchableOpacity onPress={() => router.push('/custom-request/new' as any)} accessibilityRole="button" accessibilityLabel="New request"><Ionicons name="add-circle" size={28} color={colors.primary} /></TouchableOpacity>
+        {isProvider ? <View style={{ width: 28 }} /> : <TouchableOpacity onPress={() => router.push('/custom-request/new' as any)} accessibilityRole="button" accessibilityLabel="New request"><Ionicons name="add-circle" size={28} color={colors.primary} /></TouchableOpacity>}
       </View>
       <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {isProvider ? (
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{tabBtn('inbox', 'Requests for you')}{tabBtn('offers', 'My offers')}{tabBtn('mine', 'My requests')}</View>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{tabBtn('inbox', 'Requests for you')}{tabBtn('offers', 'My offers')}</View>
         ) : null}
         {isProvider && !payout ? (
           <View style={{ backgroundColor: '#FFFBEB', borderColor: '#FCD34D', borderWidth: 1, borderRadius: BorderRadius.md, padding: 12, marginBottom: 12 }}>
             <Text style={{ color: '#78350F' }}>Add your payout account details before you apply. Payments are paid out to that account.</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/wallet' as any)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add payout account"><Text style={{ color: '#fff', fontWeight: '700' }}>Add payout account</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setPayoutOpen(true)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add payout account"><Text style={{ color: '#fff', fontWeight: '700' }}>Add payout account</Text></TouchableOpacity>
           </View>
         ) : null}
-        {tab === 'mine' ? (
+        {tab === 'mine' && !isProvider ? (
           <TouchableOpacity onPress={() => router.push('/custom-request/new' as any)} style={{ backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingVertical: 12, alignItems: 'center', marginBottom: 12 }} accessibilityRole="button" accessibilityLabel="New custom request">
             <Text style={{ color: '#fff', fontWeight: '800' }}>+ New custom request</Text>
           </TouchableOpacity>
@@ -81,6 +83,7 @@ export default function CustomRequestsHome() {
           ? <Text style={{ color: colors.primary, marginTop: 6, fontWeight: '700' }}>{r.applicant_count || 0} offer{r.applicant_count === 1 ? '' : 's'}{r.accepted_count ? ` · ${r.accepted_count} accepted` : ''}{r.unread ? ` · ${r.unread} new message${r.unread === 1 ? '' : 's'}` : ''}</Text>
           : (r.my_application ? <Text style={{ color: colors.primary, marginTop: 6, fontWeight: '700' }}>{APP_LABEL[r.my_application.status] || r.my_application.status} · {money(r.my_application.price)}</Text> : <Text style={{ color: colors.primary, marginTop: 6, fontWeight: '700' }}>Tap to apply</Text>)))}
       </ScrollView>
+      <PayoutAccountModal visible={payoutOpen} onClose={() => setPayoutOpen(false)} onSaved={load} />
     </SafeAreaView>
   );
 }

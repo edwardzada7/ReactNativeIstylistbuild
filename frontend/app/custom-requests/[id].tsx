@@ -8,6 +8,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { CRApplication, CRMedia, CustomRequest, customRequestsService, errText } from '../../src/services/customRequests.service';
 import { MoodBoardPicker, MoodBoardView } from '../../src/components/customRequests/MoodBoard';
+import { PayoutAccountModal } from '../../src/components/PayoutAccountModal';
 import { ApplicationChat } from '../../src/components/customRequests/ApplicationChat';
 import { ReportBlockButton } from '../../src/components/common/ReportBlockButton';
 import { YouReceiveHint } from '../../src/components/fees/YouReceiveHint';
@@ -33,6 +34,7 @@ export default function CustomRequestDetail() {
   const id = Number(idParam);
   const [d, setD] = useState<Detail | null>(null);
   const [err, setErr] = useState('');
+  const [payoutOpen, setPayoutOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [price, setPrice] = useState('');
   const [message, setMessage] = useState('');
@@ -134,7 +136,7 @@ export default function CustomRequestDetail() {
             {d.has_payout_account === false ? (
               <View style={{ backgroundColor: '#FFFBEB', borderColor: '#FCD34D', borderWidth: 1, borderRadius: BorderRadius.md, padding: 12 }}>
                 <Text style={{ color: '#78350F' }}>Add your payout account details before you apply.</Text>
-                <TouchableOpacity onPress={() => router.push('/(tabs)/wallet' as any)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add payout account"><Text style={{ color: '#fff', fontWeight: '700' }}>Add payout account</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => setPayoutOpen(true)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add payout account"><Text style={{ color: '#fff', fontWeight: '700' }}>Add payout account</Text></TouchableOpacity>
               </View>
             ) : null}
             {mine && mine.status !== 'withdrawn' ? (
@@ -162,6 +164,7 @@ export default function CustomRequestDetail() {
           </>
         )}
       </ScrollView>
+      <PayoutAccountModal visible={payoutOpen} onClose={() => setPayoutOpen(false)} onSaved={load} />
     </SafeAreaView>
   );
 }

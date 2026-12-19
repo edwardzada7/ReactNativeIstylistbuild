@@ -6,6 +6,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 import apiService from '../../src/services/api';
+import { PayoutAccountModal } from '../../src/components/PayoutAccountModal';
 import { payoutService } from '../../src/services/payout.service';
 import { TipButton } from '../../src/components/tips/TipButton';
 import { WebView } from 'react-native-webview';
@@ -244,6 +245,7 @@ export default function EventRequests() {
   const markRead = useCallback((id: number) => setUnread((u) => (u[String(id)] ? { ...u, [String(id)]: 0 } : u)), []);
   const [planner, setPlanner] = useState<boolean | null>(null);
   const [noAcct, setNoAcct] = useState(false);
+  const [payoutOpen, setPayoutOpen] = useState(false);
   useEffect(() => { if (planner) payoutService.getAccount().then((a) => setNoAcct(!a)).catch(() => {}); }, [planner]);
   const [rows, setRows] = useState<Quote[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -298,7 +300,7 @@ export default function EventRequests() {
           {planner && noAcct ? (
             <View style={{ backgroundColor: '#FFFBEB', borderColor: '#FCD34D', borderWidth: 1, borderRadius: BorderRadius.md, padding: 12, marginBottom: 12 }}>
               <Text style={{ color: '#78350F' }}>Add your payout account details before you send quotes. Deposits and released payments are paid out to that account.</Text>
-              <TouchableOpacity onPress={() => router.push('/(tabs)/wallet' as any)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add account details"><Text style={{ color: '#fff', fontWeight: '700' }}>Add account details</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => setPayoutOpen(true)} style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingHorizontal: 14, paddingVertical: 8 }} accessibilityRole="button" accessibilityLabel="Add account details"><Text style={{ color: '#fff', fontWeight: '700' }}>Add account details</Text></TouchableOpacity>
             </View>
           ) : null}
           <Text style={{ color: colors.textSecondary, marginBottom: 12 }}>
@@ -364,6 +366,7 @@ export default function EventRequests() {
           ))}
         </ScrollView>
       )}
+      <PayoutAccountModal visible={payoutOpen} onClose={() => setPayoutOpen(false)} onSaved={() => setNoAcct(false)} />
     </SafeAreaView>
   );
 }
