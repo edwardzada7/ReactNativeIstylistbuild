@@ -1,0 +1,26 @@
+# Starts the PRODUCTION Android build (.aab) for Google Play on Expo servers.
+# Run it from GitHub: Actions > "Android production build" > Run workflow.
+# Needs a repository secret named EXPO_TOKEN (Expo > Account settings > Access tokens).
+name: Android production build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm install --legacy-peer-deps
+      - run: eas build --platform android --profile production --non-interactive --no-wait
