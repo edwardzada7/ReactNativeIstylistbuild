@@ -23,6 +23,7 @@ export default function NewCustomRequest() {
   const cats = useMemo(() => Object.values(SERVICE_CATALOG), []);
   const [catId, setCatId] = useState<string>(cats[0]?.id || '');
   const [serviceId, setServiceId] = useState('');
+  const [subId, setSubId] = useState('');
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
   const [areaPick, setAreaPick] = useState<ServiceArea | null>(null);
@@ -36,19 +37,22 @@ export default function NewCustomRequest() {
   const cat = SERVICE_CATALOG[catId];
   const services = cat ? Object.values(cat.services) : [];
   const service = services.find((s) => s.id === serviceId);
+  const subs = service?.subServices || [];
+  const sub = subs.find((x) => x.id === subId);
   const input = { borderWidth: 1, borderColor: colors.border, borderRadius: BorderRadius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, backgroundColor: colors.surface } as const;
   const label = { fontWeight: '700', color: colors.text, marginTop: 6 } as const;
   const chip = (on: boolean) => ({ borderWidth: 1, borderColor: colors.border, backgroundColor: on ? colors.primary : colors.surface, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 });
 
   const submit = async () => {
     if (!service) return Alert.alert('Choose a service', 'Pick the kind of service you need so the right providers see it.');
+    if (subs.length > 0 && !sub) return Alert.alert('Choose exactly what you need', 'Pick the specific service from the list so the right providers see it.');
     if (!areaPick) return Alert.alert('Choose your area', 'Pick your area from the list so nearby providers can see your request.');
     if (title.trim().length < 3) return Alert.alert('Add a title', 'Give your request a short title, for example "Bridal makeup for 4 people".');
     if (neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(neededBy.trim())) return Alert.alert('Date', 'Enter the date as YYYY-MM-DD, for example 2027-03-20.');
     setBusy(true);
     try {
       const r = await customRequestsService.create({
-        service_id: service.id, service_name: service.name, category_id: catId, title: title.trim(), details: details.trim() || undefined,
+        service_id: service.id, service_name: sub ? `${service.name} · ${sub.name}`.slice(0, 120) : service.name, category_id: catId, title: title.trim(), details: details.trim() || undefined,
         area_id: areaPick.id, address: address.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
       });
       Alert.alert('Request sent', r?.matched ? `Sent to ${r.matched} provider${r.matched === 1 ? '' : 's'}. Offers will appear on your request.` : 'No providers offer this service yet, but it stays open and providers who add it will see it.');
@@ -73,11 +77,19 @@ export default function NewCustomRequest() {
           </View>
           <Text style={label}>What kind of service?</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {cats.map((c) => <TouchableOpacity key={c.id} onPress={() => { setCatId(c.id); setServiceId(''); }} style={chip(catId === c.id)}><Text style={{ color: catId === c.id ? '#fff' : colors.text }}>{c.icon} {c.name}</Text></TouchableOpacity>)}
+            {cats.map((c) => <TouchableOpacity key={c.id} onPress={() => { setCatId(c.id); setServiceId(''); setSubId(''); }} style={chip(catId === c.id)}><Text style={{ color: catId === c.id ? '#fff' : colors.text }}>{c.icon} {c.name}</Text></TouchableOpacity>)}
           </ScrollView>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {services.map((s) => <TouchableOpacity key={s.id} onPress={() => setServiceId(s.id)} style={chip(serviceId === s.id)}><Text style={{ color: serviceId === s.id ? '#fff' : colors.text }}>{s.icon} {s.name}</Text></TouchableOpacity>)}
+            {services.map((s) => <TouchableOpacity key={s.id} onPress={() => { setServiceId(s.id); setSubId(''); }} style={chip(serviceId === s.id)}><Text style={{ color: serviceId === s.id ? '#fff' : colors.text }}>{s.icon} {s.name}</Text></TouchableOpacity>)}
           </View>
+          {subs.length > 0 ? (
+            <>
+              <Text style={label}>What exactly? <Text style={{ fontWeight: '400', color: colors.textSecondary }}>(same list providers use)</Text></Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {subs.map((x) => <TouchableOpacity key={x.id} onPress={() => setSubId(x.id)} style={chip(subId === x.id)}><Text style={{ color: subId === x.id ? '#fff' : colors.text }}>{x.name}</Text></TouchableOpacity>)}
+              </View>
+            </>
+          ) : null}
           <Text style={label}>Title</Text>
           <TextInput style={input} value={title} onChangeText={setTitle} placeholder="e.g. Bridal makeup for 4 people" placeholderTextColor={colors.textSecondary} maxLength={90} />
           <Text style={label}>Details</Text>
