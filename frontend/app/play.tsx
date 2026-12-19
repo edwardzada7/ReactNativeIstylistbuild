@@ -8,6 +8,7 @@ import { useTheme } from '../src/contexts/ThemeContext';
 import apiService from '../src/services/api';
 import { bookingService } from '../src/services/booking.service';
 import { useAuth } from '../src/contexts/AuthContext';
+import { scopeGameToUser } from '../src/games/accountScope';
 import { STYLIST_RUNNER_HTML } from '../src/games/stylistRunnerHtml';
 import { STYLIST_MATCH_HTML } from '../src/games/stylistMatchHtml';
 import { STYLIST_MEMORY_HTML } from '../src/games/stylistMemoryHtml';
@@ -91,6 +92,7 @@ export default function PlayScreen() {
   const [game, setGame] = useState<string | null>(null);
   const [board, setBoard] = useState<string | null>(null);
   const { alert, minsLeft, dismiss } = useAppointmentAlert();
+  const { user } = useAuth();
   const webRef = useRef<WebView>(null);
   // Pause the game when the appointment alert pops up so nothing is lost while the player reads it.
   useEffect(() => {
@@ -144,9 +146,9 @@ export default function PlayScreen() {
       {g ? (
         <WebView
           ref={webRef}
-          key={`${g.id}-${isDark ? 'dark' : 'light'}`}
+          key={`${g.id}-${isDark ? 'dark' : 'light'}-${user?.auth_id || 'guest'}`}
           originWhitelist={['*']}
-          source={{ html: isDark ? g.html.replace('<script>', '<script>window.__DARK=true;') : g.html, baseUrl: 'https://app.istylist.online/' }}
+          source={{ html: scopeGameToUser(g.html, user?.auth_id, isDark), baseUrl: 'https://app.istylist.online/' }}
           style={{ flex: 1, backgroundColor: isDark ? '#0B1026' : '#F3E8FF' }}
           javaScriptEnabled
           domStorageEnabled
