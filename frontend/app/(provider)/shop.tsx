@@ -439,6 +439,8 @@ export default function ProviderShop() {
 
   const renderProductCard = (product: Product) => {
     const alreadyAdded = myProductIds.has(product.id);
+    // A provider's own product is edited, never bought: it can't be bought for their own shop.
+    const isOwnMarketplaceProduct = Boolean(user?.auth_id && (product as any).stylist_auth_id === user.auth_id);
     const isMarketplaceListing = Boolean(product.isMarketplaceListing);
 
     return (
@@ -530,6 +532,17 @@ export default function ProviderShop() {
               </TouchableOpacity>
             </View>
           )
+        ) : isOwnMarketplaceProduct ? (
+          <View style={styles.marketplaceActions}>
+            <TouchableOpacity
+              style={[styles.buyAction, { borderColor: colors.primary }]}
+              onPress={() => openEditor(product)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${product.name}`}
+            >
+              <Text style={[styles.actionText, { color: colors.primary }]}>Edit</Text>
+            </TouchableOpacity>
+          </View>
         ) : (
           <View style={styles.marketplaceActions}>
             {(product as any).seller_type === 'official' || (product as any).seller_type === 'platform' ? (
