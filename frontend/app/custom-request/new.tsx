@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import { useTheme } from '../../src/contexts/ThemeContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { CRMedia, customRequestsService, errText } from '../../src/services/customRequests.service';
 import { MoodBoardPicker } from '../../src/components/customRequests/MoodBoard';
+import { DatePickerField } from '../../src/components/DatePickerField';
 import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
 import type { ServiceArea } from '../../src/services/location.service';
 
@@ -16,7 +17,9 @@ import type { ServiceArea } from '../../src/services/location.service';
 export default function NewCustomRequest() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isProvider } = useAuth();
+  // Providers answer requests; only customers post them.
+  useEffect(() => { if (isProvider) router.replace('/custom-requests' as any); }, [isProvider]);
   const cats = useMemo(() => Object.values(SERVICE_CATALOG), []);
   const [catId, setCatId] = useState<string>(cats[0]?.id || '');
   const [serviceId, setServiceId] = useState('');
@@ -93,8 +96,8 @@ export default function NewCustomRequest() {
               <TextInput style={input} value={budget} onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))} placeholder="₦" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={label}>Needed by (YYYY-MM-DD)</Text>
-              <TextInput style={input} value={neededBy} onChangeText={setNeededBy} placeholder="2027-03-20" placeholderTextColor={colors.textSecondary} keyboardType="numbers-and-punctuation" maxLength={10} />
+              <Text style={label}>Needed by (optional)</Text>
+              <DatePickerField value={neededBy} onChange={setNeededBy} placeholder="Pick a date" />
             </View>
           </View>
           <MoodBoardPicker value={media} onChange={setMedia} authId={user?.auth_id} />

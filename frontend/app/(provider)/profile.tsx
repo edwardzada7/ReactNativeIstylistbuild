@@ -56,6 +56,11 @@ export default function ProviderProfile() {
     });
   }, [user?.auth_id]);
 
+  const [flatRateCount, setFlatRateCount] = useState<number | null>(null);
+  useFocusEffect(useCallback(() => {
+    apiService.get<any>('/travel-rates/mine').then((r) => setFlatRateCount(Array.isArray(r) ? r.length : null)).catch(() => {});
+  }, []));
+
   const saveHomeServiceRange = async () => {
     if (!user?.auth_id) return;
     const radius = radiusKm.trim() === '' ? null : Number(radiusKm);
@@ -450,6 +455,14 @@ export default function ProviderProfile() {
           <TouchableOpacity style={[styles.locationButton, { borderColor: colors.primary }]} onPress={saveHomeServiceRange} disabled={rangeSaving} accessibilityRole="button">
             {rangeSaving ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="car-outline" size={18} color={colors.primary} />}
             <Text style={[styles.locationButtonText, { color: colors.primary }]}>Save range</Text>
+          </TouchableOpacity>
+          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 14 }} />
+          <Text style={[styles.fieldLabel, { color: colors.text }]}>Flat-rate travel destinations</Text>
+          <Text style={[styles.locationSummary, { color: colors.textSecondary }]}>Set a fixed travel fee for places you travel to, for example Lagos ₦800 or Abuja ₦1,500. Customers pick one when they book a home visit.</Text>
+          {flatRateCount !== null ? <Text style={{ color: colors.textSecondary, marginBottom: 8 }}>{flatRateCount === 0 ? 'No destinations added yet.' : `${flatRateCount} destination${flatRateCount === 1 ? '' : 's'} added.`}</Text> : null}
+          <TouchableOpacity testID="flat-rate-travel" style={[styles.locationButton, { borderColor: colors.primary }]} onPress={() => router.push('/(provider)/travel-rates' as any)} accessibilityRole="button">
+            <Ionicons name="location-outline" size={18} color={colors.primary} />
+            <Text style={[styles.locationButtonText, { color: colors.primary }]}>Manage flat-rate destinations</Text>
           </TouchableOpacity>
         </View>
 
