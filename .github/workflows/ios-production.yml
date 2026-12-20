@@ -1,0 +1,37 @@
+# Starts the PRODUCTION iOS build (.ipa) for the App Store on Expo servers, and optionally sends it to App Store Connect.
+# Run it from GitHub: Actions > "iOS production build" > Run workflow.
+# Needs a repository secret named EXPO_TOKEN (Expo > Account settings > Access tokens).
+# iOS signing certificates and the App Store Connect key are already saved in Expo, so no prompts are needed.
+name: iOS production build
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "Also send the finished build to App Store Connect (TestFlight / review)"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm install --legacy-peer-deps
+      - name: Build only
+        if: ${{ !inputs.submit }}
+        run: eas build --platform ios --profile production --non-interactive --no-wait
+      - name: Build and submit
+        if: ${{ inputs.submit }}
+        run: eas build --platform ios --profile production --non-interactive --auto-submit --no-wait

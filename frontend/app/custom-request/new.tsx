@@ -52,7 +52,7 @@ export default function NewCustomRequest() {
     setBusy(true);
     try {
       const r = await customRequestsService.create({
-        service_id: picks[0].svcId, service_ids: Array.from(new Set(picks.map((p) => p.svcId))), service_name: picks.map((p) => (p.subName ? `${p.svcName} · ${p.subName}` : p.svcName)).join(', ').slice(0, 600), category_id: picks[0].catId, title: title.trim(), details: details.trim() || undefined,
+        service_id: picks[0].svcId, service_ids: Array.from(new Set(picks.map((p) => p.svcId))), sub_service_ids: picks.filter((p) => p.key.includes(':')).map((p) => p.key), service_name: picks.map((p) => (p.subName ? `${p.svcName} · ${p.subName}` : p.svcName)).join(', ').slice(0, 600), category_id: picks[0].catId, title: title.trim(), details: details.trim() || undefined,
         area_id: areaPick.id, address: address.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
       });
       Alert.alert('Request sent', r?.matched ? `Sent to ${r.matched} provider${r.matched === 1 ? '' : 's'}. Offers will appear on your request.` : 'No providers offer this service yet, but it stays open and providers who add it will see it.');

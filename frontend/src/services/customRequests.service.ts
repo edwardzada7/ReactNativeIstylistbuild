@@ -14,7 +14,7 @@ export type CRApplication = {
   request?: CustomRequest;
 };
 export type CRMessage = { id: number; sender_auth_id: string; body: string; created_at: string };
-export type NewRequest = { service_id: string; service_ids?: string[]; service_name: string; category_id: string; title: string; details?: string; area?: string; budget?: number | null; needed_by?: string | null; media: CRMedia[] };
+export type NewRequest = { service_id: string; service_ids?: string[]; sub_service_ids?: string[]; service_name: string; category_id: string; title: string; details?: string; area?: string; budget?: number | null; needed_by?: string | null; media: CRMedia[] };
 
 export const customRequestsService = {
   create: (b: NewRequest) => apiService.post<CustomRequest & { matched: number }>('/custom-requests', b),
