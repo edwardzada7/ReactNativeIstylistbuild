@@ -13,7 +13,7 @@ import {
   Platform,
   TextInput,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { aiService } from '../../src/services/ai.service';
@@ -30,6 +30,7 @@ type ModalStep = 'pick' | 'details';
 export default function ProviderServices() {
   const router = useRouter();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const providerId = user?.id;
 
@@ -282,12 +283,12 @@ export default function ProviderServices() {
         </ScrollView>
       )}
 
-      <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setModalVisible(false)}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalOverlay}
         >
-          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
+          <View style={[styles.modalContent, { backgroundColor: colors.surface, paddingTop: Spacing.lg + insets.top, paddingBottom: Spacing.lg + insets.bottom }]}>
             <View style={styles.modalHeader}>
               {modalStep === 'details' ? (
                 <TouchableOpacity
