@@ -49,15 +49,15 @@ function cfgOf(l){
 
 /* ---------- game state ---------- */
 var state='map',paused=false,level=1,cfg=cfgOf(1),cards=[],first=[],pend=null,pk=0,peekLeft=0,timeLeft=0,moves=0,score=0,combo=0,miss=0,pairsDone=0,peeksLeft=1,hintsLeft=2,hintCards=[],hintT=0,idleT=0,autoUsed=0;
-var pops=[],floaters=[],confetti=[],shake=0,t=0,btns=[],lay={cols:2,rows:2,cs:60,x0:0,y0:0},BOARD_TOP=132,BOTTOM=72,GAP=8;
+var pops=[],floaters=[],confetti=[],shake=0,t=0,btns=[],lay={cols:2,rows:2,cs:60,x0:0,y0:0},BOARD_TOP=120,BOTTOM=56,GAP=6;
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffled(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x;}return a;}
 
 /* ---------- layout ---------- */
 function computeLayout(n){
- var bw=W-24,bh=H-BOARD_TOP-BOTTOM,best=null;
+ var bw=W-12,bh=H-BOARD_TOP-BOTTOM,best=null;
  for(var cols=n>4?3:2;cols<=8;cols++){
-  var rows=Math.ceil(n/cols),cs=Math.min((bw-(cols-1)*GAP)/cols,(bh-(rows-1)*GAP)/rows,84);
+  var rows=Math.ceil(n/cols),cs=Math.min((bw-(cols-1)*GAP)/cols,(bh-(rows-1)*GAP)/rows,150);
   if(!best||cs>best.cs+0.5||(Math.abs(cs-best.cs)<=0.5&&rows*cols-n<best.rows*best.cols-n))best={cols:cols,rows:rows,cs:cs};
  }
  best.cs=Math.floor(best.cs);

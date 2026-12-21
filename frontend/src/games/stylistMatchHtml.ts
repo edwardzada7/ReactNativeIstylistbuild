@@ -55,7 +55,7 @@ var DARK=!!window.__DARK,CARD=DARK?'rgba(36,27,69,0.97)':'rgba(255,255,255,0.94)
 if(DARK)document.body.style.background='#0B1026';
 var cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
 var N=7,cs=40,ox=0,oy=0;
-function resize(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cs=Math.floor(Math.min((W-20)/N,(H-190)/N));ox=Math.floor((W-cs*N)/2);oy=Math.floor(110+(H-110-cs*N)/2);}
+function resize(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cs=Math.floor(Math.min((W-6)/N,(H-150)/N));ox=Math.floor((W-cs*N)/2);oy=Math.floor(110+(H-110-cs*N)/2);}
 window.addEventListener('resize',resize);resize();
 
 var EM=['💄','✂️','💅','🧴','🌸'],COL=[['#F472B6','#DB2777'],['#60A5FA','#2563EB'],['#C084FC','#7C3AED'],['#2DD4BF','#0D9488'],['#FB923C','#EA580C']];
