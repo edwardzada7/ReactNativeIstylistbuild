@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -14,10 +14,10 @@ export function BundleDetailModal({ bundle, onClose, onAdd }: { bundle: any | nu
   const photos: string[] = Array.from(new Set((bundle.products || []).flatMap((p: any) => (p.images && p.images.length ? p.images : p.image ? [p.image] : [])))) as string[];
   const main = photo && photos.includes(photo) ? photo : photos[0];
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top', 'bottom']}>
+    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={Platform.OS === 'ios' ? ['bottom'] : ['top', 'bottom']}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+          <TouchableOpacity onPress={onClose} hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }} accessibilityRole="button" accessibilityLabel="Close">
             <Ionicons name="close" size={26} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{bundle.name}</Text>

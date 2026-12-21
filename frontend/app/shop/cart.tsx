@@ -11,6 +11,8 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -678,8 +680,13 @@ export default function Cart() {
         animationType="slide"
         onRequestClose={() => setAddressModalVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: colors.surface }]}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+          <ScrollView
+            style={{ flexGrow: 0, maxHeight: "92%" }}
+            contentContainerStyle={[styles.modalCard, { backgroundColor: colors.surface }]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               Delivery Address
             </Text>
@@ -750,8 +757,8 @@ export default function Cart() {
                 Cancel
               </Text>
             </TouchableOpacity>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
