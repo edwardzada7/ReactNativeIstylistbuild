@@ -11,7 +11,6 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.istylist.app",
-      "associatedDomains": ["applinks:app.istylist.online"],
       "config": {
         "usesNonExemptEncryption": false
       },
