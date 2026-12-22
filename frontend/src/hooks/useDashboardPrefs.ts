@@ -41,7 +41,7 @@ export function useDashboardPrefs() {
     AsyncStorage.getItem(`dashboardPrefs:${uid}`).then((raw) => {
       if (alive && raw) setPrefs(normalise(JSON.parse(raw)));
     }).catch(() => undefined);
-    apiService.get<any>('/me/dashboard-prefs').then((r: any) => {
+    apiService.get<any>('/me/dashboard-prefs?platform=app').then((r: any) => {
       if (!alive || !r?.prefs) return;
       const n = normalise(r.prefs);
       setPrefs(n);
@@ -55,7 +55,7 @@ export function useDashboardPrefs() {
     setPrefs(n);
     if (uid) {
       AsyncStorage.setItem(`dashboardPrefs:${uid}`, JSON.stringify(n)).catch(() => undefined);
-      apiService.put('/me/dashboard-prefs', n).catch(() => undefined); // the device copy still works if this fails
+      apiService.put('/me/dashboard-prefs', { ...n, platform: 'app' }).catch(() => undefined); // the device copy still works if this fails
     }
   }, [uid]);
 
