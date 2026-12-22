@@ -23,13 +23,14 @@ export function useDashboardLayout() {
 
   useEffect(() => {
     profileExtrasService.getPrefs().then((p) => {
-      setOrder(fullOrder(p?.dashboard_layout?.order));
-      setHidden((p?.dashboard_layout?.hidden || []).filter((id) => DEFAULT_ORDER.includes(id)));
+      const lay = (p?.dashboard_layout as any)?.app; // the phone app keeps its own layout; the website's cards differ
+      setOrder(fullOrder(lay?.order));
+      setHidden((lay?.hidden || []).filter((id: string) => DEFAULT_ORDER.includes(id)));
     }).catch(() => undefined);
   }, []);
 
   const save = useCallback((o: string[], h: string[]) => {
-    profileExtrasService.setPrefs({ dashboard_layout: { order: o, hidden: h } }).catch(() => undefined);
+    profileExtrasService.setPrefs({ dashboard_layout: { order: o, hidden: h, platform: 'app' } as any }).catch(() => undefined);
   }, []);
 
   const move = useCallback((id: string, dir: number) => {
