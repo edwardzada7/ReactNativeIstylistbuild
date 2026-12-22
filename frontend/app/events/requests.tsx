@@ -244,6 +244,7 @@ export default function EventRequests() {
   const loadUnread = useCallback(async () => { try { const r = await apiService.get<Record<string, number>>('/event-quotes/messages/unread'); setUnread(r || {}); } catch { /* badge is optional */ } }, []);
   const markRead = useCallback((id: number) => setUnread((u) => (u[String(id)] ? { ...u, [String(id)]: 0 } : u)), []);
   const [planner, setPlanner] = useState<boolean | null>(null);
+  const [kind, setKind] = useState<'all' | 'event' | 'custom'>('all');
   const [noAcct, setNoAcct] = useState(false);
   const [payoutOpen, setPayoutOpen] = useState(false);
   useEffect(() => { if (planner) payoutService.getAccount().then((a) => setNoAcct(!a)).catch(() => {}); }, [planner]);
@@ -315,12 +316,26 @@ export default function EventRequests() {
               <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 6 }}>Choose a planner and send your details. Their quote will show up on this page.</Text>
             </View>
           ) : null}
+          {(() => {
+            const nCustom = rows.filter((x: any) => x.source === 'custom_request').length;
+            if (!nCustom || nCustom === rows.length) return null;
+            return (
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+                {([['all', 'All'], ['event', 'Event requests'], ['custom', 'Custom requests']] as const).map(([k, label]) => (
+                  <TouchableOpacity key={k} onPress={() => setKind(k)} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: kind === k ? colors.primary : colors.border, backgroundColor: kind === k ? colors.primary : 'transparent' }}>
+                    <Text style={{ color: kind === k ? '#fff' : colors.text, fontWeight: '700', fontSize: 12 }}>{label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            );
+          })()}
           {rows.length === 0 ? <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: 30 }}>{planner ? 'No requests yet.' : 'You have not asked for a quote yet. Tap Request an event quote above to get started.'}</Text> : null}
-          {rows.map((q) => (
+          {rows.filter((x: any) => kind === 'all' || (kind === 'custom') === (x.source === 'custom_request')).map((q) => (
             <View key={q.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: q.id === focusId ? colors.primary : colors.border }, q.id === focusId ? { borderWidth: 2 } : null]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: '700', color: colors.text }}>{(q as any).source === 'custom_request' ? 'Custom job · ' : ''}{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
+                  <Text style={{ alignSelf: 'flex-start', fontSize: 10, fontWeight: '800', marginBottom: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', color: (q as any).source === 'custom_request' ? '#6D28D9' : '#0F766E', backgroundColor: (q as any).source === 'custom_request' ? '#EDE9FE' : '#CCFBF1' }}>{(q as any).source === 'custom_request' ? 'CUSTOM REQUEST' : 'EVENT REQUEST'}</Text>
+                  <Text style={{ fontWeight: '700', color: colors.text }}>{q.event_type}{q.event_date ? ` · ${q.event_date}` : ''}</Text>
                   <Text style={{ color: colors.textSecondary }}>{planner ? q.customer_name || 'Client' : q.provider_name || 'Planner'}{q.venue ? ` · ${q.venue}` : ''}</Text>
                 </View>
                 <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{(planner ? PLANNER_LABEL : CUSTOMER_LABEL)[q.status] || q.status}</Text>
