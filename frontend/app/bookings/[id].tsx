@@ -505,6 +505,29 @@ export default function BookingDetails() {
                   {s.price != null && <Text style={[styles.servicePrice, { color: colors.text }]}>{formatCurrency(s.price)}</Text>}
                 </View>
               ))}
+              {(() => {
+                const travel = Number(booking.travel_fee || 0);
+                const fee = Number(booking.platform_fee_amount || 0);
+                const vat = Number(booking.vat_amount || 0);
+                const subtotal = services.reduce((n, s) => n + Number(s.price || 0), 0);
+                const line = (label: string, value: string, muted?: boolean) => (
+                  <View key={label} style={[styles.serviceLine, { marginTop: 2 }]}>
+                    <Text style={[styles.serviceMeta, { color: muted ? colors.textSecondary : colors.text }]}>{label}</Text>
+                    <Text style={[styles.serviceMeta, { color: muted ? colors.textSecondary : colors.text }]}>{value}</Text>
+                  </View>
+                );
+                const taken = fee + (booking.vat_mode === 'added' ? vat : 0);
+                return (
+                  <View style={{ marginTop: 6 }}>
+                    {travel > 0 ? line('Services', formatCurrency(subtotal)) : null}
+                    {travel > 0 ? line('Travel fee', formatCurrency(travel)) : null}
+                    {line('Tax', `${formatCurrency(0)} · none added to the price`, true)}
+                    {isProvider && fee > 0 ? line("iStylist fee", `-${formatCurrency(fee)}`, true) : null}
+                    {isProvider && vat > 0 ? line(booking.vat_mode === 'added' ? 'VAT on fee (taken from you)' : 'VAT on fee (inside the fee)', booking.vat_mode === 'added' ? `-${formatCurrency(vat)}` : formatCurrency(vat), true) : null}
+                    {isProvider && fee > 0 ? line('You receive', formatCurrency(Math.max(0, Number(booking.total_amount) - taken))) : null}
+                  </View>
+                );
+              })()}
               <View style={styles.totalLine}>
                 <View>
                   <Text style={[styles.totalLabel, { color: colors.text }]}>Total</Text>

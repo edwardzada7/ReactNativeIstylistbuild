@@ -10,6 +10,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { CRMedia, customRequestsService, errText } from '../../src/services/customRequests.service';
 import { MoodBoardPicker } from '../../src/components/customRequests/MoodBoard';
 import { DatePickerField } from '../../src/components/DatePickerField';
+import { TimePickerField } from '../../src/components/TimePickerField';
 import { AreaPickerModal } from '../../src/components/common/AreaPickerModal';
 import type { ServiceArea } from '../../src/services/location.service';
 
@@ -33,6 +34,7 @@ export default function NewCustomRequest() {
   const [address, setAddress] = useState('');
   const [budget, setBudget] = useState('');
   const [neededBy, setNeededBy] = useState('');
+  const [neededTime, setNeededTime] = useState('');
   const [media, setMedia] = useState<CRMedia[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -48,12 +50,13 @@ export default function NewCustomRequest() {
     if (picks.length === 0) return Alert.alert('Choose a service', 'Pick at least one service you need so the right providers see it.');
     if (!areaPick) return Alert.alert('Choose your area', 'Pick your area from the list so nearby providers can see your request.');
     if (title.trim().length < 3) return Alert.alert('Add a title', 'Give your request a short title, for example "Bridal makeup for 4 people".');
-    if (neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(neededBy.trim())) return Alert.alert('Date', 'Enter the date as YYYY-MM-DD, for example 2027-03-20.');
+    if (!neededBy || !/^\d{4}-\d{2}-\d{2}$/.test(neededBy.trim())) return Alert.alert('Pick a date', 'Choose the day you need the service. It becomes your booking date once you accept an offer.');
+    if (!neededTime) return Alert.alert('Pick a time', 'Choose the time you want the appointment. Only providers who are free then can send you an offer.');
     setBusy(true);
     try {
       const r = await customRequestsService.create({
         service_id: picks[0].svcId, service_ids: Array.from(new Set(picks.map((p) => p.svcId))), sub_service_ids: picks.filter((p) => p.key.includes(':')).map((p) => p.key), service_name: picks.map((p) => (p.subName ? `${p.svcName} · ${p.subName}` : p.svcName)).join(', ').slice(0, 600), category_id: picks[0].catId, title: title.trim(), details: details.trim() || undefined,
-        area_id: areaPick.id, address: address.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, media,
+        area_id: areaPick.id, address: address.trim() || undefined, budget: budget ? Number(budget) : null, needed_by: neededBy.trim() || null, needed_time: neededTime || null, media,
       });
       Alert.alert('Request sent', r?.matched ? `Sent to ${r.matched} provider${r.matched === 1 ? '' : 's'}. Offers will appear on your request.` : 'No providers offer this service yet, but it stays open and providers who add it will see it.');
       router.replace({ pathname: '/custom-requests/[id]', params: { id: String(r.id) } } as any);
@@ -67,7 +70,7 @@ export default function NewCustomRequest() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md }}>
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={colors.text} /></TouchableOpacity>
         <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Request (Custom)</Text>
-        <View style={{ width: 24 }} />
+        <TouchableOpacity onPress={() => router.push('/custom-requests' as any)} accessibilityRole="button" accessibilityLabel="My requests"><Text style={{ color: colors.primary, fontWeight: '800' }}>My requests</Text></TouchableOpacity>
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: Spacing.md, paddingBottom: 60, gap: 8 }} keyboardShouldPersistTaps="handled">
@@ -112,11 +115,18 @@ export default function NewCustomRequest() {
               <Text style={label}>Budget (optional)</Text>
               <TextInput style={input} value={budget} onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))} placeholder="₦" placeholderTextColor={colors.textSecondary} keyboardType="number-pad" />
             </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Text style={label}>Needed by (optional)</Text>
-              <DatePickerField value={neededBy} onChange={setNeededBy} placeholder="Pick a date" />
+              <Text style={label}>Date</Text>
+              <DatePickerField value={neededBy} onChange={setNeededBy} placeholder="Pick a date" clearable={false} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={label}>Time</Text>
+              <TimePickerField value={neededTime} onChange={setNeededTime} placeholder="Pick a time" />
             </View>
           </View>
+          <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Providers only see this request if they are free at this date and time. Once you accept an offer it becomes a normal booking: you pay, and you can reschedule or cancel like any other booking.</Text>
           <MoodBoardPicker value={media} onChange={setMedia} authId={user?.auth_id} />
           <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Do not put phone numbers, emails or links in your request. Chat with providers inside iStylist.</Text>
           <TouchableOpacity onPress={submit} disabled={busy} style={{ backgroundColor: colors.primary, borderRadius: BorderRadius.md, paddingVertical: 14, alignItems: 'center', marginTop: 8, opacity: busy ? 0.6 : 1 }} accessibilityRole="button" accessibilityLabel="Send request">
