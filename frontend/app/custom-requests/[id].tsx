@@ -74,12 +74,11 @@ export default function CustomRequestDetail() {
   const authId = user?.auth_id;
 
   const payAndBook = (a: CRApplication) => {
-    const small = Number(a.price) < 10000;
-    Alert.alert('Pay & book', `${a.provider_name || 'The provider'} will do this job for ${money(a.price)}.\n\n` + (small ? 'This is one full payment, held by iStylist until the job is delivered.' : 'You pay a deposit first, and it goes to the provider to start. The balance is held by iStylist until the job is delivered.') + '\n\nContinue to the payment steps?', [
+    Alert.alert('Book this offer', `${a.provider_name || 'The provider'} will do this for ${money(a.price)}${r?.needed_by ? ` on ${r.needed_by}${(r as any).needed_time ? ' at ' + String((r as any).needed_time).slice(0, 5) : ''}` : ''}.\n\nThis becomes a normal booking: you pay to confirm it, and you can reschedule or cancel from My bookings under the provider's booking rules.`, [
       { text: 'Not now', style: 'cancel' },
       { text: 'Continue', onPress: async () => {
         setBusy(true);
-        try { const job = await customRequestsService.book(a.id); router.push({ pathname: '/events/requests', params: { quote: String(job.id) } } as any); }
+        try { const res = await customRequestsService.book(a.id); router.push({ pathname: '/bookings/[id]', params: { id: String(res.booking_id) } } as any); }
         catch (e: any) { Alert.alert('Could not book', errText(e)); }
         finally { setBusy(false); }
       } },
@@ -101,7 +100,7 @@ export default function CustomRequestDetail() {
             <Text style={{ flex: 1, fontSize: 17, fontWeight: '800', color: colors.text }}>{r.title}</Text>
             <Text style={{ fontSize: 12, color: r.status === 'open' && !r.expired ? '#047857' : colors.textSecondary }}>{expiryText(r)}</Text>
           </View>
-          <Text style={{ color: colors.textSecondary }}>{r.service_name || r.service_id}{r.area ? ` · ${r.area}` : ''}{r.budget ? ` · Budget ${money(r.budget)}` : ''}{r.needed_by ? ` · Needed by ${r.needed_by}` : ''}</Text>
+          <Text style={{ color: colors.textSecondary }}>{r.service_name || r.service_id}{r.area ? ` · ${r.area}` : ''}{r.budget ? ` · Budget ${money(r.budget)}` : ''}{r.needed_by ? ` · ${r.needed_by}${(r as any).needed_time ? ' at ' + String((r as any).needed_time).slice(0, 5) : ''}` : ''}</Text>
           {!customer && r.customer_name ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: colors.textSecondary }}>Posted by {r.customer_name}</Text>{r.customer_auth_id ? <ReportBlockButton targetType="USER" targetId={r.customer_auth_id} blockAuthId={r.customer_auth_id} label="customer" /> : null}</View> : null}
           {r.address ? <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Address: {r.address}</Text> : null}
           {r.details ? <Text style={{ color: colors.text }}>{r.details}</Text> : null}
@@ -122,8 +121,8 @@ export default function CustomRequestDetail() {
                 {a.message ? <Text style={{ color: colors.text }}>{a.message}</Text> : null}
                 <MoodBoardView media={a.media} />
                 {r.status === 'open' && !r.expired && a.status !== 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn('Accept', () => run(() => customRequestsService.accept(id, a.id), 'Accepted. Chat to agree the details, then book.'))}{a.status === 'applied' ? btn('Decline', () => run(() => customRequestsService.decline(id, a.id)), false) : null}</View> : null}
-                {a.status === 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{a.quote_id ? btn('View job & payment', () => router.push({ pathname: '/events/requests', params: { quote: String(a.quote_id) } } as any)) : btn(`Pay & book · ${money(a.price)}`, () => payAndBook(a))}</View> : null}
-                {a.status === 'accepted' && !a.quote_id ? <Text style={{ fontSize: 11, color: colors.textSecondary }}>Your payment is protected: a deposit goes to the provider to start, the balance is held until the job is delivered.</Text> : null}
+                {a.status === 'accepted' ? <View style={{ flexDirection: 'row', gap: 8 }}>{(a as any).booking_id ? btn('View booking', () => router.push({ pathname: '/bookings/[id]', params: { id: String((a as any).booking_id) } } as any)) : a.quote_id ? btn('View job & payment', () => router.push({ pathname: '/events/requests', params: { quote: String(a.quote_id) } } as any)) : btn(`Book · ${money(a.price)}`, () => payAndBook(a))}</View> : null}
+                {a.status === 'accepted' && !a.quote_id && !(a as any).booking_id ? <Text style={{ fontSize: 11, color: colors.textSecondary }}>Booked for the date and time on your request, with the same protections as any booking: payment is held by iStylist until the service is done.</Text> : null}
                 {a.status === 'accepted' && a.provider_user_id ? <View style={{ flexDirection: 'row', gap: 8 }}>{btn(`View ${a.provider_name || 'provider'} profile`, () => router.push({ pathname: '/provider/[id]', params: { id: String(a.provider_user_id) } } as any), false)}</View> : null}
                 {a.status !== 'declined' ? <ApplicationChat applicationId={a.id} unread={a.unread} startOpen={chatParam === '1' && a.unread ? true : false} onRead={load} /> : null}
               </View>

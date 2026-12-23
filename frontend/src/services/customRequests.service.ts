@@ -29,8 +29,8 @@ export const customRequestsService = {
   decline: (id: number, aid: number) => apiService.post(`/custom-requests/${id}/applications/${aid}/decline`, {}),
   close: (id: number) => apiService.post(`/custom-requests/${id}/close`, {}),
   extend: (id: number) => apiService.post(`/custom-requests/${id}/extend`, {}),
-  /** Turns an accepted offer into a paid job (deposit + balance steps on the event requests screen). */
-  book: (aid: number) => apiService.post<{ id: number }>(`/event-quotes/from-custom/${aid}`, {}),
+  /** Turns an accepted offer into a normal booking for the request's date and time (same rules as every other booking). */
+  book: (aid: number) => apiService.post<{ booking_id: number }>(`/custom-requests/applications/${aid}/book`, {}),
   messages: (aid: number) => apiService.get<{ messages: CRMessage[]; open: boolean; me: string }>(`/custom-requests/applications/${aid}/messages`),
   send: (aid: number, body: string) => apiService.post(`/custom-requests/applications/${aid}/messages`, { body }),
 };

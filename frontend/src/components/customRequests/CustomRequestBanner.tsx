@@ -27,7 +27,11 @@ export function CustomRequestBanner({ variant }: { variant: 'customer' | 'provid
         <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{customer ? 'Request (Custom)' : `Custom requests${count ? ` · ${count} new` : ''}`}</Text>
         <Text style={{ color: '#fff', opacity: 0.9, fontSize: 12 }}>{customer ? 'Describe what you need, add photos, and providers send you offers.' : 'Customers post jobs for your services. Apply with your price.'}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#fff" />
+      {customer ? (
+        <TouchableOpacity onPress={() => router.push('/custom-requests' as any)} accessibilityRole="button" accessibilityLabel="My requests" hitSlop={8} style={{ backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 }}>
+          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>My requests</Text>
+        </TouchableOpacity>
+      ) : <Ionicons name="chevron-forward" size={20} color="#fff" />}
     </TouchableOpacity>
   );
 }

@@ -262,6 +262,9 @@ export interface Booking {
   status: string; // GROUND TRUTH (web STATUS_CONFIG): pending_payment | pending | confirmed | completed | canceled | declined | no_show_pending | user_no_show | provider_no_show | disputed
   total_amount: number;
   platform_fee_amount?: number;
+  travel_fee?: number | null;
+  vat_amount?: number | null;
+  vat_mode?: string | null;
   payment_status?: string;
   location?: string;
   notes?: string;
