@@ -14,7 +14,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
-  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,6 +41,7 @@ import { Booking, Provider } from '../../src/types';
 import { formatRating } from '../../src/utils/display';
 import { screenCache } from '../../src/utils/screenCache';
 import { EventsStrip, ProBadge } from '../../src/components/common';
+import { ProviderChecklist } from '../../src/components/onboarding/ProviderChecklist';
 import { SeasonBanner } from '../../src/components/season/SeasonBanner';
 import { growthService, GrowthMe } from '../../src/services/growth.service';
 import { useDashboardLayout, BLOCK_NAMES } from '../../src/hooks/useDashboardLayout';
@@ -221,7 +221,7 @@ export default function ProviderDashboard() {
     { icon: 'person-outline', label: 'Profile', onPress: () => router.push('/(provider)/profile') },
     { icon: 'settings-outline', label: 'Settings', onPress: () => router.push('/settings') },
     { icon: 'add-circle-outline', label: 'Create Post', onPress: () => router.push('/(provider)/create-post') },
-    { icon: 'share-social-outline', label: 'Share Profile', onPress: () => { Share.share({ message: `Book me on iStylist: https://app.istylist.online/provider/${providerId}` }).catch(() => undefined); } },
+    { icon: 'share-social-outline', label: 'Share & Grow', onPress: () => router.push('/(provider)/share-kit' as any) },
     { icon: 'trending-up-outline', label: 'Referrals', onPress: () => router.push('/(provider)/referral-earnings' as any) },
   ];
 
@@ -242,6 +242,7 @@ export default function ProviderDashboard() {
           <>
         {accountType === 'creator' ? <CreatorDashboardCard /> : null}
         {accountType === 'event_planner' ? <EventPlannerCard /> : null}
+        <ProviderChecklist />
         <CustomRequestBanner variant="provider" />
         {accountType === 'creator' ? <CreatorCalendar /> : null}
         <ProviderQueue />
