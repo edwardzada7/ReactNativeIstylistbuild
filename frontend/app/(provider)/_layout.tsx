@@ -103,6 +103,7 @@ export default function ProviderTabsLayout() {
       <Tabs.Screen name="withdraw" options={{ href: null }} />
       <Tabs.Screen name="referral-earnings" options={{ href: null }} />
       <Tabs.Screen name="growth" options={{ href: null }} />
+      <Tabs.Screen name="share-kit" options={{ href: null }} />
       <Tabs.Screen name="shop-payouts" options={{ href: null }} />
       <Tabs.Screen name="shop-bundles" options={{ href: null }} />
       <Tabs.Screen name="return-policy" options={{ href: null }} />
