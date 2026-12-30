@@ -8,6 +8,11 @@ const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 export const presenceService = {
+  sendTyping: (toAuthId: string) => apiService.post('/presence/typing', { to: toAuthId }),
+  isTyping: async (fromAuthId: string): Promise<boolean> => {
+    const r = await apiService.get<{ typing: boolean }>(`/presence/typing?from_id=${encodeURIComponent(fromAuthId)}`);
+    return !!r?.typing;
+  },
   heartbeat: (state: 'active' | 'away') => apiService.post('/presence/heartbeat', { state }),
   getSettings: async (): Promise<boolean> => {
     const r = await apiService.get<{ show_status: boolean }>('/presence/settings');

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MascotState } from '../src/components/common/MascotState';
 import { useRouter } from 'expo-router';
 import { BorderRadius, FontSizes, Spacing } from '../src/constants/theme';
 import { FavoriteButton, ProfileAvatar, ProviderBadges, RatingStars, VerifiedBadge, isVerifiedProfile } from '../src/components/common';
@@ -54,7 +55,7 @@ export default function Favorites() {
         <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>
       ) : saved.length === 0 ? (
         <View style={styles.center}>
-          <Ionicons name={failed ? 'cloud-offline-outline' : 'heart-outline'} size={48} color={colors.textMuted} />
+          <MascotState expression={failed ? 'sad' : 'beauty'} size={110} />
           <Text style={[styles.empty, { color: colors.textSecondary }]}>
             {failed ? "Couldn't load your saved providers. Check your connection." : 'No saved providers yet. Tap the heart on a provider to save them here.'}
           </Text>

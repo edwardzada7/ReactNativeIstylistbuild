@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button, ProfileAvatar } from '../../src/components/common';
+import { Mascot } from '../../src/components/common/Mascot';
 import { providerService } from '../../src/services/provider.service';
 import { bookingService } from '../../src/services/booking.service';
 import { walletService } from '../../src/services/wallet.service';
@@ -608,18 +609,7 @@ export default function CreateBooking() {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={styles.centerState}>
-          <View
-            style={[
-              styles.successIcon,
-              { backgroundColor: paymentOutcome === 'payment_failed' ? Colors.error : Colors.success },
-            ]}
-          >
-            <Ionicons
-              name={paymentOutcome === 'paid' ? 'checkmark' : 'alert'}
-              size={48}
-              color={colors.text}
-            />
-          </View>
+          <Mascot expression={paymentOutcome === 'paid' ? 'booked' : 'sad'} size={150} />
           <Text style={[styles.successTitle, { color: colors.text }]}>
             {paymentOutcome === 'paid' ? 'Booking Confirmed - Paid (Escrow)' : 'Payment Could Not Be Completed'}
           </Text>

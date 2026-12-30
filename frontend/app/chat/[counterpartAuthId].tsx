@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { PresenceDot } from '../../src/components/common/PresenceDot';
 import {
   View,
@@ -22,6 +22,9 @@ import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button, ReportModal } from '../../src/components/common';
+import { MascotState } from '../../src/components/common/MascotState';
+import { Mascot } from '../../src/components/common/Mascot';
+import { presenceService } from '../../src/services/presence.service';
 import { useBlockedUsers } from '../../src/hooks/useBlockedUsers';
 import { useUnreadMessages } from '../../src/contexts/UnreadMessagesContext';
 import { confirmBlock } from '../../src/utils/confirmBlock';
@@ -61,6 +64,23 @@ export default function ChatThread() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [text, setText] = useState('');
+  // "is typing": tell the other person while we type (at most every 3s) and watch for theirs while this chat is open
+  const [peerTyping, setPeerTyping] = useState(false);
+  const lastTypingSent = useRef(0);
+  const onChangeMessage = (value: string) => {
+    setText(value);
+    if (value.trim() && counterpartAuthId && Date.now() - lastTypingSent.current > 3000) {
+      lastTypingSent.current = Date.now();
+      presenceService.sendTyping(String(counterpartAuthId)).catch(() => undefined);
+    }
+  };
+  useFocusEffect(useCallback(() => {
+    if (!counterpartAuthId) return undefined;
+    let alive = true;
+    const tick = () => presenceService.isTyping(String(counterpartAuthId)).then((t) => { if (alive) setPeerTyping(t); }).catch(() => undefined);
+    const iv = setInterval(tick, 3000);
+    return () => { alive = false; clearInterval(iv); setPeerTyping(false); };
+  }, [counterpartAuthId]));
   const [sending, setSending] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationTipVisible, setLocationTipVisible] = useState(true);
@@ -362,7 +382,7 @@ export default function ChatThread() {
             contentContainerStyle={styles.list}
             ListEmptyComponent={
               <View style={styles.centerState}>
-                <Ionicons name="chatbubble-outline" size={28} color={colors.textMuted} />
+                <MascotState expression="wave" size={110} />
                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Say hello to get the conversation started.</Text>
               </View>
             }
@@ -443,10 +463,16 @@ export default function ChatThread() {
             </TouchableOpacity>
           </View>
           </View>
+          {peerTyping ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.md, paddingBottom: 4 }}>
+              <Mascot expression="waiting" size={28} />
+              <Text style={{ color: colors.textSecondary, fontSize: FontSizes.sm }}>{(resolvedCounterpartName || 'They').split(' ')[0]} is typing…</Text>
+            </View>
+          ) : null}
           <View style={styles.inputLine}>
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={onChangeMessage}
               placeholder="Type a message..."
               placeholderTextColor={colors.textMuted}
               multiline

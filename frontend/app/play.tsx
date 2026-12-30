@@ -9,6 +9,7 @@ import apiService from '../src/services/api';
 import { bookingService } from '../src/services/booking.service';
 import { useAuth } from '../src/contexts/AuthContext';
 import { scopeGameToUser } from '../src/games/accountScope';
+import { pickMascotGender } from '../src/constants/mascot';
 import { STYLIST_RUNNER_HTML } from '../src/games/stylistRunnerHtml';
 import { STYLIST_MATCH_HTML } from '../src/games/stylistMatchHtml';
 import { STYLIST_MEMORY_HTML } from '../src/games/stylistMemoryHtml';
@@ -148,7 +149,7 @@ export default function PlayScreen() {
           ref={webRef}
           key={`${g.id}-${isDark ? 'dark' : 'light'}-${user?.auth_id || 'guest'}`}
           originWhitelist={['*']}
-          source={{ html: scopeGameToUser(g.html, user?.auth_id, isDark), baseUrl: 'https://app.istylist.online/' }}
+          source={{ html: scopeGameToUser(g.html, user?.auth_id, isDark, pickMascotGender(user as any)), baseUrl: 'https://app.istylist.online/' }}
           style={{ flex: 1, backgroundColor: isDark ? '#0B1026' : '#F3E8FF' }}
           javaScriptEnabled
           domStorageEnabled

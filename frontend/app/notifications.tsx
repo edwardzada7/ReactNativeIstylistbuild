@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MascotState } from '../src/components/common/MascotState';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../src/constants/theme';
 import { BrandLogo } from '../src/components/branding';
@@ -234,9 +235,7 @@ function Notifications() {
         </View>
       ) : items.length === 0 ? (
         <View style={styles.emptyState}>
-          <View style={[styles.iconWrap, { backgroundColor: `${colors.primary}18` }]}>
-            <Ionicons name="notifications-outline" size={40} color={colors.primary} />
-          </View>
+          <MascotState expression="waiting" size={110} />
           <Text style={[styles.emptyTitle, { color: colors.text }]}>No notifications yet</Text>
           <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
             Booking updates, payments, and messages will show up here.
