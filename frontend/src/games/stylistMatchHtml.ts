@@ -501,7 +501,7 @@ function drawCard(ch){
  ctx.fillStyle='rgba(76,29,149,0.45)';ctx.fillRect(0,0,W,H);
  var bw=Math.min(W-30,320),bh=316,bx=(W-bw)/2,by=Math.max(14,Math.min(H*0.2,H-bh-14));
  ctx.fillStyle=DARK?'#241B45':'#fff';rr(bx,by,bw,bh,22);ctx.fill();ctx.textAlign='center';ctx.fillStyle=T1;ctx.font='bold 22px system-ui';
- var title=state==='ready'?'Level '+level:state==='won'?'Level complete!':lostMsg;ctx.fillText(title,W/2,by+36);
+ var title=state==='ready'?'Level '+level:state==='won'?'Level complete!':lostMsg;if(window.__mascot)window.__mascot(ctx,state==='ready'?'wave':state==='won'?'celebrate':'sad',bx+10,by-56,80);ctx.fillText(title,W/2,by+36);
  ctx.font='12px system-ui';ctx.fillStyle=T2;
  if(state==='ready'){
   if(ch){ctx.fillStyle='#F59E0B';rr(W/2-62,by+46,124,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText('★ NEW CHALLENGE',W/2,by+61);ctx.fillStyle=T1;ctx.font='bold 15px system-ui';ctx.fillText(ch.n,W/2,by+85);ctx.fillStyle=T2;ctx.font='12px system-ui';ctx.fillText(ch.d,W/2,by+103);}

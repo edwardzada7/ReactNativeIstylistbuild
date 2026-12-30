@@ -281,7 +281,7 @@ function dim(){ctx.fillStyle='rgba(76,29,149,0.5)';ctx.fillRect(0,0,W,H);}
 function cardBox(h){var bw=Math.min(W-30,320),bx=(W-bw)/2,by=Math.max(14,Math.min(H*0.18,H-h-14));ctx.fillStyle=DARK?'#241B45':'#fff';rr(bx,by,bw,h,22);ctx.fill();return {bw:bw,bx:bx,by:by};}
 function diffChips(bx,bw,y){var cw=(bw-40-16)/3,k=0;for(var key in DIFFS){var x=bx+20+k*(cw+8);btns.push({id:'d:'+key,x:x,y:y,w:cw,h:34});pill(x,y,cw,34,key===diff?'#7C3AED':CHIP,DIFFS[key].n,key===diff?'#fff':CHIPT);k++;}}
 function drawReady(){
- dim();var b=cardBox(344);ctx.textAlign='center';ctx.fillStyle=T1;ctx.font='bold 22px system-ui';ctx.fillText('Level '+level,W/2,b.by+34);
+ dim();var b=cardBox(344);ctx.textAlign='center';ctx.fillStyle=T1;ctx.font='bold 22px system-ui';if(window.__mascot)window.__mascot(ctx,'wave',b.bx+10,b.by-56,80);ctx.fillText('Level '+level,W/2,b.by+34);
  var lines=[],tw=TW[cfg.tier];
  if(cfg.k===0&&cfg.tier>0){ctx.fillStyle='#F59E0B';rr(W/2-62,b.by+44,124,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText('\u2605 NEW TWIST',W/2,b.by+59);}
  ctx.fillStyle=TCOL[cfg.tier];ctx.font='bold 15px system-ui';ctx.fillText(TWN[cfg.tier],W/2,b.by+(cfg.k===0&&cfg.tier>0?84:62));
@@ -299,7 +299,7 @@ function drawReady(){
 }
 function drawEnd(){
  dim();var won=state==='won',last=won&&level>=MAXL,b=cardBox(won?306:282);ctx.textAlign='center';ctx.fillStyle=T1;ctx.font='bold 22px system-ui';
- ctx.fillText(won?'Level complete!':lostMsg,W/2,b.by+36);
+ if(window.__mascot)window.__mascot(ctx,won?'celebrate':'sad',b.bx+10,b.by-56,80);ctx.fillText(won?'Level complete!':lostMsg,W/2,b.by+36);
  if(won){ctx.font='13px system-ui';ctx.fillStyle=T2;ctx.fillText('+'+score+' points  \u00b7  Total '+total,W/2,b.by+62);for(var i=0;i<3;i++)smallStar(W/2+(i-1)*40,b.by+92+(i===1?-6:0),i===1?19:15,i<lastStars);}
  else{ctx.font='13px system-ui';ctx.fillStyle=T2;ctx.fillText('Pairs found '+pairsDone+' / '+cfg.pairs+'. Try again!',W/2,b.by+64);}
  var cy=b.by+(won?124:84);diffChips(b.bx,b.bw,cy);

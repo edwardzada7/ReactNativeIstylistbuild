@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MascotState } from '../../src/components/common/MascotState';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
@@ -111,7 +112,7 @@ function ChatList() {
         </View>
       ) : visibleConversations.length === 0 ? (
         <View style={styles.centerState}>
-          <Ionicons name="chatbubbles-outline" size={48} color={colors.textMuted} />
+          <MascotState expression={onlyUnread ? 'celebrate' : 'wave'} size={110} />
           <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{onlyUnread ? 'No unread messages' : 'No conversations yet'}</Text>
           {onlyUnread ? null : <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Chat with providers after booking</Text>}
         </View>

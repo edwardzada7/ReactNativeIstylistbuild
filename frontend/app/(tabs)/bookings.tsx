@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MascotState } from '../../src/components/common/MascotState';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../src/constants/theme';
 import { Button, withAuthGate, ProfileAvatar, VerifiedBadge } from '../../src/components/common';
@@ -262,13 +263,11 @@ function Bookings() {
         >
           {error ? (
             <View style={styles.emptyState}>
-              <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-              <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{error}</Text>
+              <MascotState expression="sad" title="Something went wrong" subtitle={String(error)} />
             </View>
           ) : filteredBookings.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons name="calendar-outline" size={64} color={colors.textMuted} />
-              <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No bookings found</Text>
+              <MascotState expression="waiting" title="No bookings found" subtitle="Your bookings will show up here." />
             </View>
           ) : (
             filteredBookings.map((item) => (
