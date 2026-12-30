@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { promoService, SponsoredItem } from '../../services/promo.service';
 import { formatCurrency } from '../../utils/currency';
 import { ProBadge } from './ProBadge';
+import { ServiceArt } from './ServiceArt';
 
 /** Boosted profiles, services or products. Always labelled "Sponsored"; renders nothing when there are none. */
 export function SponsoredStrip({ types, title = 'Sponsored' }: { types: string; title?: string }) {
@@ -50,7 +51,7 @@ export function SponsoredStrip({ types, title = 'Sponsored' }: { types: string; 
             {i.image ? (
               <Image source={{ uri: i.image }} style={styles.image} />
             ) : (
-              <View style={[styles.image, { backgroundColor: colors.border }]} />
+              <ServiceArt slug={i.type === 'service' ? i.service_slug : null} expression={i.type === 'product' ? 'shopping' : i.type === 'service' ? undefined : 'wave'} size={80} style={[styles.image, { backgroundColor: `${colors.primary}14` }]} />
             )}
             <View style={{ padding: Spacing.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

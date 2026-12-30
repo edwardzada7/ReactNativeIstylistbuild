@@ -10,6 +10,7 @@ export interface SponsoredItem {
   image?: string | null;
   price?: number | null;
   city?: string | null;
+  service_slug?: string | null;
   is_pro?: boolean;
 }
 
