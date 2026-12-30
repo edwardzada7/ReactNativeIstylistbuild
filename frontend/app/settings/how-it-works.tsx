@@ -10,6 +10,8 @@ import { HELP_TOPICS } from '../../src/content/helpTopics';
 import { Button } from '../../src/components/common';
 import { apiService } from '../../src/services/api';
 
+type Tab = 'customer' | 'provider' | 'creator' | 'event_planner';
+
 export default function HowItWorks() {
   const router = useRouter();
   const { user } = useAuth();
@@ -18,19 +20,20 @@ export default function HowItWorks() {
   const [open, setOpen] = useState<string | null>(typeof topic === 'string' ? topic : null);
   const isProvider = user?.role === 'provider' || (user as any)?.role_raw === 'stylist';
   const linkedAudience = HELP_TOPICS.find((t) => t.id === topic)?.audience;
-  const [tab, setTab] = useState<'customer' | 'provider' | 'creator'>(
-    linkedAudience && linkedAudience !== 'both' ? (linkedAudience as 'customer' | 'provider' | 'creator') : isProvider ? 'provider' : 'customer'
+  const [tab, setTab] = useState<Tab>(
+    linkedAudience && linkedAudience !== 'both' ? (linkedAudience as Tab) : isProvider ? 'provider' : 'customer'
   );
   useEffect(() => {
     if (!isProvider || (linkedAudience && linkedAudience !== 'both')) return;
-    apiService.get<{ provider_type?: string }>('/me/account-type').then((r) => { if (r?.provider_type === 'creator') setTab('creator'); }).catch(() => undefined);
+    apiService.get<{ provider_type?: string }>('/me/account-type').then((r) => { if (r?.provider_type === 'creator') setTab('creator'); else if (r?.provider_type === 'event_planner') setTab('event_planner'); }).catch(() => undefined);
   }, [isProvider]);
   // A creator also sees the general provider topics (payouts, shop), except the staff one.
-  const topics = HELP_TOPICS.filter((t) => t.audience === 'both' || t.audience === tab || (tab === 'creator' && t.audience === 'provider' && t.id !== 'staff'));
-  const tabs: { key: 'customer' | 'provider' | 'creator'; label: string }[] = [
+  const topics = HELP_TOPICS.filter((t) => t.audience === 'both' || t.audience === tab || ((tab === 'creator' || tab === 'event_planner') && t.audience === 'provider' && t.id !== 'staff' && !(tab === 'event_planner' && (t.id === 'shop' || t.id === 'shop-refund'))));
+  const tabs: { key: Tab; label: string }[] = [
     { key: 'customer', label: 'I book' },
     { key: 'provider', label: 'I offer services' },
     { key: 'creator', label: 'Content creator' },
+    { key: 'event_planner', label: 'Event planner' },
   ];
 
   return (
